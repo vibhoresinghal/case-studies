@@ -1,7 +1,12 @@
 (() => {
   const root = document.documentElement;
-  const wide = matchMedia('(min-width: 960px)');
+  const wide = matchMedia('(min-width: 900px)');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const hasGsap = Boolean(window.gsap && window.ScrollTrigger);
+  if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+  const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const smooth = t => t * t * (3 - 2 * t);
 
   // Theme: shares the saved choice with the rest of vibhoresinghal.com.
   const toggle = document.querySelector('.theme-toggle');
@@ -20,155 +25,259 @@
   });
   syncTheme();
 
-  // A phone that plays one flow. Loading a URL again restarts it.
-  const mountPhone = phone => {
-    const screen = phone.querySelector('.screen');
-    let frame = null;
-    let width = 360;
-    const fit = () => { if (frame) frame.style.transform = `scale(${screen.clientWidth / width})`; };
-    new ResizeObserver(fit).observe(screen);
-    return {
-      load(flow, scene) {
-        this.clear();
-        width = flow.width;
-        phone.style.setProperty('--w', flow.width);
-        phone.style.setProperty('--h', flow.height);
-        frame = document.createElement('iframe');
-        frame.title = 'Live prototype';
-        frame.width = flow.width;
-        frame.height = flow.height;
-        frame.allow = 'fullscreen';
-        frame.src = scene.embed;
-        frame.addEventListener('load', () => phone.classList.add('is-live'), {once: true});
-        screen.append(frame);
-        fit();
-      },
-      clear() { frame?.remove(); frame = null; phone.classList.remove('is-live'); }
-    };
+  // Clips: small files on phones, loaded only when needed.
+  const warm = video => {
+    if (!video || video.src) return;
+    video.preload = 'auto';
+    video.src = wide.matches ? video.dataset.src : video.dataset.srcSmall;
+  };
+  const start = video => {
+    warm(video);
+    if (still.matches) return;
+    video.play().catch(() => {});
   };
 
-  // Index: one phone stays on screen while the story scrolls past it.
-  const story = document.querySelector('.story');
-  if (story) {
-    const stage = story.querySelector('.story-stage');
-    const videos = new Map([...stage.querySelectorAll('video')].map(video => [video.dataset.clip, video]));
-    const order = [...videos.keys()];
-    const word = stage.querySelector('.stage-word');
-    const labelNumber = stage.querySelector('.stage-label-number');
-    const labelTitle = stage.querySelector('.stage-label-title');
-    let active = '';
-
-    const warm = clip => { const video = videos.get(clip); if (video && !video.src) { video.preload = 'auto'; video.src = video.dataset.src; } };
-    const setClip = clip => {
-      if (clip === active || !videos.has(clip)) return;
-      const previous = videos.get(active);
-      active = clip;
-      const video = videos.get(clip);
-      warm(clip);
-      warm(order[order.indexOf(clip) + 1]);
-      for (const other of videos.values()) other.classList.toggle('is-on', other === video);
-      previous?.pause();
-      if (still.matches) return;
-      try { video.currentTime = 0; } catch {}
-      video.play().catch(() => {});
-    };
-    const setChapter = chapter => {
-      stage.style.setProperty('--accent', chapter ? chapter.dataset.accent : 'transparent');
-      stage.classList.toggle('in-chapter', Boolean(chapter));
-      if (!chapter) return;
-      word.textContent = chapter.dataset.title;
-      labelNumber.textContent = chapter.dataset.number;
-      labelTitle.textContent = chapter.dataset.title;
-    };
-
-    const chapters = [...story.querySelectorAll('.chapter')];
-    const cues = [...story.querySelectorAll('[data-clip]:not(video)')];
-    setClip(order[0]);
-
-    if (window.gsap && window.ScrollTrigger) {
-      gsap.registerPlugin(ScrollTrigger);
-      root.classList.add('has-story');
-      const phone = stage.querySelector('.phone');
-
-      for (const cue of cues) ScrollTrigger.create({trigger: cue, start: 'top 62%', end: 'bottom 62%', onToggle: self => { if (self.isActive) setClip(cue.dataset.clip); }});
-      chapters.forEach((chapter, index) => {
-        ScrollTrigger.create({trigger: chapter, start: 'top 62%', end: 'bottom 62%', onToggle: self => {
-          if (self.isActive) setChapter(chapter);
-          else if ((index === 0 && self.direction < 0) || (index === chapters.length - 1 && self.direction > 0)) setChapter(null);
-        }});
-      });
-
-      if (!still.matches) {
-        // The phone rises in during the intro and leaves at the end.
-        gsap.fromTo(phone, {yPercent: 62, scale: 0.86, rotate: -5}, {yPercent: 0, scale: 1, rotate: 0, ease: 'none', scrollTrigger: {trigger: '.intro', start: 'top top', end: 'bottom 55%', scrub: 0.6}});
-        gsap.to(stage, {autoAlpha: 0, scale: 0.94, ease: 'none', scrollTrigger: {trigger: '.outro', start: 'top 95%', end: 'top 45%', scrub: 0.4}});
-        gsap.to('.intro > *', {y: -70, autoAlpha: 0, stagger: 0.06, ease: 'none', scrollTrigger: {trigger: '.intro', start: 'top top', end: '55% top', scrub: 0.4}});
-
-        for (const chapter of chapters) {
-          const open = chapter.querySelector('.chapter-open');
-          // The title drifts across behind the phone while its chapter opens.
-          gsap.fromTo(word, {xPercent: 38}, {xPercent: -38, ease: 'none', immediateRender: false, scrollTrigger: {trigger: open, start: 'top bottom', end: 'bottom top', scrub: 0.5}});
-          gsap.timeline({scrollTrigger: {trigger: open, start: 'top 85%', end: 'bottom 15%', scrub: 0.5}})
-            .fromTo(word, {autoAlpha: 0}, {autoAlpha: 1, duration: 0.3, immediateRender: false})
-            .to(word, {autoAlpha: 0, duration: 0.3}, 0.7);
-          gsap.timeline({scrollTrigger: {trigger: open, start: 'top 80%', end: 'bottom 20%', scrub: 0.5}})
-            .from(open.children, {y: 60, autoAlpha: 0, stagger: 0.08, duration: 0.35})
-            .to(open.children, {y: -60, autoAlpha: 0, stagger: 0.05, duration: 0.3}, 0.7);
-          // A small turn of the phone marks each new project.
-          gsap.timeline({scrollTrigger: {trigger: open, start: 'top 90%', end: 'top 20%', scrub: 0.6}})
-            .to(phone, {rotate: 3, scale: 0.95, duration: 0.5, ease: 'power1.inOut'})
-            .to(phone, {rotate: 0, scale: 1, duration: 0.5, ease: 'power1.inOut'});
-
-          for (const beat of chapter.querySelectorAll('.beat')) {
-            const line = beat.querySelector('p');
-            gsap.timeline({scrollTrigger: {trigger: beat, start: 'top 78%', end: 'bottom 22%', scrub: 0.5}})
-              .fromTo(line, {y: 90, autoAlpha: 0, filter: 'blur(10px)'}, {y: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.32, ease: 'power2.out'})
-              .to(line, {y: -90, autoAlpha: 0, filter: 'blur(10px)', duration: 0.3, ease: 'power2.in'}, 0.7);
-          }
-          const close = chapter.querySelector('.chapter-close a');
-          gsap.from(close, {y: 30, autoAlpha: 0, ease: 'none', scrollTrigger: {trigger: close, start: 'top 92%', end: 'top 70%', scrub: 0.4}});
-        }
-        gsap.from('.outro > *', {y: 50, autoAlpha: 0, stagger: 0.1, ease: 'none', scrollTrigger: {trigger: '.outro', start: 'top 70%', end: 'top 30%', scrub: 0.4}});
+  // Index: each project door plays its clip while on screen.
+  const doors = [...document.querySelectorAll('.door')];
+  if (doors.length) {
+    const watch = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const video = entry.target.querySelector('video');
+        if (entry.isIntersecting) start(video); else video.pause();
       }
-      document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    }, {threshold: 0.25});
+    for (const door of doors) watch.observe(door);
+    if (hasGsap && !still.matches) {
+      for (const door of doors) {
+        gsap.fromTo(door.querySelector('.phone'), {yPercent: 14}, {yPercent: -8, ease: 'none', scrollTrigger: {trigger: door, start: 'top bottom', end: 'bottom top', scrub: 0.6}});
+        gsap.from(door, {y: 70, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: door, start: 'top 92%', once: true}});
+      }
     }
   }
 
-  // Project page: the prototype sits beside the story.
-  const dataNode = document.getElementById('flow-data');
-  const stage = document.querySelector('.stage');
-  if (!dataNode || !stage) return;
-  const data = JSON.parse(dataNode.textContent);
-  const phone = mountPhone(stage.querySelector('.phone'));
-  const select = stage.querySelector('select');
-  const openLink = stage.querySelector('.open-flow');
-  let current = data.first;
-  let live = false;
-  const scene = id => data.scenes.find(item => item.id === id) || data.scenes[0];
+  // Project story: one phone stays on screen and is directed by the scenes scrolling past.
+  const story = document.querySelector('.story');
+  if (story) {
+    const stage = story.querySelector('.story-stage');
+    const phone = stage.querySelector('.phone');
+    const rig = stage.querySelector('.phone-rig');
+    const videos = new Map([...stage.querySelectorAll('video')].map(video => [video.dataset.clip, video]));
+    const order = [...videos.keys()];
+    const scenes = [...story.querySelectorAll('.scene')].map(el => ({el, kind: el.dataset.phone, clip: el.dataset.clip, zoom: el.dataset.zoom?.split(',').map(Number)}));
+    let activeClip = '';
 
-  const load = id => {
-    current = scene(id).id;
-    if (select) select.value = current;
-    openLink.href = scene(current).open;
-    for (const link of document.querySelectorAll('.scene-link')) link.classList.toggle('is-playing', live && link.dataset.scene === current);
-    if (!wide.matches) return;
-    phone.load(data, scene(current));
-  };
+    const setClip = clip => {
+      if (clip === activeClip || !videos.has(clip)) return;
+      videos.get(activeClip)?.pause();
+      activeClip = clip;
+      const video = videos.get(clip);
+      for (const other of videos.values()) other.classList.toggle('is-on', other === video);
+      try { if (video.src) video.currentTime = 0; } catch {}
+      start(video);
+      warm(videos.get(order[order.indexOf(clip) + 1]));
+    };
 
-  select?.addEventListener('change', () => { live = true; load(select.value); });
-  stage.querySelector('.restart')?.addEventListener('click', () => load(current));
+    // Where the phone sits for a scene, in pixels from the centre of the screen.
+    const pose = scene => {
+      const vw = innerWidth, vh = innerHeight, mobile = !wide.matches;
+      const width = phone.offsetWidth, height = phone.offsetHeight;
+      const side = Math.min(vw * 0.2, 290);
+      const base = {x: 0, y: mobile ? -vh * 0.13 : 0, scale: 1, rotate: 0};
+      if (scene.kind === 'hero') {
+        // Sit just under the title block, whatever its height, with enough phone left in view.
+        const last = scene.el.querySelector('.facts') || scene.el.lastElementChild;
+        const bottom = story.offsetTop + scene.el.offsetTop + last.offsetTop + last.offsetHeight;
+        const top = Math.min(bottom + (mobile ? 36 : 52), vh * 0.72);
+        return {x: 0, y: top + height / 2 - vh / 2, scale: 1, rotate: 0};
+      }
+      if (scene.kind === 'low') return {x: 0, y: vh * 0.6 + height * 0.1, scale: 0.9, rotate: 0};
+      if (scene.kind === 'exit') return {x: 0, y: vh * 0.5 + height * 0.7, scale: 0.84, rotate: 3};
+      if (!mobile) base.x = scene.kind === 'left' ? -side : side;
+      if (scene.zoom) {
+        const [fx, fy, zoom] = scene.zoom;
+        const scale = mobile ? Math.min(zoom, 1.28) : zoom;
+        base.scale = scale;
+        base.x += (0.5 - fx) * width * scale;
+        base.y += (0.5 - fy) * height * scale * (mobile ? 0.55 : 1);
+      }
+      return base;
+    };
 
-  // "Play ..." buttons drive the phone on wide screens and open the flow on phones.
-  for (const link of document.querySelectorAll('.scene-link')) {
-    link.addEventListener('click', event => {
-      if (!wide.matches || event.metaKey || event.ctrlKey || event.shiftKey) return;
-      event.preventDefault();
-      live = true;
-      load(link.dataset.scene);
+    // Decoration behind the phone, drawn per project and drifting with the scroll.
+    const motif = stage.querySelector('.motif');
+    const kind = story.dataset.motif;
+    let seed = 7;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const shapes = {pixels: 18, petals: 12, cards: 7, pills: 8, road: 9, dots: 10}[kind] || 0;
+    const bits = Array.from({length: shapes}, (_, index) => {
+      const el = document.createElement('i');
+      el.className = `bit bit-${kind} tone-${index % 4}`;
+      const depth = 0.25 + random() * 0.75;
+      // Keep the middle of the screen, where the phone sits, mostly clear.
+      const edge = random() < 0.5 ? random() * 30 : 70 + random() * 30;
+      el.style.left = `${edge}%`;
+      el.style.setProperty('--size', (0.5 + depth * 0.9).toFixed(2));
+      motif.append(el);
+      return {el, depth, top: random(), spin: (random() - 0.5) * 50};
     });
+    let road = null;
+    const drawRoad = () => {
+      if (kind !== 'road') return;
+      const w = stage.clientWidth, h = stage.clientHeight;
+      const d = `M${-0.05 * w} ${0.16 * h} C${0.2 * w} ${0.02 * h} ${0.36 * w} ${0.2 * h} ${0.2 * w} ${0.4 * h} S${0.02 * w} ${0.72 * h} ${0.3 * w} ${0.8 * h} S${0.74 * w} ${0.5 * h} ${0.84 * w} ${0.7 * h} S${0.8 * w} ${1.02 * h} ${1.06 * w} ${0.9 * h}`;
+      motif.querySelector('svg')?.remove();
+      motif.insertAdjacentHTML('afterbegin', `<svg class="road" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><mask id="road-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><path class="road-draw" d="${d}"/></mask></defs><g mask="url(#road-mask)"><path class="road-bed" d="${d}"/><path class="road-line" d="${d}"/></g></svg>`);
+      const path = motif.querySelector('.road-draw');
+      const length = path.getTotalLength();
+      path.style.strokeDasharray = length;
+      road = {path, length};
+    };
+
+    const setPhone = hasGsap ? values => gsap.to(phone, {...values, duration: still.matches ? 0 : 0.55, ease: 'power2.out', overwrite: true}) : values => { phone.style.transform = `translate(${values.x}px, ${values.y}px) scale(${values.scale}) rotate(${values.rotate}deg)`; };
+
+    const glow = document.createElement('i');
+    glow.className = 'glow';
+    rig.prepend(glow);
+    const setGlow = hasGsap ? values => gsap.to(glow, {...values, duration: still.matches ? 0 : 0.9, ease: 'power2.out', overwrite: true}) : () => {};
+
+    const direct = () => {
+      const vh = innerHeight;
+      let index = 0, t = 1;
+      scenes.forEach((scene, i) => {
+        if (!i) return;
+        const p = clamp((vh * 0.92 - scene.el.getBoundingClientRect().top) / (vh * 0.7));
+        if (p > 0) { index = i; t = p; }
+      });
+      const to = pose(scenes[index]);
+      const from = index ? pose(scenes[index - 1]) : to;
+      const e = smooth(t);
+      // A small lean in the direction of travel, gone again by the time the phone settles.
+      const lean = Math.sin(Math.PI * e) * clamp((to.x - from.x) / 300, -1, 1) * 2.5;
+      const now = {x: mix(from.x, to.x, e), y: mix(from.y, to.y, e), scale: mix(from.scale, to.scale, e), rotate: mix(from.rotate, to.rotate, e) + lean};
+      setPhone(now);
+      setGlow({x: now.x * 0.72, y: now.y * 0.72, scale: 0.85 + now.scale * 0.15});
+
+      let clipIndex = t >= 0.5 ? index : index - 1;
+      while (clipIndex > 0 && !scenes[clipIndex].clip) clipIndex -= 1;
+      setClip(scenes[Math.max(0, clipIndex)].clip || order[0]);
+
+      const rect = story.getBoundingClientRect();
+      const travelled = -rect.top;
+      const progress = clamp(travelled / Math.max(1, rect.height - vh));
+      for (const bit of bits) {
+        const span = vh * 1.3;
+        const y = (((bit.top * span - travelled * bit.depth * 0.32) % span) + span) % span - vh * 0.15;
+        bit.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotate(${(bit.spin + travelled * bit.depth * 0.02).toFixed(1)}deg) scale(var(--size))`;
+      }
+      if (road) road.path.style.strokeDashoffset = road.length * (1 - progress);
+    };
+
+    drawRoad();
+    if (hasGsap) {
+      root.classList.add('has-story');
+      ScrollTrigger.create({trigger: story, start: 'top bottom', end: 'bottom top', onUpdate: direct, onRefresh: () => { drawRoad(); direct(); }});
+      if (!still.matches) {
+        gsap.from(rig, {y: innerHeight * 0.35, autoAlpha: 0, rotate: -6, duration: 1.4, ease: 'power4.out', delay: 0.15});
+
+        const hero = story.querySelector('.hero');
+        gsap.to([...hero.children], {y: -90, autoAlpha: 0, stagger: 0.04, ease: 'none', scrollTrigger: {trigger: hero, start: 'top top', end: '55% top', scrub: 0.4}});
+
+        // The opening paragraph lights up word by word.
+        const statement = story.querySelector('.statement-text');
+        statement.innerHTML = statement.textContent.split(/\s+/).map(word => `<span>${word}</span>`).join(' ');
+        gsap.fromTo(statement.children, {opacity: 0.14}, {opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: {trigger: statement, start: 'top 72%', end: 'bottom 48%', scrub: 0.4}});
+        gsap.to(statement, {y: -60, autoAlpha: 0, ease: 'none', scrollTrigger: {trigger: statement, start: 'bottom 40%', end: 'bottom 10%', scrub: 0.4}});
+
+        for (const copy of story.querySelectorAll('.beat-copy')) {
+          // On a phone the text is pinned under the device, so one beat hands over to the next without overlap.
+          gsap.timeline({scrollTrigger: {trigger: copy.parentElement, start: () => wide.matches ? 'top 70%' : 'top 75%', end: () => wide.matches ? 'bottom 30%' : 'bottom 75%', scrub: 0.5, invalidateOnRefresh: true}})
+            .fromTo(copy, {'--veil': 0}, {'--veil': 1, duration: 0.2, ease: 'none'}, 0)
+            .fromTo([...copy.children], {y: 70, autoAlpha: 0, filter: 'blur(8px)'}, {y: 0, autoAlpha: 1, filter: 'blur(0px)', stagger: 0.05, duration: 0.3, ease: 'power2.out'}, 0)
+            .to([...copy.children], {y: -70, autoAlpha: 0, filter: 'blur(8px)', stagger: 0.03, duration: 0.26, ease: 'power2.in'}, 0.74)
+            .to(copy, {'--veil': 0, duration: 0.2, ease: 'none'}, 0.8);
+        }
+      }
+      document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    } else {
+      addEventListener('scroll', direct, {passive: true});
+    }
+    addEventListener('resize', () => { drawRoad(); direct(); });
+    direct();
   }
 
-  const sync = () => { if (wide.matches) load(current); else phone.clear(); };
-  wide.addEventListener('change', sync);
-  sync();
+  if (hasGsap && !still.matches) {
+    const progress = document.querySelector('.progress');
+    if (progress) gsap.fromTo(progress, {scaleX: 0}, {scaleX: 1, ease: 'none', scrollTrigger: {start: 0, end: 'max', scrub: 0.2}});
+
+    // Figures count up once, the first time they are seen.
+    for (const figure of document.querySelectorAll('[data-count]')) {
+      const end = Number(figure.dataset.count);
+      if (!Number.isFinite(end)) continue;
+      const counter = {value: 0};
+      figure.textContent = '0';
+      gsap.to(counter, {value: end, duration: 1.6, ease: 'power3.out', scrollTrigger: {trigger: figure, start: 'top 85%', once: true}, onUpdate: () => { figure.textContent = Math.round(counter.value); }});
+    }
+    gsap.utils.toArray('.number').forEach((item, index) => gsap.from(item, {y: 60, autoAlpha: 0, duration: 1, delay: index * 0.12, ease: 'power3.out', scrollTrigger: {trigger: item, start: 'top 90%', once: true}}));
+
+    // Decisions travel sideways while the section holds still.
+    const decisions = document.querySelector('.decisions');
+    if (decisions) {
+      gsap.matchMedia().add('(min-width: 900px)', () => {
+        const track = decisions.querySelector('.decisions-track');
+        const distance = () => Math.max(0, track.scrollWidth - track.clientWidth);
+        gsap.to(track, {x: () => -distance(), ease: 'none', scrollTrigger: {trigger: decisions, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1}});
+      });
+    }
+    for (const el of document.querySelectorAll('.live-copy > *, .live-stage')) gsap.from(el, {y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: el, start: 'top 90%', once: true}});
+    const next = document.querySelector('.next-title');
+    if (next) gsap.from([...next.parentElement.children], {y: 60, autoAlpha: 0, stagger: 0.08, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: '.next', start: 'top 80%', once: true}});
+  }
+
+  // The real prototype, loaded only when the reader reaches it.
+  const dataNode = document.getElementById('flow-data');
+  const live = document.querySelector('.live');
+  if (dataNode && live) {
+    const data = JSON.parse(dataNode.textContent);
+    const phone = live.querySelector('.phone');
+    const screen = phone.querySelector('.screen');
+    const openLink = live.querySelector('.open-flow');
+    const chips = [...live.querySelectorAll('.live-scenes button')];
+    let current = data.first;
+    let frame = null;
+    let near = false;
+    const scene = id => data.scenes.find(item => item.id === id) || data.scenes[0];
+    const fit = () => { if (frame) frame.style.transform = `scale(${screen.clientWidth / data.width})`; };
+    new ResizeObserver(fit).observe(screen);
+
+    const load = id => {
+      current = scene(id).id;
+      openLink.href = scene(current).open;
+      for (const chip of chips) chip.toggleAttribute('aria-current', chip.dataset.scene === current);
+      frame?.remove();
+      frame = null;
+      phone.classList.remove('is-live');
+      if (!wide.matches || !near) return;
+      frame = document.createElement('iframe');
+      frame.title = 'Live prototype';
+      frame.width = data.width;
+      frame.height = data.height;
+      frame.allow = 'fullscreen';
+      frame.src = scene(current).embed;
+      frame.addEventListener('load', () => phone.classList.add('is-live'), {once: true});
+      screen.append(frame);
+      fit();
+    };
+    for (const chip of chips) chip.addEventListener('click', () => {
+      // On a phone there is no room for a phone in a phone: open the flow itself.
+      if (!wide.matches) { location.href = scene(chip.dataset.scene).open; return; }
+      load(chip.dataset.scene);
+    });
+    live.querySelector('.restart').addEventListener('click', () => load(current));
+    new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting) || near) return;
+      near = true;
+      load(current);
+    }, {rootMargin: '300px'}).observe(live);
+    wide.addEventListener('change', () => load(current));
+  }
 })();

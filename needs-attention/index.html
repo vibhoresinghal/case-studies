@@ -16,50 +16,91 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Momo+Trust+Display&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=b75e5640">
+<link rel="stylesheet" href="../styles.css?v=fcdc7fa9">
 </head>
-<body>
+<body class="project-page" style="--accent:#1d86ff">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <nav class="crumbs" aria-label="Breadcrumb">
-    <a href="https://vibhoresinghal.com/">Vibhore Singhal</a><span aria-hidden="true">/</span><a href="../">Work</a>
+    <a href="https://vibhoresinghal.com/">Vibhore Singhal</a><span aria-hidden="true">/</span><a href="../">Work</a><span aria-hidden="true">/</span><span aria-current="page">Needs attention</span>
   </nav>
   <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="moon" d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6z"/><g class="sun"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></g></svg></button>
 </header>
 <main id="main">
-<article class="case" style="--accent:#1d86ff">
-  <header class="case-head">
-    <h1>Needs attention</h1>
-    <p class="lede">A strip on the PayZapp home that puts the bills and cards that need you beside the payments you make every day.</p>
-    <dl class="facts"><div><dt>Role</dt><dd>UX Designer, 2021 to 2022</dd></div><div><dt>Company</dt><dd>Zeta, for HDFC Bank PayZapp</dd></div><div><dt>Prototype</dt><dd>Designed in Figma, built in code</dd></div></dl>
-  </header>
-  <aside class="stage" aria-label="Live prototype">
-    <div class="phone" style="--w:412;--h:860">
-      <div class="screen"><img class="poster-still" src="../media/payzapp-home.webp" alt="Needs attention prototype"></div>
-    </div>
-    <div class="stage-controls">
-      <label class="scene-pick"><span>Starting at</span><select><option value="original">Original home</option><option value="attention" selected>Needs attention</option></select></label>
-      <button class="restart" type="button">Restart</button>
-      <a class="open-flow" href="https://vibhoresinghal.com/flows/attention.html" target="_blank" rel="noopener">Open full screen<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
-    </div>
-    <p class="stage-note">This is the real prototype. Tap through it.</p>
-  </aside>
-  <div class="prose">
-<h2>The idea</h2>
-<p>The PayZapp home is where people start a payment. The updated home adds one strip near the top for the things that need you, such as a bill coming due, right beside the payments you came to make.</p>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/attention.html" data-scene="attention" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>Play the updated home</span></a></p>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/attention.html?scene=original" data-scene="original" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>Compare the original home</span></a></p>
-<h2>Three decisions</h2>
-<ul><li><strong>One strip, not a notification centre.</strong> Reminders sit on the screen people already open.</li><li><strong>The next card peeks in.</strong> You can always see there is more to swipe to.</li><li><strong>Dismissed means gone.</strong> Clear the last card and the strip says you are all caught up.</li></ul>
+<div class="progress" aria-hidden="true"></div>
+<div class="story" data-motif="pills">
+  <div class="story-stage" aria-hidden="true">
+    <div class="motif"></div>
+    <div class="phone-rig"><div class="phone"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/home-1.jpg" data-clip="home-1" data-src="../media/beats/home-1.webm" data-src-small="../media/beats/home-1-s.webm" class="is-on"></video><video muted loop playsinline preload="none" poster="../media/beats/home-2.jpg" data-clip="home-2" data-src="../media/beats/home-2.webm" data-src-small="../media/beats/home-2-s.webm"></video><video muted loop playsinline preload="none" poster="../media/beats/home-3.jpg" data-clip="home-3" data-src="../media/beats/home-3.webm" data-src-small="../media/beats/home-3-s.webm"></video><video muted loop playsinline preload="none" poster="../media/beats/home-clear.jpg" data-clip="home-clear" data-src="../media/beats/home-clear.webm" data-src-small="../media/beats/home-clear-s.webm"></video></div></div></div>
   </div>
-</article>
-<nav class="next"><a href="../milestone-offers/"><span>Next project</span><strong>Milestone offers<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></strong></a></nav>
+  <section class="scene hero" data-phone="hero" data-clip="home-1">
+    <p class="hero-kicker">05 <i>/ 05</i> · PayZapp</p>
+    <h1>Needs attention</h1>
+    <p class="hero-line">What needs you, on the home screen.</p>
+    <dl class="facts"><div><dt>Role</dt><dd>UX Designer, 2021 to 2022</dd></div><div><dt>Company</dt><dd>Zeta, for HDFC Bank PayZapp</dd></div></dl>
+    <p class="scroll-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>Scroll</p>
+  </section>
+  <section class="scene statement" data-phone="low">
+    <p class="statement-text">The PayZapp home is where every payment starts. The things that needed you, like a bill coming due, lived somewhere else. The updated home brings them to the top, in a single strip you can swipe.</p>
+  </section>
+<section class="scene beat is-left" data-clip="home-1" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">01<i> / 04</i></p>
+      <h2>The home you already know.</h2>
+      <p>Scan, pay, transfer, check a balance. People open this screen with a payment in mind.</p>
+    </div>
+  </section>
+<section class="scene beat is-right" data-clip="home-2" data-phone="left" data-zoom="0.5,0.34,1.6">
+    <div class="beat-copy">
+      <p class="beat-count">02<i> / 04</i></p>
+      <h2>One strip for what needs you.</h2>
+      <p>Each card is a single reminder with a single action. The next one always peeks in from the edge, so you know there is more.</p>
+    </div>
+  </section>
+<section class="scene beat is-left" data-clip="home-3" data-phone="right" data-zoom="0.5,0.34,1.6">
+    <div class="beat-copy">
+      <p class="beat-count">03<i> / 04</i></p>
+      <h2>Deal with one, and it's gone.</h2>
+      <p>Dismiss a card and the strip closes around the gap. It does not come back.</p>
+    </div>
+  </section>
+<section class="scene beat is-right" data-clip="home-clear" data-phone="left" data-zoom="0.5,0.36,1.35">
+    <div class="beat-copy">
+      <p class="beat-count">04<i> / 04</i></p>
+      <h2>Clear them all.</h2>
+      <p>When the last card goes, the strip says you're all caught up, and the home is just the home again.</p>
+    </div>
+  </section>
+  <section class="scene numbers" data-phone="exit" aria-label="In numbers"><dl><div class="number"><dt>reminders in the strip</dt><dd data-count="7">7</dd></div><div class="number"><dt>line each</dt><dd data-count="1">1</dd></div><div class="number"><dt>tap to act</dt><dd data-count="1">1</dd></div></dl></section>
+</div>
+<section class="decisions">
+  <div class="decisions-pin">
+    <h2>Three decisions<br>behind it</h2>
+    <ol class="decisions-track">
+<li class="decision"><span class="decision-number">01</span><h3>One strip, not a notification centre.</h3><p>Reminders sit on the screen people already open, beside the payments they came to make.</p></li>
+<li class="decision"><span class="decision-number">02</span><h3>The next card peeks in.</h3><p>You can always see there is more to swipe to.</p></li>
+<li class="decision"><span class="decision-number">03</span><h3>Dismissed means gone.</h3><p>Clear the last card and the strip says you are all caught up.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="live" aria-labelledby="live-title">
+  <div class="live-copy">
+    <h2 id="live-title">Now you drive.</h2>
+    <p class="lede">This is the real prototype, not a recording. Pick a starting point and tap through it.</p>
+    <div class="live-scenes"><button type="button" data-scene="original">Original home</button><button type="button" data-scene="attention" aria-current="true">Needs attention</button></div>
+    <p class="live-links"><button class="restart" type="button">Restart</button><a class="open-flow" href="https://vibhoresinghal.com/flows/attention.html" target="_blank" rel="noopener">Open full screen<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></p>
+    
+  </div>
+  <div class="live-stage"><div class="phone" style="--w:412;--h:860"><div class="screen"><img class="poster-still" src="../media/payzapp-home.webp" alt="Needs attention prototype" loading="lazy"></div></div></div>
+</section>
+<a class="next" href="../milestone-offers/" style="--accent:#7dc66b"><span class="next-label">Next project</span><span class="next-title">Milestone offers<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></span><span class="next-line">Fifteen payments, drawn as a journey.</span></a>
 <script type="application/json" id="flow-data">{"width":412,"height":860,"first":"attention","scenes":[{"id":"original","title":"Original home","embed":"https://vibhoresinghal.com/flows/attention.html?scene=original&embed=1","open":"https://vibhoresinghal.com/flows/attention.html?scene=original"},{"id":"attention","title":"Needs attention","embed":"https://vibhoresinghal.com/flows/attention.html?embed=1","open":"https://vibhoresinghal.com/flows/attention.html"}]}</script>
 </main>
 <footer class="foot">
   <p>Want the longer version? <a href="mailto:vibhoresinghal60@gmail.com">vibhoresinghal60@gmail.com</a> or <a href="https://www.linkedin.com/in/vibhoresinghal" target="_blank" rel="noopener">LinkedIn</a>.</p>
 </footer>
-
-<script src="../site.js?v=7bbaadb3" defer></script>
+<script src="../vendor/gsap.min.js" defer></script>
+<script src="../vendor/ScrollTrigger.min.js" defer></script>
+<script src="../site.js?v=c0cbf42c" defer></script>
 </body>
 </html>

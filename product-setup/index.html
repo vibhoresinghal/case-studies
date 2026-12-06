@@ -16,55 +16,98 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Momo+Trust+Display&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=b75e5640">
+<link rel="stylesheet" href="../styles.css?v=fcdc7fa9">
 </head>
-<body>
+<body class="project-page" style="--accent:#2368d4">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <nav class="crumbs" aria-label="Breadcrumb">
-    <a href="https://vibhoresinghal.com/">Vibhore Singhal</a><span aria-hidden="true">/</span><a href="../">Work</a>
+    <a href="https://vibhoresinghal.com/">Vibhore Singhal</a><span aria-hidden="true">/</span><a href="../">Work</a><span aria-hidden="true">/</span><span aria-current="page">Product setup</span>
   </nav>
   <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="moon" d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6z"/><g class="sun"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></g></svg></button>
 </header>
 <main id="main">
-<article class="case" style="--accent:#2368d4">
-  <header class="case-head">
-    <h1>Product setup</h1>
-    <p class="lede">Three cards that let a new customer set up UPI, cards and wallet in any order, instead of one long onboarding.</p>
-    <dl class="facts"><div><dt>Role</dt><dd>UX Designer II, 2023 to 2024</dd></div><div><dt>Company</dt><dd>Zeta, for HDFC Bank PayZapp</dd></div><div><dt>Prototype</dt><dd>Designed in Figma, built in code</dd></div></dl>
-  </header>
-  <aside class="stage" aria-label="Live prototype">
-    <div class="phone" style="--w:412;--h:915">
-      <div class="screen"><img class="poster-still" src="../media/setup-cards.webp" alt="Product setup prototype"></div>
-    </div>
-    <div class="stage-controls">
-      <label class="scene-pick"><span>Starting at</span><select><option value="simple">Simple onboarding</option><option value="regular">Regular onboarding</option><option value="hub" selected>Choose a product</option><option value="upi">Set up UPI</option><option value="cards">Add HDFC Bank cards</option><option value="wallet">Set up your wallet</option><option value="completed">All set</option></select></label>
-      <button class="restart" type="button">Restart</button>
-      <a class="open-flow" href="https://vibhoresinghal.com/flows/psf.html?scene=hub" target="_blank" rel="noopener">Open full screen<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
-    </div>
-    <p class="stage-note">This is the real prototype. Tap through it.</p>
-  </aside>
-  <div class="prose">
-<h2>The idea</h2>
-<p>PayZapp is three products in one app: UPI, HDFC Bank cards and a wallet. Instead of walking every new customer through all three in a fixed order, the app lets you in first and leaves setup as three cards you can finish in any order.</p>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/psf.html?scene=hub" data-scene="hub" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>Swipe the setup cards</span></a></p>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/psf.html?scene=simple" data-scene="simple" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>Play the simple onboarding</span></a></p>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/psf.html?scene=regular" data-scene="regular" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>Compare the original onboarding</span></a></p>
-<h2>Three decisions</h2>
-<ul><li><strong>Any order, and none is required.</strong> A product you skip stays available as a card.</li><li><strong>Done moves left, pending stays right.</strong> Coming back, the strip sweeps past your successes and stops on what is next.</li><li><strong>Each card comes back changed.</strong> A finished card shows what you set up, such as the account you linked.</li></ul>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/psf.html?scene=upi" data-scene="upi" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>Set up UPI</span></a></p>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/psf.html?scene=cards" data-scene="cards" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>Add HDFC Bank cards</span></a></p>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/psf.html?scene=wallet" data-scene="wallet" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>Set up the wallet</span></a></p>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/psf.html?scene=completed" data-scene="completed" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>See everything set up</span></a></p>
+<div class="progress" aria-hidden="true"></div>
+<div class="story" data-motif="cards">
+  <div class="story-stage" aria-hidden="true">
+    <div class="motif"></div>
+    <div class="phone-rig"><div class="phone"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/setup-intro.jpg" data-clip="setup-intro" data-src="../media/beats/setup-intro.webm" data-src-small="../media/beats/setup-intro-s.webm" class="is-on"></video><video muted loop playsinline preload="none" poster="../media/beats/setup-1.jpg" data-clip="setup-1" data-src="../media/beats/setup-1.webm" data-src-small="../media/beats/setup-1-s.webm"></video><video muted loop playsinline preload="none" poster="../media/beats/setup-2.jpg" data-clip="setup-2" data-src="../media/beats/setup-2.webm" data-src-small="../media/beats/setup-2-s.webm"></video><video muted loop playsinline preload="none" poster="../media/beats/setup-wallet.jpg" data-clip="setup-wallet" data-src="../media/beats/setup-wallet.webm" data-src-small="../media/beats/setup-wallet-s.webm"></video><video muted loop playsinline preload="none" poster="../media/beats/setup-3.jpg" data-clip="setup-3" data-src="../media/beats/setup-3.webm" data-src-small="../media/beats/setup-3-s.webm"></video></div></div></div>
   </div>
-</article>
-<nav class="next"><a href="../needs-attention/"><span>Next project</span><strong>Needs attention<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></strong></a></nav>
+  <section class="scene hero" data-phone="hero" data-clip="setup-intro">
+    <p class="hero-kicker">04 <i>/ 05</i> · PayZapp</p>
+    <h1>Product setup</h1>
+    <p class="hero-line">Onboarding you finish in any order.</p>
+    <dl class="facts"><div><dt>Role</dt><dd>UX Designer II, 2023 to 2024</dd></div><div><dt>Company</dt><dd>Zeta, for HDFC Bank PayZapp</dd></div></dl>
+    <p class="scroll-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>Scroll</p>
+  </section>
+  <section class="scene statement" data-phone="low">
+    <p class="statement-text">PayZapp is three products in one app: UPI, HDFC Bank cards and a wallet. Instead of walking every new customer through all three in a fixed order, the app lets you in first and leaves setup as three cards you finish in any order.</p>
+  </section>
+<section class="scene beat is-left" data-clip="setup-intro" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">01<i> / 05</i></p>
+      <h2>A short hello.</h2>
+      <p>A few animated panels say what PayZapp does, and one button gets you started.</p>
+    </div>
+  </section>
+<section class="scene beat is-right" data-clip="setup-1" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">02<i> / 05</i></p>
+      <h2>Three products, three cards.</h2>
+      <p>UPI, cards and wallet sit side by side. Swipe to choose where to begin; nothing forces an order.</p>
+    </div>
+  </section>
+<section class="scene beat is-left" data-clip="setup-2" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">03<i> / 05</i></p>
+      <h2>Each card opens a short setup of its own.</h2>
+      <p>UPI takes one tap to begin: pick the bank account already on file and link it.</p>
+    </div>
+  </section>
+<section class="scene beat is-right" data-clip="setup-wallet" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">04<i> / 05</i></p>
+      <h2>The wallet explains itself as it sets up.</h2>
+      <p>Panels of benefits pass by while it gets ready, and one switch decides whether it can pay online.</p>
+    </div>
+  </section>
+<section class="scene beat is-left" data-clip="setup-3" data-phone="right" data-zoom="0.5,0.47,1.25">
+    <div class="beat-copy">
+      <p class="beat-count">05<i> / 05</i></p>
+      <h2>Finished cards come back changed.</h2>
+      <p>A completed card shows what you set up, like the account you linked. Done cards gather on the left; what is left stays on the right.</p>
+    </div>
+  </section>
+  <section class="scene numbers" data-phone="exit" aria-label="In numbers"><dl><div class="number"><dt>products</dt><dd data-count="3">3</dd></div><div class="number"><dt>possible orders</dt><dd data-count="6">6</dd></div><div class="number"><dt>required</dt><dd data-count="0">0</dd></div></dl></section>
+</div>
+<section class="decisions">
+  <div class="decisions-pin">
+    <h2>Three decisions<br>behind it</h2>
+    <ol class="decisions-track">
+<li class="decision"><span class="decision-number">01</span><h3>Any order, and none is required.</h3><p>A product you skip stays available as a card instead of blocking the way in.</p></li>
+<li class="decision"><span class="decision-number">02</span><h3>Done moves left, pending stays right.</h3><p>Coming back, the strip sweeps past your successes and stops on what is next.</p></li>
+<li class="decision"><span class="decision-number">03</span><h3>Each card comes back changed.</h3><p>A finished card shows what you set up, such as the account you linked.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="live" aria-labelledby="live-title">
+  <div class="live-copy">
+    <h2 id="live-title">Now you drive.</h2>
+    <p class="lede">This is the real prototype, not a recording. Pick a starting point and tap through it.</p>
+    <div class="live-scenes"><button type="button" data-scene="simple">Simple onboarding</button><button type="button" data-scene="regular">Regular onboarding</button><button type="button" data-scene="hub" aria-current="true">Choose a product</button><button type="button" data-scene="upi">Set up UPI</button><button type="button" data-scene="cards">Add HDFC Bank cards</button><button type="button" data-scene="wallet">Set up your wallet</button><button type="button" data-scene="completed">All set</button></div>
+    <p class="live-links"><button class="restart" type="button">Restart</button><a class="open-flow" href="https://vibhoresinghal.com/flows/psf.html?scene=hub" target="_blank" rel="noopener">Open full screen<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></p>
+    <p class="live-note">Accounts, cards and names in this prototype are sample data.</p>
+  </div>
+  <div class="live-stage"><div class="phone" style="--w:412;--h:915"><div class="screen"><img class="poster-still" src="../media/setup-cards.webp" alt="Product setup prototype" loading="lazy"></div></div></div>
+</section>
+<a class="next" href="../needs-attention/" style="--accent:#1d86ff"><span class="next-label">Next project</span><span class="next-title">Needs attention<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></span><span class="next-line">What needs you, on the home screen.</span></a>
 <script type="application/json" id="flow-data">{"width":412,"height":915,"first":"hub","scenes":[{"id":"simple","title":"Simple onboarding","embed":"https://vibhoresinghal.com/flows/psf.html?scene=simple&embed=1","open":"https://vibhoresinghal.com/flows/psf.html?scene=simple"},{"id":"regular","title":"Regular onboarding","embed":"https://vibhoresinghal.com/flows/psf.html?scene=regular&embed=1","open":"https://vibhoresinghal.com/flows/psf.html?scene=regular"},{"id":"hub","title":"Choose a product","embed":"https://vibhoresinghal.com/flows/psf.html?scene=hub&embed=1","open":"https://vibhoresinghal.com/flows/psf.html?scene=hub"},{"id":"upi","title":"Set up UPI","embed":"https://vibhoresinghal.com/flows/psf.html?scene=upi&embed=1","open":"https://vibhoresinghal.com/flows/psf.html?scene=upi"},{"id":"cards","title":"Add HDFC Bank cards","embed":"https://vibhoresinghal.com/flows/psf.html?scene=cards&embed=1","open":"https://vibhoresinghal.com/flows/psf.html?scene=cards"},{"id":"wallet","title":"Set up your wallet","embed":"https://vibhoresinghal.com/flows/psf.html?scene=wallet&embed=1","open":"https://vibhoresinghal.com/flows/psf.html?scene=wallet"},{"id":"completed","title":"All set","embed":"https://vibhoresinghal.com/flows/psf.html?scene=completed&embed=1","open":"https://vibhoresinghal.com/flows/psf.html?scene=completed"}]}</script>
 </main>
 <footer class="foot">
   <p>Want the longer version? <a href="mailto:vibhoresinghal60@gmail.com">vibhoresinghal60@gmail.com</a> or <a href="https://www.linkedin.com/in/vibhoresinghal" target="_blank" rel="noopener">LinkedIn</a>.</p>
 </footer>
-
-<script src="../site.js?v=7bbaadb3" defer></script>
+<script src="../vendor/gsap.min.js" defer></script>
+<script src="../vendor/ScrollTrigger.min.js" defer></script>
+<script src="../site.js?v=c0cbf42c" defer></script>
 </body>
 </html>

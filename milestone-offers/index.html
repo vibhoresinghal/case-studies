@@ -16,53 +16,105 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Momo+Trust+Display&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=b75e5640">
+<link rel="stylesheet" href="../styles.css?v=fcdc7fa9">
 </head>
-<body>
+<body class="project-page" style="--accent:#7dc66b">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <nav class="crumbs" aria-label="Breadcrumb">
-    <a href="https://vibhoresinghal.com/">Vibhore Singhal</a><span aria-hidden="true">/</span><a href="../">Work</a>
+    <a href="https://vibhoresinghal.com/">Vibhore Singhal</a><span aria-hidden="true">/</span><a href="../">Work</a><span aria-hidden="true">/</span><span aria-current="page">Milestone offers</span>
   </nav>
   <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="moon" d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6z"/><g class="sun"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></g></svg></button>
 </header>
 <main id="main">
-<article class="case" style="--accent:#7dc66b">
-  <header class="case-head">
-    <h1>Milestone offers</h1>
-    <p class="lede">Turning fifteen everyday UPI payments into a journey along a map, with a reward waiting at four stops.</p>
-    <dl class="facts"><div><dt>Role</dt><dd>Senior UX Designer, 2025 to now</dd></div><div><dt>Company</dt><dd>Zeta, for HDFC Bank PayZapp</dd></div><div><dt>Prototype</dt><dd>Designed in Figma, built in code</dd></div></dl>
-  </header>
-  <aside class="stage" aria-label="Live prototype">
-    <div class="phone" style="--w:412;--h:915">
-      <div class="screen"><img class="poster-still" src="../media/milestone-offers.webp" alt="Milestone offers prototype"></div>
-    </div>
-    <div class="stage-controls">
-      <label class="scene-pick"><span>Starting at</span><select><option value="first" selected>First visit</option><option value="returning">Returning to the offer</option><option value="reward">Earning a reward</option><option value="no-reward">Between milestones</option><option value="map-progress">Moving along the map</option><option value="final">The final payment</option><option value="help">How it works</option><option value="completed">Completed offer</option></select></label>
-      <button class="restart" type="button">Restart</button>
-      <a class="open-flow" href="https://vibhoresinghal.com/flows/milestone.html?scene=first" target="_blank" rel="noopener">Open full screen<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
-    </div>
-    <p class="stage-note">This is the real prototype. Tap through it.</p>
-  </aside>
-  <div class="prose">
-<h2>The idea</h2>
-<p>Make fifteen UPI payments of ₹100 or more and collect 15 Cashpoints at payments four, seven, ten and fifteen. The offer is drawn as a road through a landscape, and every payment moves you one stop along it.</p>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/milestone.html?scene=first" data-scene="first" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>Play the first visit</span></a></p>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/milestone.html?scene=reward" data-scene="reward" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>Play earning a reward</span></a></p>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/milestone.html?scene=map-progress" data-scene="map-progress" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>Watch the map move</span></a></p>
-<h2>Three decisions</h2>
-<ul><li><strong>A payment that earns nothing still moves you.</strong> Payment three completes its marker, draws the road forward and tells you the first reward is one payment away.</li><li><strong>The map travels, it does not swap.</strong> The road and the camera move on the same curve.</li><li><strong>One line of copy for every stop.</strong> &quot;First reward in 3 payments&quot;, &quot;Earning reward on this payment&quot;, &quot;All rewards earned&quot;.</li></ul>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/milestone.html?scene=no-reward" data-scene="no-reward" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>Play a payment between rewards</span></a></p>
-<p class="scene-cue"><a class="scene-link" href="https://vibhoresinghal.com/flows/milestone.html?scene=completed" data-scene="completed" target="_blank" rel="noopener"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span>See the finished journey</span></a></p>
+<div class="progress" aria-hidden="true"></div>
+<div class="story" data-motif="road">
+  <div class="story-stage" aria-hidden="true">
+    <div class="motif"></div>
+    <div class="phone-rig"><div class="phone"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/milestone-1.jpg" data-clip="milestone-1" data-src="../media/beats/milestone-1.webm" data-src-small="../media/beats/milestone-1-s.webm" class="is-on"></video><video muted loop playsinline preload="none" poster="../media/beats/milestone-2.jpg" data-clip="milestone-2" data-src="../media/beats/milestone-2.webm" data-src-small="../media/beats/milestone-2-s.webm"></video><video muted loop playsinline preload="none" poster="../media/beats/milestone-3.jpg" data-clip="milestone-3" data-src="../media/beats/milestone-3.webm" data-src-small="../media/beats/milestone-3-s.webm"></video><video muted loop playsinline preload="none" poster="../media/beats/milestone-help.jpg" data-clip="milestone-help" data-src="../media/beats/milestone-help.webm" data-src-small="../media/beats/milestone-help-s.webm"></video><video muted loop playsinline preload="none" poster="../media/beats/milestone-desert.jpg" data-clip="milestone-desert" data-src="../media/beats/milestone-desert.webm" data-src-small="../media/beats/milestone-desert-s.webm"></video><video muted loop playsinline preload="none" poster="../media/beats/milestone-winter.jpg" data-clip="milestone-winter" data-src="../media/beats/milestone-winter.webm" data-src-small="../media/beats/milestone-winter-s.webm"></video></div></div></div>
   </div>
-</article>
-<nav class="next"><a href="../recap-2026/"><span>Next project</span><strong>PayZapp Recap 2026<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></strong></a></nav>
+  <section class="scene hero" data-phone="hero" data-clip="milestone-1">
+    <p class="hero-kicker">01 <i>/ 05</i> · PayZapp</p>
+    <h1>Milestone offers</h1>
+    <p class="hero-line">Fifteen payments, drawn as a journey.</p>
+    <dl class="facts"><div><dt>Role</dt><dd>Senior UX Designer, 2025 to now</dd></div><div><dt>Company</dt><dd>Zeta, for HDFC Bank PayZapp</dd></div></dl>
+    <p class="scroll-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>Scroll</p>
+  </section>
+  <section class="scene statement" data-phone="low">
+    <p class="statement-text">A cashback offer is usually a line of small print. This one is a place. Make fifteen UPI payments and you travel a road through a landscape, with a reward waiting at four stops along the way.</p>
+  </section>
+<section class="scene beat is-left" data-clip="milestone-1" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">01<i> / 06</i></p>
+      <h2>It starts as one card on the home screen.</h2>
+      <p>Tap it and a globe spins up, the title lands, and the camera glides down onto the road. The opening takes a few seconds and sets the tone for everything after.</p>
+    </div>
+  </section>
+<section class="scene beat is-right" data-clip="milestone-2" data-phone="left" data-zoom="0.5,0.47,1.3">
+    <div class="beat-copy">
+      <p class="beat-count">02<i> / 06</i></p>
+      <h2>Every payment moves you one stop.</h2>
+      <p>The marker completes with a drawn tick, the road traces forward, and the camera follows on the same curve. The map never just swaps to its next state.</p>
+    </div>
+  </section>
+<section class="scene beat is-left" data-clip="milestone-3" data-phone="right" data-zoom="0.5,0.86,1.75">
+    <div class="beat-copy">
+      <p class="beat-count">03<i> / 06</i></p>
+      <h2>One line always answers “how far?”</h2>
+      <p>First reward in 3 payments. Earning reward on this payment. All rewards earned. The strip above the button changes at every stop, so nobody has to count.</p>
+    </div>
+  </section>
+<section class="scene beat is-right" data-clip="milestone-help" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">04<i> / 06</i></p>
+      <h2>The rules fit on one sheet.</h2>
+      <p>Fifteen payments of ₹100 or more. 15 Cashpoints at payments four, seven, ten and fifteen. The same numbers drive every screen, so the map and the copy can never disagree.</p>
+    </div>
+  </section>
+<section class="scene beat is-left" data-clip="milestone-desert" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">05<i> / 06</i></p>
+      <h2>One journey, three worlds.</h2>
+      <p>The same offer can wear another season. Desert shares the road, the rules and the motion with the original green.</p>
+    </div>
+  </section>
+<section class="scene beat is-right" data-clip="milestone-winter" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">06<i> / 06</i></p>
+      <h2>Same road, new weather.</h2>
+      <p>The seasonal landscapes are built from simple geometric shapes, so a new theme is a new set of drawings, not a new design.</p>
+    </div>
+  </section>
+  <section class="scene numbers" data-phone="exit" aria-label="In numbers"><dl><div class="number"><dt>payments to finish</dt><dd data-count="15">15</dd></div><div class="number"><dt>reward stops</dt><dd data-count="4">4</dd></div><div class="number"><dt>Cashpoints in all</dt><dd data-count="60">60</dd></div></dl></section>
+</div>
+<section class="decisions">
+  <div class="decisions-pin">
+    <h2>Three decisions<br>behind it</h2>
+    <ol class="decisions-track">
+<li class="decision"><span class="decision-number">01</span><h3>A payment that earns nothing still moves you.</h3><p>Payment three has no reward. It still completes its marker, draws the road forward and tells you the first reward is one payment away.</p></li>
+<li class="decision"><span class="decision-number">02</span><h3>The map travels. It does not swap.</h3><p>The road and the camera move on the same curve, so progress feels like distance covered.</p></li>
+<li class="decision"><span class="decision-number">03</span><h3>One model for progress.</h3><p>The count, the active marker, the next reward and the balance all come from the same state. No screen can disagree with another.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="live" aria-labelledby="live-title">
+  <div class="live-copy">
+    <h2 id="live-title">Now you drive.</h2>
+    <p class="lede">This is the real prototype, not a recording. Pick a starting point and tap through it.</p>
+    <div class="live-scenes"><button type="button" data-scene="first" aria-current="true">First visit</button><button type="button" data-scene="returning">Returning to the offer</button><button type="button" data-scene="reward">Earning a reward</button><button type="button" data-scene="no-reward">Between milestones</button><button type="button" data-scene="map-progress">Moving along the map</button><button type="button" data-scene="final">The final payment</button><button type="button" data-scene="help">How it works</button><button type="button" data-scene="completed">Completed offer</button></div>
+    <p class="live-links"><button class="restart" type="button">Restart</button><a class="open-flow" href="https://vibhoresinghal.com/flows/milestone.html?scene=first" target="_blank" rel="noopener">Open full screen<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></p>
+    
+  </div>
+  <div class="live-stage"><div class="phone" style="--w:412;--h:915"><div class="screen"><img class="poster-still" src="../media/milestone-offers.webp" alt="Milestone offers prototype" loading="lazy"></div></div></div>
+</section>
+<a class="next" href="../recap-2026/" style="--accent:#6f55f2"><span class="next-label">Next project</span><span class="next-title">PayZapp Recap 2026<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></span><span class="next-line">Your year in payments, as a quiz.</span></a>
 <script type="application/json" id="flow-data">{"width":412,"height":915,"first":"first","scenes":[{"id":"first","title":"First visit","embed":"https://vibhoresinghal.com/flows/milestone.html?scene=first&embed=1","open":"https://vibhoresinghal.com/flows/milestone.html?scene=first"},{"id":"returning","title":"Returning to the offer","embed":"https://vibhoresinghal.com/flows/milestone.html?scene=returning&embed=1","open":"https://vibhoresinghal.com/flows/milestone.html?scene=returning"},{"id":"reward","title":"Earning a reward","embed":"https://vibhoresinghal.com/flows/milestone.html?scene=reward&embed=1","open":"https://vibhoresinghal.com/flows/milestone.html?scene=reward"},{"id":"no-reward","title":"Between milestones","embed":"https://vibhoresinghal.com/flows/milestone.html?scene=no-reward&embed=1","open":"https://vibhoresinghal.com/flows/milestone.html?scene=no-reward"},{"id":"map-progress","title":"Moving along the map","embed":"https://vibhoresinghal.com/flows/milestone.html?scene=map-progress&embed=1","open":"https://vibhoresinghal.com/flows/milestone.html?scene=map-progress"},{"id":"final","title":"The final payment","embed":"https://vibhoresinghal.com/flows/milestone.html?scene=final&embed=1","open":"https://vibhoresinghal.com/flows/milestone.html?scene=final"},{"id":"help","title":"How it works","embed":"https://vibhoresinghal.com/flows/milestone.html?scene=help&embed=1","open":"https://vibhoresinghal.com/flows/milestone.html?scene=help"},{"id":"completed","title":"Completed offer","embed":"https://vibhoresinghal.com/flows/milestone.html?scene=completed&embed=1","open":"https://vibhoresinghal.com/flows/milestone.html?scene=completed"}]}</script>
 </main>
 <footer class="foot">
   <p>Want the longer version? <a href="mailto:vibhoresinghal60@gmail.com">vibhoresinghal60@gmail.com</a> or <a href="https://www.linkedin.com/in/vibhoresinghal" target="_blank" rel="noopener">LinkedIn</a>.</p>
 </footer>
-
-<script src="../site.js?v=7bbaadb3" defer></script>
+<script src="../vendor/gsap.min.js" defer></script>
+<script src="../vendor/ScrollTrigger.min.js" defer></script>
+<script src="../site.js?v=c0cbf42c" defer></script>
 </body>
 </html>
