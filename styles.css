@@ -161,31 +161,44 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); }
   .beat-copy h2 + p { margin-top: 10px; font-size: 15px; line-height: 1.5; }
 }
 
-/* Decoration, one family of shapes per project. */
-.motif { position: absolute; inset: 0; }
-.bit { position: absolute; top: 0; display: block; will-change: transform; }
-.tone-0 { --tone: var(--accent); }
-.tone-1 { --tone: color-mix(in srgb, var(--accent) 55%, var(--paper)); }
-.tone-2 { --tone: color-mix(in srgb, var(--accent) 70%, #fff); }
-.tone-3 { --tone: color-mix(in srgb, var(--accent) 30%, var(--paper)); }
-.bit-pixels { width: 22px; height: 22px; background: var(--tone); }
-.bit-pixels.tone-0 { --tone: #c9f24d; }
-.bit-pixels.tone-1 { --tone: #ff8fc7; }
-.bit-pixels.tone-2 { --tone: #8fd0ff; }
-.bit-pixels.tone-3 { --tone: #ffd84d; }
-.bit-petals { width: 40px; height: 36px; background: var(--tone); opacity: 0.7; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M20 35C6 25 0 17 0 10 0 4 5 0 10 0c4 0 8 2 10 6 2-4 6-6 10-6 5 0 10 4 10 10 0 7-6 15-20 25z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M20 35C6 25 0 17 0 10 0 4 5 0 10 0c4 0 8 2 10 6 2-4 6-6 10-6 5 0 10 4 10 10 0 7-6 15-20 25z'/%3E%3C/svg%3E") center / contain no-repeat; }
-.bit-petals.tone-1, .bit-petals.tone-3 { --tone: #a9d4f7; }
-.bit-cards { width: 92px; height: 150px; border: 1.5px solid var(--tone); border-radius: 16px; opacity: 0.5; }
-.bit-cards.tone-0 { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.bit-pills { width: 150px; height: 40px; border-radius: 14px; background: color-mix(in srgb, var(--tone) 34%, transparent); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--tone) 60%, transparent) inset; }
-.bit-pills::before { content: ""; position: absolute; left: 10px; top: 10px; width: 20px; height: 20px; border-radius: 7px; background: var(--tone); opacity: 0.8; }
-.bit-road, .bit-dots { width: 26px; height: 26px; border-radius: 50%; background: var(--tone); opacity: 0.55; }
-.bit-road.tone-0 { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent); opacity: 0.9; }
-.road { position: absolute; inset: 0; }
-.road-draw { stroke: #fff; stroke-width: 50; }
-.road-bed { stroke: color-mix(in srgb, var(--accent) 26%, var(--paper)); stroke-width: 44; }
-.road-line { stroke: color-mix(in srgb, var(--accent) 80%, var(--ink)); stroke-width: 2.5; stroke-dasharray: 2 14; opacity: 0.55; }
-@media (max-width: 899px) { .bit { scale: 0.7; } .bit:nth-child(odd) { display: none; } .road-draw { stroke-width: 32; } .road-bed { stroke-width: 26; } }
+/* Decoration: artwork from the prototype itself, at three depths. */
+.motif { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+.bit { position: absolute; top: 0; display: block; width: calc(var(--w) * 1px * var(--unit, 1)); will-change: transform; }
+.bit img { display: block; width: 100%; height: auto; animation: bob var(--float, 6s) var(--delay, 0s) ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translate3d(0, -7px, 0) rotate(-1.5deg); } to { transform: translate3d(0, 7px, 0) rotate(1.5deg); } }
+.depth-f { opacity: 0.6; filter: blur(1.2px); }
+.depth-m { filter: drop-shadow(0 14px 16px color-mix(in srgb, var(--ink) 12%, transparent)); }
+.depth-n { opacity: 0.85; filter: blur(7px); }
+.bit.is-crisp img { image-rendering: pixelated; }
+.is-crisp.depth-f { filter: none; opacity: 0.5; }
+.is-crisp.depth-n { filter: blur(4px); }
+[data-motif="cards"] .bit img[src$=".png"] { border-radius: 7%/11%; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset; }
+[data-motif="petals"] .depth-m { filter: none; }
+html.is-dark .depth-f { opacity: 0.45; }
+html.is-dark .depth-n { opacity: 0.6; }
+
+/* Milestone offers: a map round the edge of the screen. */
+[data-motif="road"] .motif { -webkit-mask-image: none; mask-image: none; }
+.road { position: absolute; inset: 0; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.road-edge { stroke: color-mix(in srgb, var(--accent) 34%, var(--paper)); stroke-width: 40; }
+.road-bed { stroke: color-mix(in srgb, #e9f3a8 62%, var(--tint)); stroke-width: 32; }
+.road-dash { stroke: color-mix(in srgb, var(--accent) 60%, var(--ink)); stroke-width: 2; stroke-dasharray: 1 11; opacity: 0.35; }
+.road-done { stroke: #2f8fff; stroke-width: 3; stroke-dasharray: 9 9; }
+.road-draw { stroke: #fff; stroke-width: 12; }
+.scenery { position: absolute; height: auto; transform: translate(-50%, -100%); filter: drop-shadow(0 5px 5px color-mix(in srgb, var(--ink) 12%, transparent)); }
+.stop { position: absolute; width: var(--stop); height: var(--stop); margin: calc(var(--stop) / -2) 0 0 calc(var(--stop) / -2); }
+.stop img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 400ms ease, transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.stop-coin { filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--ink) 18%, transparent)); }
+.stop-tick { opacity: 0; transform: scale(0.5); filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--ink) 18%, transparent)); }
+.stop .stop-spark { inset: -34% -34% auto auto; width: 46%; height: 46%; opacity: 0; transform: scale(0) rotate(-30deg); }
+.stop.is-done .stop-coin { opacity: 0; transform: scale(0.5); }
+.stop.is-done .stop-tick { opacity: 1; transform: none; }
+.stop.is-done .stop-spark { opacity: 1; transform: none; transition-delay: 160ms; }
+html.is-dark .road-bed { stroke: color-mix(in srgb, #e9f3a8 26%, var(--tint)); }
+@media (max-width: 899px) {
+  .bit.is-extra, .bit.depth-n { display: none; }
+  .road-edge { stroke-width: 26; } .road-bed { stroke-width: 20; } .road-done { stroke-width: 2.5; stroke-dasharray: 7 7; }
+}
 
 /* The story closes on its figures, then the page carries on. */
 .numbers { display: flex; flex-direction: column; justify-content: center; min-height: 125svh; padding: 22svh 0 14svh; }
@@ -238,5 +251,6 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); }
 .foot a { color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
+  .bit img { animation: none; }
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }

@@ -106,34 +106,94 @@
       return base;
     };
 
-    // Decoration behind the phone, drawn per project and drifting with the scroll.
+    // Decoration behind the phone: real artwork from each prototype, set at three depths.
+    // Far pieces are small, soft and slow; near pieces are large, out of focus and fast, like objects close to a lens.
     const motif = stage.querySelector('.motif');
     const kind = story.dataset.motif;
-    let seed = 7;
+    const art = '../media/motif/';
+    const SETS = {
+      // [file, width in px on a 1440 screen, depth: f(ar) m(id) n(ear), tilt in degrees]
+      pixels: {crisp: true, items: [['chai.png', 78, 'm', -6], ['bubble3.png', 62, 'f', 0], ['calendar-tick.png', 150, 'n', 8], ['currency-note.png', 92, 'm', 10], ['bubble1.png', 58, 'f', 0], ['heart.png', 60, 'm', -8], ['smartphone.png', 150, 'n', -10], ['calendar.png', 70, 'm', 6], ['bubble2.png', 54, 'f', 0], ['bubble4.png', 76, 'm', 0], ['heart.png', 34, 'f', 12], ['chai.png', 44, 'f', 8]]},
+      petals: {items: [['g3.png', 250, 'm', 0], ['c1.png', 230, 'f', 0], ['g6.png', 210, 'm', 0], ['g1.png', 400, 'n', -6], ['c2.png', 200, 'f', 0], ['g7.png', 230, 'm', 0], ['g5.png', 220, 'm', 4], ['g2.png', 180, 'f', 0], ['g4.png', 420, 'n', 5], ['c1.png', 300, 'f', 0]]},
+      cards: {items: [['card-4.png', 150, 'm', -14], ['bank.svg', 84, 'f', 0], ['card-2.png', 250, 'n', 12], ['phone.svg', 104, 'm', 0], ['gold.svg', 84, 'f', 0], ['card-1.png', 140, 'm', 9], ['setup.svg', 150, 'n', -6], ['mail.svg', 76, 'm', 0], ['card-5.png', 110, 'f', -8], ['piggy.svg', 110, 'm', 0], ['card-3.png', 120, 'f', 14]]},
+      pills: {items: [['pixel-pink.svg', 84, 'm', -12], ['coin.svg', 40, 'f', 0], ['pass.svg', 190, 'n', 8], ['mail.svg', 80, 'm', 0], ['pixel-cyan.svg', 60, 'f', 10], ['bill.svg', 104, 'm', -4], ['gold.svg', 220, 'n', 0], ['pixel-yellow.svg', 80, 'm', 12], ['piggy.svg', 96, 'f', 0], ['hand.svg', 120, 'm', 0], ['coin.svg', 30, 'f', 0]]},
+    };
+    const DEPTH = {f: {speed: 0.1, band: [6.5, 10]}, m: {speed: 0.2, band: [2.5, 7.5]}, n: {speed: 0.36, band: [-2, 2.5]}};
+    let seed = 11;
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    const shapes = {pixels: 18, petals: 12, cards: 7, pills: 8, road: 9, dots: 10}[kind] || 0;
-    const bits = Array.from({length: shapes}, (_, index) => {
+    const set = SETS[kind];
+    const bits = (set ? set.items : []).map(([file, width, depth, tilt], index, all) => {
       const el = document.createElement('i');
-      el.className = `bit bit-${kind} tone-${index % 4}`;
-      const depth = 0.25 + random() * 0.75;
-      // Keep the middle of the screen, where the phone sits, mostly clear.
-      const edge = random() < 0.5 ? random() * 30 : 70 + random() * 30;
-      el.style.left = `${edge}%`;
-      el.style.setProperty('--size', (0.5 + depth * 0.9).toFixed(2));
+      el.className = `bit depth-${depth}${set.crisp ? ' is-crisp' : ''}${index >= 7 ? ' is-extra' : ''}`;
+      const img = new Image();
+      img.src = art + kind + '/' + file;
+      img.alt = '';
+      img.decoding = 'async';
+      el.append(img);
+      // Alternate sides, keep to the edges of the screen, and spread evenly down the page.
+      const [from, to] = DEPTH[depth].band;
+      // On a phone there is no margin to spare, so pieces sit half off the edge and never cross the text.
+      const inset = (from + random() * (to - from)) * (wide.matches ? 1 : 0.3);
+      el.style.left = `${index % 2 ? 100 - inset : inset}%`;
+      el.style.setProperty('--w', width);
+      el.style.setProperty('--float', `${(5 + random() * 4).toFixed(1)}s`);
+      el.style.setProperty('--delay', `${(-random() * 6).toFixed(1)}s`);
       motif.append(el);
-      return {el, depth, top: random(), spin: (random() - 0.5) * 50};
+      return {el, speed: DEPTH[depth].speed, top: (index + 0.15 + random() * 0.5) / all.length, tilt, turn: depth === 'n' ? 0.012 : 0.004};
     });
+
+    // Milestone offers gets a map instead: a road round the edge of the screen that is travelled as you scroll.
     let road = null;
+    const SCENERY = [['tree-1.svg', 10.5, 17, 34], ['tree-3.svg', 2.6, 34, 40], ['house-1.svg', 10.2, 47, 44], ['tree-2.svg', 2.4, 72, 34], ['mountain-2.svg', 12, 79, 78], ['tree-4.svg', 31, 80, 36], ['house-2.svg', 66, 80, 54], ['tree-1.svg', 72, 97.5, 30], ['mountain-1.svg', 83, 80, 92], ['tree-3.svg', 89.5, 61, 38], ['tree-2.svg', 98, 49, 32], ['house-1.svg', 89, 31, 44], ['tree-4.svg', 97.6, 21, 36]];
     const drawRoad = () => {
       if (kind !== 'road') return;
-      const w = stage.clientWidth, h = stage.clientHeight;
-      const d = `M${-0.05 * w} ${0.16 * h} C${0.2 * w} ${0.02 * h} ${0.36 * w} ${0.2 * h} ${0.2 * w} ${0.4 * h} S${0.02 * w} ${0.72 * h} ${0.3 * w} ${0.8 * h} S${0.74 * w} ${0.5 * h} ${0.84 * w} ${0.7 * h} S${0.8 * w} ${1.02 * h} ${1.06 * w} ${0.9 * h}`;
-      motif.querySelector('svg')?.remove();
-      motif.insertAdjacentHTML('afterbegin', `<svg class="road" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><mask id="road-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><path class="road-draw" d="${d}"/></mask></defs><g mask="url(#road-mask)"><path class="road-bed" d="${d}"/><path class="road-line" d="${d}"/></g></svg>`);
+      const w = stage.clientWidth, h = stage.clientHeight, narrow = w < 900;
+      const k = narrow ? 0.2 : 1;
+      const low = narrow ? 0.07 : 0;  // and runs lower along the bottom, under the text  // on a phone the road keeps closer to the edges
+      const d = `M${-0.04 * w} ${0.1 * h} C${0.06 * k * w} ${0.06 * h} ${0.11 * k * w} ${0.16 * h} ${0.075 * k * w} ${0.28 * h} S${0.02 * k * w} ${0.46 * h} ${0.07 * k * w} ${0.6 * h} S${0.1 * k * w} ${(0.84 + low) * h} ${0.24 * w} ${(0.89 + low) * h} S${0.52 * w} ${(0.84 + low * 1.6) * h} ${0.7 * w} ${(0.91 + low) * h} S${(1 - 0.07 * k) * w} ${(0.9 + low) * h} ${(1 - 0.06 * k) * w} ${0.72 * h} S${(1 - 0.1 * k) * w} ${0.5 * h} ${(1 - 0.05 * k) * w} ${0.36 * h} S${(1 - 0.07 * k) * w} ${0.14 * h} ${1.04 * w} ${0.08 * h}`;
+      motif.replaceChildren();
+      motif.insertAdjacentHTML('afterbegin', `<svg class="road" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><mask id="road-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><path class="road-draw" d="${d}"/></mask></defs><path class="road-edge" d="${d}"/><path class="road-bed" d="${d}"/><path class="road-dash" d="${d}"/><path class="road-done" mask="url(#road-mask)" d="${d}"/></svg>`);
       const path = motif.querySelector('.road-draw');
       const length = path.getTotalLength();
       path.style.strokeDasharray = length;
-      road = {path, length};
+      const size = narrow ? 0.7 : Math.min(1.15, Math.max(0.8, w / 1440));
+      for (const [file, x, y, width] of SCENERY) {
+        if (narrow && x > 20 && x < 80) continue;
+        const img = new Image();
+        img.className = 'scenery';
+        img.src = art + 'road/' + file;
+        img.alt = '';
+        const edge = x < 20 ? x * k : x > 80 ? 100 - (100 - x) * k : x;
+        img.style.cssText = `left:${edge}%;top:${y}%;width:${Math.round(width * size)}px`;
+        motif.append(img);
+      }
+      // Four reward stops along the way. Each turns from a coin into a tick once the road reaches it.
+      const stops = [0.17, 0.4, 0.63, 0.86].map(at => {
+        const point = path.getPointAtLength(length * at);
+        const el = document.createElement('i');
+        el.className = 'stop';
+        el.style.cssText = `left:${point.x}px;top:${point.y}px;--stop:${Math.round(44 * size)}px`;
+        el.innerHTML = `<img class="stop-coin" src="${art}road/coin.svg" alt=""><img class="stop-tick" src="${art}road/tick.svg" alt=""><img class="stop-spark" src="${art}road/sparkle.svg" alt="">`;
+        motif.append(el);
+        return {el, at};
+      });
+      road = {path, length, stops};
+    };
+
+    // Artwork is sized for a 1440px screen and scales a little either way; smaller again on phones.
+    const scaleArt = () => story.style.setProperty('--unit', wide.matches ? clamp(innerWidth / 1440, 0.72, 1.15).toFixed(3) : '0.6');
+    scaleArt();
+
+    const moveMotif = (travelled, progress, vh) => {
+      const span = vh * 1.5;
+      for (const bit of bits) {
+        const y = (((bit.top * span - travelled * bit.speed) % span) + span) % span - vh * 0.25;
+        bit.el.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0) rotate(${(bit.tilt + travelled * bit.turn).toFixed(2)}deg)`;
+      }
+      if (road) {
+        road.path.style.strokeDashoffset = road.length * (1 - progress);
+        for (const stop of road.stops) stop.el.classList.toggle('is-done', progress >= stop.at);
+      }
     };
 
     const setPhone = hasGsap ? values => gsap.to(phone, {...values, duration: still.matches ? 0 : 0.55, ease: 'power2.out', overwrite: true}) : values => { phone.style.transform = `translate(${values.x}px, ${values.y}px) scale(${values.scale}) rotate(${values.rotate}deg)`; };
@@ -167,12 +227,7 @@
       const rect = story.getBoundingClientRect();
       const travelled = -rect.top;
       const progress = clamp(travelled / Math.max(1, rect.height - vh));
-      for (const bit of bits) {
-        const span = vh * 1.3;
-        const y = (((bit.top * span - travelled * bit.depth * 0.32) % span) + span) % span - vh * 0.15;
-        bit.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotate(${(bit.spin + travelled * bit.depth * 0.02).toFixed(1)}deg) scale(var(--size))`;
-      }
-      if (road) road.path.style.strokeDashoffset = road.length * (1 - progress);
+      moveMotif(travelled, progress, vh);
     };
 
     drawRoad();
@@ -204,7 +259,7 @@
     } else {
       addEventListener('scroll', direct, {passive: true});
     }
-    addEventListener('resize', () => { drawRoad(); direct(); });
+    addEventListener('resize', () => { scaleArt(); drawRoad(); direct(); });
     direct();
   }
 
