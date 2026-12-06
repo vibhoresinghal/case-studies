@@ -270,8 +270,9 @@ html.is-dark .road-bed { stroke: color-mix(in srgb, #e9f3a8 26%, var(--tint)); }
 .restart { display: none; }
 @media (min-width: 900px) {
   .live { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: center; gap: clamp(48px, 7vw, 112px); }
-  .live-stage { padding: clamp(32px, 5vw, 72px); border-radius: clamp(24px, 3vw, 40px); background: var(--tint); }
-  .live-stage .phone { width: min(100%, calc((100svh - 220px) * var(--w) / var(--h)), 340px); }
+  /* As in Flows: the prototype stands on the page with no panel behind it, and takes most of the screen's height. */
+  .live { min-height: 100svh; padding-bottom: clamp(32px, 5svh, 64px); }
+  .live-stage .phone { width: min(100%, calc((100svh - 112px) * var(--w) / var(--h)), 420px); }
   .restart { display: inline-block; }
 }
 
