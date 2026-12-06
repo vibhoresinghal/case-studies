@@ -54,7 +54,7 @@ a:hover .arrow { transform: translate(2px, -2px); }
 .project-page .top { position: absolute; inset: 0 0 auto; }
 .crumbs { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); white-space: nowrap; }
 @media (max-width: 599px) { .project-page .crumbs > :nth-child(-n+2) { display: none; } }
-.crumbs a { text-decoration: none; }
+.crumbs a { display: inline-flex; align-items: center; min-height: 24px; text-decoration: none; }
 .crumbs a:hover, .crumbs [aria-current] { color: var(--ink); }
 .theme-toggle { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; color: var(--muted); background: none; cursor: pointer; }
 .theme-toggle:hover { color: var(--ink); background: var(--soft); }
@@ -89,7 +89,8 @@ html.is-dark .screen { box-shadow: 0 22px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb
 .door.is-flipped::before { background: radial-gradient(80% 90% at 22% 60%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 70%); }
 .door-text { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: clamp(22px, 3vw, 40px); }
 .door-number { margin-bottom: auto; font-size: 14px; font-variant-numeric: tabular-nums; }
-.door-number i, .door-meta { color: var(--muted); }
+/* A shade darker than --muted: on a door's tint the plain grey fell just short of 4.5:1. */
+.door-number i, .door-meta { color: color-mix(in srgb, var(--muted) 78%, var(--ink)); }
 .door-title { font-family: var(--display); font-size: clamp(30px, 3.6vw, 50px); letter-spacing: -0.035em; line-height: 0.98; text-wrap: balance; }
 .door-line { max-width: 28ch; font-size: clamp(16px, 1.3vw, 18px); line-height: 1.4; }
 .door-meta { font-size: 14px; }
@@ -301,7 +302,7 @@ html.is-dark .road-bed { stroke: color-mix(in srgb, #e9f3a8 26%, var(--tint)); }
 .foot-line { margin: 0; }
 .foot-line strong { color: var(--ink); font-weight: 500; }
 .foot-actions { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; }
-.foot-actions a { color: var(--ink); text-decoration: none; }
+.foot-actions a { display: inline-flex; align-items: center; min-height: 24px; color: var(--ink); text-decoration: none; }
 @media (hover: hover) { .foot-actions a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 
 /* The page ends by asking for something: a clear way to get in touch. */
