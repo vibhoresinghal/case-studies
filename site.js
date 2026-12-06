@@ -228,7 +228,11 @@
       gsap.matchMedia().add('(min-width: 900px)', () => {
         const track = decisions.querySelector('.decisions-track');
         const distance = () => Math.max(0, track.scrollWidth - track.clientWidth);
-        gsap.to(track, {x: () => -distance(), ease: 'none', scrollTrigger: {trigger: decisions, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1}});
+        // Plain sticky positioning holds the block; the section only needs the extra height to scroll through.
+        const size = () => { decisions.style.height = `${innerHeight + distance()}px`; };
+        size();
+        const tween = gsap.to(track, {x: () => -distance(), ease: 'none', scrollTrigger: {trigger: decisions, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true, onRefreshInit: size}});
+        return () => { tween.scrollTrigger?.kill(); tween.kill(); decisions.style.height = ''; gsap.set(track, {clearProps: 'transform'}); };
       });
     }
     for (const el of document.querySelectorAll('.live-copy > *, .live-stage')) gsap.from(el, {y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: el, start: 'top 90%', once: true}});
