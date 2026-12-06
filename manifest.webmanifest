@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Work · Vibhore Singhal",
-  "short_name": "Work",
-  "description": "Vibhore Singhal's PayZapp projects, each a story you scroll through.",
+  "name": "Case studies · Vibhore Singhal",
+  "short_name": "Case studies",
+  "description": "Deep dives into Vibhore Singhal's PayZapp work, each a story you scroll through.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
