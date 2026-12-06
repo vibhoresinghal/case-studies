@@ -145,6 +145,8 @@
     // Milestone offers gets a map instead: a road round the edge of the screen that is travelled as you scroll.
     let road = null;
     const SCENERY = [['tree-1.svg', 10.5, 17, 34], ['tree-3.svg', 2.6, 34, 40], ['house-1.svg', 10.2, 47, 44], ['tree-2.svg', 2.4, 72, 34], ['mountain-2.svg', 12, 79, 78], ['tree-4.svg', 31, 80, 36], ['house-2.svg', 66, 80, 54], ['tree-1.svg', 72, 97.5, 30], ['mountain-1.svg', 83, 80, 92], ['tree-3.svg', 89.5, 61, 38], ['tree-2.svg', 98, 49, 32], ['house-1.svg', 89, 31, 44], ['tree-4.svg', 97.6, 21, 36]];
+    // The map has depth: things low on the screen are near and large; things high up are far and small.
+    const depthAt = (y, h) => 0.55 + 1.05 * clamp(y / h, 0, 1.1) ** 1.6;
     const drawRoad = () => {
       if (kind !== 'road') return;
       const w = stage.clientWidth, h = stage.clientHeight, narrow = w < 900;
@@ -157,16 +159,35 @@
       const length = path.getTotalLength();
       path.style.strokeDasharray = length;
       const size = narrow ? 0.7 : Math.min(1.15, Math.max(0.8, w / 1440));
+      {
+        // Redraw the road as a ribbon that widens as it comes towards you.
+        const ribbon = grow => {
+          const left = [], right = [], steps = 220;
+          for (let i = 0; i <= steps; i += 1) {
+            const a = path.getPointAtLength(length * Math.max(0, i - 1) / steps), b = path.getPointAtLength(length * Math.min(steps, i + 1) / steps), p = path.getPointAtLength(length * i / steps);
+            const run = Math.hypot(b.x - a.x, b.y - a.y) || 1, half = (narrow ? 13 : 19) * depthAt(p.y, h) * grow;
+            const nx = -(b.y - a.y) / run * half, ny = (b.x - a.x) / run * half;
+            left.push(`${(p.x + nx).toFixed(1)} ${(p.y + ny).toFixed(1)}`);
+            right.unshift(`${(p.x - nx).toFixed(1)} ${(p.y - ny).toFixed(1)}`);
+          }
+          return `M${left.join('L')}L${right.join('L')}Z`;
+        };
+        const edge = motif.querySelector('.road-edge'), bed = motif.querySelector('.road-bed');
+        edge.setAttribute('d', ribbon(1.24)); edge.classList.add('is-ribbon');
+        bed.setAttribute('d', ribbon(1)); bed.classList.add('is-ribbon');
+      }
       const scenery = [];
-      for (const [file, x, y, width] of SCENERY) {
+      const near = !narrow ? [['tree-3.svg', 21, 112, 74, 1], ['tree-1.svg', 94.5, 113, 78, 1]] : [];
+      for (const [file, x, y, width, front] of SCENERY.concat(near)) {
         if (narrow && x > 20 && x < 80) continue;
         const img = new Image();
         img.className = 'scenery';
         img.src = art + 'road/' + file;
         img.alt = '';
         const edge = x < 20 ? x * k : x > 80 ? 100 - (100 - x) * k : x;
-        img.style.cssText = `left:${edge}%;top:${y}%;width:${Math.round(width * size)}px;--sway:${(3.4 + (x * 7 % 3)).toFixed(1)}s;--lag:${(-(y % 5)).toFixed(1)}s`;
+        img.style.cssText = `left:${edge}%;top:${y}%;width:${Math.round(width * size * depthAt(y / 100 * h, h))}px;--sway:${(3.4 + (x * 7 % 3)).toFixed(1)}s;--lag:${(-(y % 5)).toFixed(1)}s`;
         if (file.startsWith('tree')) img.classList.add('is-tree');
+        if (front) img.classList.add('is-near');
         motif.append(img);
         // Each piece wakes up when the traveller reaches the nearest point of the road.
         const px = edge / 100 * w, py = y / 100 * h;
@@ -183,23 +204,23 @@
         cloud.style.cssText = `top:${top}%;width:${width}px;animation-duration:${seconds}s;animation-delay:${delay}s`;
         motif.append(cloud);
       }
-      // The traveller: the prototype's own marker, counting payments as it goes.
+      // The traveller: a pulsing dot at the head of the line.
       const traveller = document.createElement('i');
       traveller.className = 'traveller';
       traveller.style.setProperty('--stop', `${Math.round(40 * size)}px`);
-      traveller.innerHTML = `<img src="${art}road/marker.svg" alt=""><b>1</b>`;
+      traveller.innerHTML = '<u></u>';
       motif.append(traveller);
       // Four reward stops along the way. Each turns from a coin into a tick once the road reaches it.
       const stops = [0.17, 0.4, 0.63, 0.86].map(at => {
         const point = path.getPointAtLength(length * at);
         const el = document.createElement('i');
         el.className = 'stop';
-        el.style.cssText = `left:${point.x}px;top:${point.y}px;--stop:${Math.round(44 * size)}px`;
+        el.style.cssText = `left:${point.x}px;top:${point.y}px;--stop:${Math.round(44 * size * depthAt(point.y, h))}px`;
         el.innerHTML = `<img class="stop-coin" src="${art}road/coin.svg" alt=""><img class="stop-tick" src="${art}road/tick.svg" alt=""><img class="stop-spark" src="${art}road/sparkle.svg" alt="">`;
         motif.append(el);
         return {el, at};
       });
-      road = {path, length, stops, scenery, traveller, count: traveller.querySelector('b'), at: road ? road.at : 0, w, h};
+      road = {path, length, stops, scenery, traveller, at: road ? road.at : 0, w, h};
       placeRoad();
     };
 
@@ -212,9 +233,14 @@
       path.style.strokeDashoffset = length * (1 - at);
       const here = path.getPointAtLength(length * at), ahead = path.getPointAtLength(Math.min(length, length * at + 6));
       const moving = Math.hypot(ahead.x - here.x, ahead.y - here.y) > 0.5;
-      road.traveller.style.transform = `translate3d(${here.x.toFixed(1)}px, ${here.y.toFixed(1)}px, 0)`;
+      road.traveller.style.transform = `translate3d(${here.x.toFixed(1)}px, ${here.y.toFixed(1)}px, 0) scale(${depthAt(here.y, road.h).toFixed(3)})`;
+      {
+        // The camera leans towards wherever the journey has reached, so the framing changes through the story.
+        const hx = clamp(here.x, 0, road.w), hy = clamp(here.y, 0, road.h);
+        motif.style.transformOrigin = `${hx.toFixed(0)}px ${hy.toFixed(0)}px`;
+        motif.style.transform = `translate3d(${((hx / road.w - 0.5) * road.w * 0.02).toFixed(1)}px, 0, 0) scale(1.16)`;
+      }
       road.traveller.classList.toggle('is-shown', moving && here.x > -10 && here.x < road.w + 10);
-      road.count.textContent = Math.min(15, Math.max(1, Math.ceil(at * 15)));
       for (const stop of road.stops) stop.el.classList.toggle('is-done', at >= stop.at);
       for (const piece of road.scenery) piece.el.classList.toggle('is-awake', at >= piece.at - 0.02);
     };
@@ -229,7 +255,6 @@
         // The traveller eases after the scroll rather than snapping to it.
         if (hasGsap && !still.matches) gsap.to(road, {at: progress, duration: 0.9, ease: 'power3.out', overwrite: true, onUpdate: placeRoad});
         else { road.at = progress; placeRoad(); }
-        motif.style.transform = `translate3d(0, ${((0.5 - progress) * vh * 0.05).toFixed(1)}px, 0)`;
       }
     };
 
