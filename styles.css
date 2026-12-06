@@ -120,7 +120,7 @@ html.is-dark .screen { box-shadow: 0 22px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb
 .glow { position: absolute; left: 50%; top: 50%; z-index: -1; width: calc(var(--phone-w) * 2.7); aspect-ratio: 1; margin: calc(var(--phone-w) * -1.35) 0 0 calc(var(--phone-w) * -1.35); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 36%, transparent), transparent); will-change: transform; }
 .story-stage .phone { width: var(--phone-w); will-change: transform; }
 .story-stage .screen { --w: 720; --h: 1560; }
-.story-stage video { opacity: 0; transition: opacity 450ms ease; }
+.story-stage video { opacity: 0; transition: opacity 450ms ease; transform: scale(var(--zs, 1)); transform-origin: var(--zo, 50% 50%); }
 .story-stage video.is-on { opacity: 1; }
 .scene { position: relative; z-index: 2; }
 
@@ -152,12 +152,14 @@ html.is-dark .screen { box-shadow: 0 22px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb
   .story { --phone-w: min(60vw, calc(56svh * 9 / 19.5)); }
   .hero.scene { padding-top: 84px; }
   .scroll-hint { display: none; }
+  .statement { min-height: 150svh; padding-top: 40svh; }
   .statement-text { top: 12svh; font-size: clamp(25px, 7vw, 34px); }
   .beat, .beat.is-right { align-items: flex-end; justify-content: flex-start; min-height: 140svh; padding-top: 0; padding-bottom: 5svh; }
   .beat-copy { position: sticky; top: auto; bottom: 4svh; width: 100%; }
-  .beat-copy::before { content: ""; position: absolute; z-index: -1; inset: -14svh calc(var(--pad) * -1) -8svh; background: linear-gradient(transparent, var(--tint) 34%); opacity: var(--veil, 1); }
+  /* The device ends above the text (the script sizes it to), so this only keeps the map and sprites out from behind the words. */
+  .beat-copy::before { content: ""; position: absolute; z-index: -1; inset: -20px calc(var(--pad) * -1) -8svh; background: linear-gradient(transparent, var(--tint) 20px); opacity: var(--veil, 1); }
   /* Background pieces keep to the area beside the device: they fade before the text below it, and leave for full-width text. */
-  .story .motif { opacity: var(--map, 1); -webkit-mask-image: linear-gradient(#000 54%, transparent 64%); mask-image: linear-gradient(#000 54%, transparent 64%); }
+  .story .motif { opacity: var(--map, 1); -webkit-mask-image: linear-gradient(#000 calc(var(--text-top, 64%) - 70px), transparent calc(var(--text-top, 64%) - 14px)); mask-image: linear-gradient(#000 calc(var(--text-top, 64%) - 70px), transparent calc(var(--text-top, 64%) - 14px)); }
   .story[data-motif="road"] .motif { -webkit-mask-image: none; mask-image: none; }
   .beat-copy h2 { font-size: 26px; }
   .beat-copy h2 + p { margin-top: 10px; font-size: 15px; line-height: 1.5; }

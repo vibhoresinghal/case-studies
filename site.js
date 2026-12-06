@@ -80,12 +80,32 @@
       warm(videos.get(order[order.indexOf(clip) + 1]));
     };
 
+    // On a phone the device gets everything above the text: the tallest scene text is measured, and the device is made
+    // as large as fits whole in what is left. Nothing of it runs under the words, so no veil has to hide the overlap.
+    const screen = phone.querySelector('.screen');
+    const copies = [...story.querySelectorAll('.beat-copy')];
+    const fit = {top: 22, room: 0};
+    const fitPhone = () => {
+      if (wide.matches) { story.style.removeProperty('--phone-w'); story.style.removeProperty('--text-top'); return; }
+      const h = stage.clientHeight, w = stage.clientWidth;
+      const tallest = Math.max(0, ...copies.map(copy => copy.offsetHeight));
+      const textTop = h * 0.96 - tallest;
+      fit.room = Math.max(160, textTop - 26 - fit.top);
+      const shape = getComputedStyle(screen);
+      const width = Math.min(w * 0.78, fit.room * parseFloat(shape.getPropertyValue('--w')) / parseFloat(shape.getPropertyValue('--h')));
+      story.style.setProperty('--phone-w', `${width.toFixed(1)}px`);
+      story.style.setProperty('--text-top', `${textTop.toFixed(0)}px`);
+    };
+    // A close-up on a phone is made inside the frame: the recording grows about the point of interest and the frame holds still.
+    const lens = {x: 0.5, y: 0.5, s: 1};
+    const showLens = () => { screen.style.setProperty('--zs', lens.s.toFixed(3)); screen.style.setProperty('--zo', `${(lens.x * 100).toFixed(1)}% ${(lens.y * 100).toFixed(1)}%`); };
+
     // Where the phone sits for a scene, in pixels from the centre of the screen.
     const pose = scene => {
       const vw = innerWidth, vh = innerHeight, mobile = !wide.matches;
       const width = phone.offsetWidth, height = phone.offsetHeight;
       const side = Math.min(vw * 0.2, 290);
-      const base = {x: 0, y: mobile ? -vh * 0.13 : 0, scale: 1, rotate: 0};
+      const base = {x: 0, y: 0, scale: 1, rotate: 0};
       if (scene.kind === 'hero') {
         // Sit just under the title block, whatever its height, with enough phone left in view.
         const last = scene.el.querySelector('.facts') || scene.el.lastElementChild;
@@ -96,13 +116,17 @@
       // During the opening paragraph the phone is off screen below; it comes back up for the first beat.
       if (scene.kind === 'low') return {x: 0, y: vh * 0.5 + height * 0.62, scale: 0.9, rotate: 0};
       if (scene.kind === 'exit') return {x: 0, y: vh * 0.5 + height * 0.7, scale: 0.84, rotate: 3};
-      if (!mobile) base.x = scene.kind === 'left' ? -side : side;
+      if (mobile) {
+        base.y = fit.top + fit.room / 2 - stage.clientHeight / 2;
+        if (scene.zoom) base.lens = {x: scene.zoom[0], y: scene.zoom[1], s: scene.zoom[3] || Math.min(scene.zoom[2], 1.4)};  // a fourth number is the phone's own zoom, for screens whose content runs edge to edge
+        return base;
+      }
+      base.x = scene.kind === 'left' ? -side : side;
       if (scene.zoom) {
         const [fx, fy, zoom] = scene.zoom;
-        const scale = mobile ? Math.min(zoom, 1.28) : zoom;
-        base.scale = scale;
-        base.x += (0.5 - fx) * width * scale;
-        base.y += (0.5 - fy) * height * scale * (mobile ? 0.55 : 1);
+        base.scale = zoom;
+        base.x += (0.5 - fx) * width * zoom;
+        base.y += (0.5 - fy) * height * zoom;
       }
       return base;
     };
@@ -304,12 +328,17 @@
       const to = pose(scenes[index]);
       const from = index ? pose(scenes[index - 1]) : to;
       // Into the opening paragraph the phone sinks quickly, so it is gone before the first words arrive.
-      const e = smooth(scenes[index].kind === 'low' ? clamp(t * 1.4) : t);
+      // On a phone it also comes back up quickly for the first scene, so it has passed the text area before those words appear.
+      const e = smooth(scenes[index].kind === 'low' ? clamp(t * 1.4) : !wide.matches && index && (scenes[index - 1].kind === 'low' || scenes[index].kind === 'exit') ? clamp(t * 1.6) : t);
       // A small lean in the direction of travel, gone again by the time the phone settles.
       const lean = Math.sin(Math.PI * e) * clamp((to.x - from.x) / 300, -1, 1) * 2.5;
       const now = {x: mix(from.x, to.x, e), y: mix(from.y, to.y, e), scale: mix(from.scale, to.scale, e), rotate: mix(from.rotate, to.rotate, e) + lean};
       setPhone(now);
       setGlow({x: now.x * 0.72, y: now.y * 0.72, scale: 0.85 + now.scale * 0.15});
+      const near = from.lens || {x: (to.lens || lens).x, y: (to.lens || lens).y, s: 1}, far = to.lens || {x: near.x, y: near.y, s: 1};
+      const aim = {x: mix(near.x, far.x, e), y: mix(near.y, far.y, e), s: mix(near.s, far.s, e)};
+      if (hasGsap) gsap.to(lens, {...aim, duration: still.matches ? 0 : 0.55, ease: 'power2.out', overwrite: true, onUpdate: showLens});
+      else { Object.assign(lens, aim); showLens(); }
 
       let clipIndex = t >= 0.5 ? index : index - 1;
       while (clipIndex > 0 && !scenes[clipIndex].clip) clipIndex -= 1;
@@ -327,10 +356,11 @@
       story.style.setProperty('--map', ((1 - reading) * (1 - entered(quiet.numbers, 1.05, 0.35))).toFixed(3));
     };
 
+    fitPhone();
     drawRoad();
     if (hasGsap) {
       root.classList.add('has-story');
-      ScrollTrigger.create({trigger: story, start: 'top bottom', end: 'bottom top', onUpdate: direct, onRefresh: () => { drawRoad(); direct(); }});
+      ScrollTrigger.create({trigger: story, start: 'top bottom', end: 'bottom top', onUpdate: direct, onRefresh: () => { fitPhone(); drawRoad(); direct(); }});
       if (!still.matches) {
         gsap.from(rig, {y: innerHeight * 0.35, autoAlpha: 0, rotate: -6, duration: 1.4, ease: 'power4.out', delay: 0.15});
 
@@ -346,13 +376,14 @@
         gsap.fromTo(statement, {y: 0, autoAlpha: 1}, {y: -60, autoAlpha: 0, immediateRender: false, ease: 'none', scrollTrigger: {trigger: statement, start: 'bottom 40%', end: 'bottom 10%', scrub: 0.4}});
 
         for (const copy of story.querySelectorAll('.beat-copy')) {
-          // On a phone the text is pinned under the device, so one beat hands over to the next without overlap.
+          // On a phone the text is pinned under the device. It has to be gone before the end of its scene releases it
+          // (it would ride up into the device), and the first one waits for the device to arrive from below.
           const beat = copy.parentElement;
           const beatTop = () => beat.getBoundingClientRect().top + scrollY;
           gsap.set([...copy.children], {autoAlpha: 0});  // hidden until their scene, including the staggered lines
           // On a wide screen the words appear once the phone has settled and they are clear of the road along the bottom,
           // then hold beside the phone until the next scene starts to move it.
-          gsap.timeline({scrollTrigger: {trigger: beat, start: () => wide.matches ? beatTop() + parseFloat(getComputedStyle(beat).paddingTop) + copy.offsetHeight - innerHeight * 0.72 : 'top 75%', end: () => wide.matches ? beatTop() + beat.offsetHeight - innerHeight * 0.75 : 'bottom 75%', scrub: 0.5, invalidateOnRefresh: true}})
+          gsap.timeline({scrollTrigger: {trigger: beat, start: () => wide.matches ? beatTop() + parseFloat(getComputedStyle(beat).paddingTop) + copy.offsetHeight - innerHeight * 0.72 : copy === copies[0] ? 'top 46%' : 'top 92%', end: () => wide.matches ? beatTop() + beat.offsetHeight - innerHeight * 0.75 : 'bottom 100%', scrub: 0.5, invalidateOnRefresh: true}})
             .fromTo(copy, {'--veil': 0}, {'--veil': 1, duration: 0.2, ease: 'none'}, 0)
             .fromTo([...copy.children], {y: 44, autoAlpha: 0, filter: 'blur(8px)'}, {y: 0, autoAlpha: 1, filter: 'blur(0px)', stagger: 0.04, duration: 0.2, ease: 'power2.out', immediateRender: true}, 0)
             .to([...copy.children], {y: -50, autoAlpha: 0, filter: 'blur(8px)', stagger: 0.03, duration: 0.16, ease: 'power2.in'}, 0.78)
