@@ -93,7 +93,8 @@
         const top = Math.min(bottom + (mobile ? 36 : 52), vh * 0.72);
         return {x: 0, y: top + height / 2 - vh / 2, scale: 1, rotate: 0};
       }
-      if (scene.kind === 'low') return {x: 0, y: vh * 0.6 + height * 0.1, scale: 0.9, rotate: 0};
+      // During the opening paragraph the phone is off screen below; it comes back up for the first beat.
+      if (scene.kind === 'low') return {x: 0, y: vh * 0.5 + height * 0.62, scale: 0.9, rotate: 0};
       if (scene.kind === 'exit') return {x: 0, y: vh * 0.5 + height * 0.7, scale: 0.84, rotate: 3};
       if (!mobile) base.x = scene.kind === 'left' ? -side : side;
       if (scene.zoom) {
@@ -144,17 +145,26 @@
 
     // Milestone offers gets a map instead: a road round the edge of the screen that is travelled as you scroll.
     let road = null;
-    const SCENERY = [['tree-1.svg', 10.5, 17, 34], ['tree-3.svg', 2.6, 34, 40], ['house-1.svg', 10.2, 47, 44], ['tree-2.svg', 2.4, 72, 34], ['mountain-2.svg', 12, 79, 78], ['tree-4.svg', 31, 80, 36], ['house-2.svg', 66, 80, 54], ['tree-1.svg', 72, 97.5, 30], ['mountain-1.svg', 83, 80, 92], ['tree-3.svg', 89.5, 61, 38], ['tree-2.svg', 98, 49, 32], ['house-1.svg', 89, 31, 44], ['tree-4.svg', 97.6, 21, 36]];
+    // Width over height of each drawing, so pieces can be placed before they load.
+    const SHAPE = {'tree-1.svg': 21.7 / 31, 'tree-2.svg': 30.1 / 43, 'tree-3.svg': 32.9 / 47, 'tree-4.svg': 32.9 / 47, 'house-1.svg': 44.85 / 24.24, 'house-2.svg': 64 / 31.18, 'mountain-1.svg': 112 / 80.6, 'mountain-2.svg': 62 / 48};
+    // [file, x%, y% of its base, width]. Nothing sits in the middle of the screen, where the text and the phone are.
+    const SCENERY = [['tree-1.svg', 10.5, 17, 34], ['tree-3.svg', 2.6, 34, 40], ['house-1.svg', 10.2, 47, 44], ['tree-4.svg', 1.8, 56, 30], ['tree-2.svg', 2.4, 72, 34], ['mountain-2.svg', 10.5, 84, 64], ['house-1.svg', 35, 82, 40], ['house-2.svg', 64, 82, 50], ['mountain-1.svg', 96.5, 88, 76], ['tree-1.svg', 98.2, 67, 28], ['tree-3.svg', 89.5, 58, 38], ['tree-2.svg', 98, 47, 32], ['house-1.svg', 89, 31, 44], ['tree-4.svg', 97.6, 21, 36]];
     // The map has depth: things low on the screen are near and large; things high up are far and small.
     const depthAt = (y, h) => 0.55 + 1.05 * clamp(y / h, 0, 1.1) ** 1.6;
     const drawRoad = () => {
       if (kind !== 'road') return;
       const w = stage.clientWidth, h = stage.clientHeight, narrow = w < 900;
-      const k = narrow ? 0.2 : 1;
-      const low = narrow ? 0.07 : 0;  // and runs lower along the bottom, under the text  // on a phone the road keeps closer to the edges
-      const d = `M${-0.04 * w} ${0.1 * h} C${0.06 * k * w} ${0.06 * h} ${0.11 * k * w} ${0.16 * h} ${0.075 * k * w} ${0.28 * h} S${0.02 * k * w} ${0.46 * h} ${0.07 * k * w} ${0.6 * h} S${0.1 * k * w} ${(0.84 + low) * h} ${0.24 * w} ${(0.89 + low) * h} S${0.52 * w} ${(0.84 + low * 1.6) * h} ${0.7 * w} ${(0.91 + low) * h} S${(1 - 0.07 * k) * w} ${(0.9 + low) * h} ${(1 - 0.06 * k) * w} ${0.72 * h} S${(1 - 0.1 * k) * w} ${0.5 * h} ${(1 - 0.05 * k) * w} ${0.36 * h} S${(1 - 0.07 * k) * w} ${0.14 * h} ${1.04 * w} ${0.08 * h}`;
+      // The road keeps to the margin outside the text column: tight to the edge on a phone or a small window, roomier on a big one.
+      const column = story.querySelector('.beat:not(.is-right) .beat-copy');
+      const gutter = column ? column.getBoundingClientRect().left - stage.getBoundingClientRect().left : w * 0.135;
+      const k = narrow ? 0.3 : clamp((gutter - 40) / (0.11 * w + 14), 0.3, 1);
+      // Wide: down the left edge, along the bottom under the phone, up the right edge.
+      // Phone: the words sit along the bottom, so the road crosses higher up, behind the device, and nothing is drawn below it.
+      const d = narrow
+        ? `M${-0.04 * w} ${0.08 * h} C${0.06 * k * w} ${0.05 * h} ${0.11 * k * w} ${0.14 * h} ${0.075 * k * w} ${0.24 * h} S${0.02 * k * w} ${0.36 * h} ${0.07 * k * w} ${0.45 * h} S${0.12 * w} ${0.575 * h} ${0.32 * w} ${0.58 * h} S${0.62 * w} ${0.5 * h} ${0.8 * w} ${0.555 * h} S${(1 - 0.08 * k) * w} ${0.52 * h} ${(1 - 0.06 * k) * w} ${0.41 * h} S${(1 - 0.1 * k) * w} ${0.23 * h} ${(1 - 0.05 * k) * w} ${0.15 * h} S${(1 - 0.07 * k) * w} ${0.05 * h} ${1.04 * w} ${0.01 * h}`
+        : `M${-0.04 * w} ${0.1 * h} C${0.06 * k * w} ${0.06 * h} ${0.11 * k * w} ${0.16 * h} ${0.075 * k * w} ${0.28 * h} S${0.02 * k * w} ${0.46 * h} ${0.07 * k * w} ${0.6 * h} S${0.1 * k * w} ${0.84 * h} ${0.24 * w} ${0.89 * h} S${0.52 * w} ${0.84 * h} ${0.7 * w} ${0.91 * h} S${(1 - 0.07 * k) * w} ${0.9 * h} ${(1 - 0.06 * k) * w} ${0.72 * h} S${(1 - 0.1 * k) * w} ${0.5 * h} ${(1 - 0.05 * k) * w} ${0.36 * h} S${(1 - 0.07 * k) * w} ${0.14 * h} ${1.04 * w} ${0.08 * h}`;
       motif.replaceChildren();
-      motif.insertAdjacentHTML('afterbegin', `<svg class="road" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><mask id="road-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><path class="road-draw" d="${d}"/></mask></defs><path class="road-edge" d="${d}"/><path class="road-bed" d="${d}"/><path class="road-dash" d="${d}"/><path class="road-done" mask="url(#road-mask)" d="${d}"/></svg>`);
+      motif.insertAdjacentHTML('afterbegin', `<svg class="road" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><mask id="road-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><path class="road-draw" d="${d}"/></mask></defs><path class="road-edge" d="${d}"/><path class="road-bed" d="${d}"/><path class="road-dash" d="${d}"/><path class="road-under" mask="url(#road-mask)" d="${d}"/><path class="road-done" mask="url(#road-mask)" d="${d}"/></svg>`);
       const path = motif.querySelector('.road-draw');
       const length = path.getTotalLength();
       path.style.strokeDasharray = length;
@@ -177,26 +187,39 @@
         bed.setAttribute('d', ribbon(1)); bed.classList.add('is-ribbon');
       }
       const scenery = [];
-      const near = !narrow ? [['tree-3.svg', 21, 112, 74, 1], ['tree-1.svg', 94.5, 113, 78, 1]] : [];
+      const samples = Array.from({length: 201}, (_, i) => { const point = path.getPointAtLength(length * i / 200); return {x: point.x, y: point.y, at: i / 200, half: (narrow ? 13 : 19) * depthAt(point.y, h) * 1.24}; });
+      const near = !narrow ? [['tree-3.svg', 21, 112, 74, 1], ['tree-4.svg', 57, 115, 66, 1], ['tree-1.svg', 94.5, 113, 78, 1]] : [];
       for (const [file, x, y, width, front] of SCENERY.concat(near)) {
-        if (narrow && x > 20 && x < 80) continue;
+        // A phone has room only for the pieces right at the screen edge, above the words.
+        if (narrow && ((x > 4 && x < 96) || y > 60)) continue;
+        // In a small window there is no ground between the road and the text, so the pieces on that side are left out.
+        if (!narrow && k < 0.75 && ((x > 4 && x < 20) || (x > 80 && x < 96))) continue;
         const img = new Image();
         img.className = 'scenery';
         img.src = art + 'road/' + file;
         img.alt = '';
         const edge = x < 20 ? x * k : x > 80 ? 100 - (100 - x) * k : x;
-        img.style.cssText = `left:${edge}%;top:${y}%;width:${Math.round(width * size * depthAt(y / 100 * h, h))}px;--sway:${(3.4 + (x * 7 % 3)).toFixed(1)}s;--lag:${(-(y % 5)).toFixed(1)}s`;
+        const broad = Math.round(width * size * depthAt(y / 100 * h, h)), tall = broad / SHAPE[file];
+        // Work from the middle of the piece and push it off the road until there is clear ground between them.
+        let cx = edge / 100 * w, cy = y / 100 * h - tall / 2, at = 0;
+        const reach = Math.max(broad, tall) * 0.5;
+        for (let pass = 0; pass < (front ? 0 : 6); pass += 1) {
+          let nearest = null, gap = Infinity;
+          for (const point of samples) { const far = Math.hypot(cx - point.x, cy - point.y) - point.half; if (far < gap) { gap = far; nearest = point; } }
+          at = nearest.at;
+          const need = reach + (narrow ? 4 : 10) - gap;
+          if (need <= 0) break;
+          const dx = cx - nearest.x, dy = cy - nearest.y, far = Math.hypot(dx, dy) || 1;
+          cx += dx / far * need; cy += dy / far * need;
+        }
+        img.style.cssText = `left:${cx.toFixed(1)}px;top:${(cy + tall / 2).toFixed(1)}px;width:${broad}px;z-index:${front ? 4000 : Math.round(cy + tall / 2)};--sway:${(3.4 + (x * 7 % 3)).toFixed(1)}s;--lag:${(-(y % 5)).toFixed(1)}s`;
         if (file.startsWith('tree')) img.classList.add('is-tree');
         if (front) img.classList.add('is-near');
         motif.append(img);
-        // Each piece wakes up when the traveller reaches the nearest point of the road.
-        const px = edge / 100 * w, py = y / 100 * h;
-        let best = Infinity, at = 0;
-        for (let step = 0; step <= 80; step += 1) { const point = path.getPointAtLength(length * step / 80); const far = (point.x - px) ** 2 + (point.y - py) ** 2; if (far < best) { best = far; at = step / 80; } }
         scenery.push({el: img, at});
       }
-      // Clouds cross the map on their own, so it moves even when the page does not.
-      for (const [top, width, seconds, delay] of narrow ? [[9, 70, 46, -8], [58, 56, 60, -31]] : [[8, 120, 70, -12], [34, 84, 95, -50], [66, 104, 82, -70]]) {
+      // Clouds cross the sky along the top edge, clear of the text, so the map moves even when the page does not.
+      for (const [top, width, seconds, delay] of narrow ? [[1.5, 64, 46, -8], [5, 48, 60, -31]] : [[1.5, 120, 70, -12], [6, 84, 95, -50], [3, 100, 82, -70]]) {
         const cloud = new Image();
         cloud.className = 'cloud';
         cloud.src = art + 'road/clouds.svg';
@@ -211,7 +234,9 @@
       traveller.innerHTML = '<u></u>';
       motif.append(traveller);
       // Four reward stops along the way. Each turns from a coin into a tick once the road reaches it.
-      const stops = [0.17, 0.4, 0.63, 0.86].map(at => {
+      // On a phone the stops sit on the two edges, where they are not hidden behind the device.
+      const level = (from, to, y) => samples.filter(point => point.at >= from && point.at <= to).reduce((best, point) => Math.abs(point.y - y * h) < Math.abs(best.y - y * h) ? point : best).at;
+      const stops = (narrow ? [level(0, 0.4, 0.21), level(0, 0.4, 0.4), level(0.6, 1, 0.42), level(0.6, 1, 0.22)] : [0.17, 0.4, 0.63, 0.86]).map(at => {
         const point = path.getPointAtLength(length * at);
         const el = document.createElement('i');
         el.className = 'stop';
@@ -258,12 +283,14 @@
       }
     };
 
-    const setPhone = hasGsap ? values => gsap.to(phone, {...values, duration: still.matches ? 0 : 0.55, ease: 'power2.out', overwrite: true}) : values => { phone.style.transform = `translate(${values.x}px, ${values.y}px) scale(${values.scale}) rotate(${values.rotate}deg)`; };
+    // A move of more than a screen only happens while the phone is out of sight, so it is made at once.
+    const jump = (el, values) => Math.abs(values.y - gsap.getProperty(el, 'y')) > innerHeight * 1.1;
+    const setPhone = hasGsap ? values => jump(phone, values) ? gsap.set(phone, {...values, overwrite: true}) : gsap.to(phone, {...values, duration: still.matches ? 0 : 0.55, ease: 'power2.out', overwrite: true}) : values => { phone.style.transform = `translate(${values.x}px, ${values.y}px) scale(${values.scale}) rotate(${values.rotate}deg)`; };
 
     const glow = document.createElement('i');
     glow.className = 'glow';
     rig.prepend(glow);
-    const setGlow = hasGsap ? values => gsap.to(glow, {...values, duration: still.matches ? 0 : 0.9, ease: 'power2.out', overwrite: true}) : () => {};
+    const setGlow = hasGsap ? values => jump(glow, values) ? gsap.set(glow, {...values, overwrite: true}) : gsap.to(glow, {...values, duration: still.matches ? 0 : 0.9, ease: 'power2.out', overwrite: true}) : () => {};
 
     const direct = () => {
       const vh = innerHeight;
@@ -275,7 +302,8 @@
       });
       const to = pose(scenes[index]);
       const from = index ? pose(scenes[index - 1]) : to;
-      const e = smooth(t);
+      // Into the opening paragraph the phone sinks quickly, so it is gone before the first words arrive.
+      const e = smooth(scenes[index].kind === 'low' ? clamp(t * 1.4) : t);
       // A small lean in the direction of travel, gone again by the time the phone settles.
       const lean = Math.sin(Math.PI * e) * clamp((to.x - from.x) / 300, -1, 1) * 2.5;
       const now = {x: mix(from.x, to.x, e), y: mix(from.y, to.y, e), scale: mix(from.scale, to.scale, e), rotate: mix(from.rotate, to.rotate, e) + lean};
@@ -306,14 +334,25 @@
         const statement = story.querySelector('.statement-text');
         statement.innerHTML = statement.textContent.split(/\s+/).map(word => `<span>${word}</span>`).join(' ');
         gsap.fromTo(statement.children, {opacity: 0.14}, {opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: {trigger: statement, start: 'top 72%', end: 'bottom 48%', scrub: 0.4}});
-        gsap.to(statement, {y: -60, autoAlpha: 0, ease: 'none', scrollTrigger: {trigger: statement, start: 'bottom 40%', end: 'bottom 10%', scrub: 0.4}});
+        // It arrives faint and only firms up once it is above the map along the bottom.
+        gsap.fromTo(statement, {autoAlpha: 0, y: 40}, {autoAlpha: 1, y: 0, ease: 'none', immediateRender: true, scrollTrigger: {trigger: statement.parentElement, start: 'top 44%', end: 'top 2%', scrub: 0.4}});
+        gsap.fromTo(statement, {y: 0, autoAlpha: 1}, {y: -60, autoAlpha: 0, immediateRender: false, ease: 'none', scrollTrigger: {trigger: statement, start: 'bottom 40%', end: 'bottom 10%', scrub: 0.4}});
+
+        // On a phone the closing numbers fill the screen, so the map bows out as they arrive (the style sheet uses --map only there).
+        const numbers = story.querySelector('.numbers');
+        if (numbers) gsap.fromTo(story, {'--map': 1}, {'--map': 0, ease: 'none', scrollTrigger: {trigger: numbers, start: 'top 105%', end: 'top 70%', scrub: 0.4}});
 
         for (const copy of story.querySelectorAll('.beat-copy')) {
           // On a phone the text is pinned under the device, so one beat hands over to the next without overlap.
-          gsap.timeline({scrollTrigger: {trigger: copy.parentElement, start: () => wide.matches ? 'top 70%' : 'top 75%', end: () => wide.matches ? 'bottom 30%' : 'bottom 75%', scrub: 0.5, invalidateOnRefresh: true}})
+          const beat = copy.parentElement;
+          const beatTop = () => beat.getBoundingClientRect().top + scrollY;
+          gsap.set([...copy.children], {autoAlpha: 0});  // hidden until their scene, including the staggered lines
+          // On a wide screen the words appear once the phone has settled and they are clear of the road along the bottom,
+          // then hold beside the phone until the next scene starts to move it.
+          gsap.timeline({scrollTrigger: {trigger: beat, start: () => wide.matches ? beatTop() + parseFloat(getComputedStyle(beat).paddingTop) + copy.offsetHeight - innerHeight * 0.72 : 'top 75%', end: () => wide.matches ? beatTop() + beat.offsetHeight - innerHeight * 0.75 : 'bottom 75%', scrub: 0.5, invalidateOnRefresh: true}})
             .fromTo(copy, {'--veil': 0}, {'--veil': 1, duration: 0.2, ease: 'none'}, 0)
-            .fromTo([...copy.children], {y: 70, autoAlpha: 0, filter: 'blur(8px)'}, {y: 0, autoAlpha: 1, filter: 'blur(0px)', stagger: 0.05, duration: 0.3, ease: 'power2.out'}, 0)
-            .to([...copy.children], {y: -70, autoAlpha: 0, filter: 'blur(8px)', stagger: 0.03, duration: 0.26, ease: 'power2.in'}, 0.74)
+            .fromTo([...copy.children], {y: 44, autoAlpha: 0, filter: 'blur(8px)'}, {y: 0, autoAlpha: 1, filter: 'blur(0px)', stagger: 0.04, duration: 0.2, ease: 'power2.out', immediateRender: true}, 0)
+            .to([...copy.children], {y: -50, autoAlpha: 0, filter: 'blur(8px)', stagger: 0.03, duration: 0.16, ease: 'power2.in'}, 0.78)
             .to(copy, {'--veil': 0, duration: 0.2, ease: 'none'}, 0.8);
         }
       }
