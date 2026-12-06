@@ -25,11 +25,14 @@
   });
   syncTheme();
 
-  // Clips: small files on phones, loaded only when needed.
+  // Clips: small files on phones, loaded only when needed. H.264 mp4 wherever the browser plays it
+  // (Safari and iOS need it); the webm copy is for the few browsers that ship without H.264.
+  const mp4 = Boolean(document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"'));
   const warm = video => {
     if (!video || video.src) return;
+    const {mp4: large, mp4Small: small, src: largeWebm, srcSmall: smallWebm} = video.dataset;
     video.preload = 'auto';
-    video.src = wide.matches ? video.dataset.src : video.dataset.srcSmall;
+    video.src = mp4 ? (wide.matches ? large : small) : (wide.matches ? largeWebm : smallWebm);
   };
   const start = video => {
     warm(video);
