@@ -61,8 +61,10 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); }
 .progress { position: fixed; inset: 0 0 auto; z-index: 6; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
 
 /* The phone, wherever it appears. */
-.phone { display: block; width: min(100%, 300px); padding: 8px; border-radius: 44px; background: #0d0d0c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09) inset, 0 40px 80px -36px rgba(0, 0, 0, 0.5), 0 12px 28px -18px rgba(0, 0, 0, 0.4); }
-.screen { position: relative; display: block; aspect-ratio: var(--w, 9) / var(--h, 19.5); overflow: hidden; border-radius: 36px; background: #000; }
+/* The prototype is shown the way Flows shows it: the screen itself with rounded corners, a hairline and a soft shadow. No device around it. */
+.phone { display: block; width: min(100%, 300px); container-type: inline-size; }
+.screen { position: relative; display: block; aspect-ratio: var(--w, 9) / var(--h, 19.5); overflow: hidden; border-radius: 7.8cqw; background: var(--tint, #e8e6e0); box-shadow: 0 22px 70px rgba(25, 49, 30, 0.13), 0 0 0 1px rgba(38, 61, 36, 0.125); }
+html.is-dark .screen { box-shadow: 0 22px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.14); }
 .screen video, .poster-still { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .screen iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: 0 0; background: #fff; transition: opacity 300ms ease; }
 .phone:not(.is-live) iframe { opacity: 0; }
@@ -89,8 +91,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); }
 .door-meta { font-size: 14px; }
 .door-go { display: inline-flex; align-items: center; margin-top: 10px; font-size: 14px; font-weight: 500; }
 .door-phone { position: relative; display: grid; justify-items: center; align-items: start; padding-top: clamp(32px, 6vh, 56px); }
-.door-phone .phone { width: min(48%, 230px); padding: 6px; border-radius: 34px; margin-bottom: -40%; transition: scale 700ms var(--ease-out); }
-.door-phone .screen { border-radius: 28px; }
+.door-phone .phone { width: min(48%, 230px); margin-bottom: -40%; transition: scale 700ms var(--ease-out); }
 .door:hover .door-phone .phone { scale: 1.03; }
 @media (max-width: 899px) {
   .door, .door.is-flipped { grid-template-columns: minmax(0, 1fr); min-height: 0; }
@@ -117,8 +118,8 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); }
 .story-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 22svh; background: linear-gradient(transparent, var(--tint)); opacity: 0.0; }
 .phone-rig { position: relative; z-index: 1; }
 .glow { position: absolute; left: 50%; top: 50%; z-index: -1; width: calc(var(--phone-w) * 2.7); aspect-ratio: 1; margin: calc(var(--phone-w) * -1.35) 0 0 calc(var(--phone-w) * -1.35); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 36%, transparent), transparent); will-change: transform; }
-.story-stage .phone { width: var(--phone-w); padding: 7px; border-radius: 44px; will-change: transform; }
-.story-stage .screen { --w: 720; --h: 1560; border-radius: 37px; }
+.story-stage .phone { width: var(--phone-w); will-change: transform; }
+.story-stage .screen { --w: 720; --h: 1560; }
 .story-stage video { opacity: 0; transition: opacity 450ms ease; }
 .story-stage video.is-on { opacity: 1; }
 .scene { position: relative; z-index: 2; }
@@ -149,8 +150,6 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); }
 
 @media (max-width: 899px) {
   .story { --phone-w: min(60vw, calc(56svh * 9 / 19.5)); }
-  .story-stage .phone { padding: 5px; border-radius: 34px; }
-  .story-stage .screen { border-radius: 29px; }
   .hero.scene { padding-top: 84px; }
   .scroll-hint { display: none; }
   .statement-text { top: 12svh; font-size: clamp(25px, 7vw, 34px); }
@@ -268,7 +267,7 @@ html.is-dark .road-bed { stroke: color-mix(in srgb, #e9f3a8 26%, var(--tint)); }
 @media (min-width: 900px) {
   .live { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: center; gap: clamp(48px, 7vw, 112px); }
   .live-stage { padding: clamp(32px, 5vw, 72px); border-radius: clamp(24px, 3vw, 40px); background: var(--tint); }
-  .live-stage .phone { width: min(100%, calc((100svh - 220px) * var(--w) / var(--h) + 16px), 340px); }
+  .live-stage .phone { width: min(100%, calc((100svh - 220px) * var(--w) / var(--h)), 340px); }
   .restart { display: inline-block; }
 }
 
