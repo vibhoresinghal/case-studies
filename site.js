@@ -4,6 +4,10 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const hasGsap = Boolean(window.gsap && window.ScrollTrigger);
   if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+  // The scroll story needs motion. With reduced motion (or if the animation library did not load) the page is a plain
+  // column instead: each scene's text beside its own clip, which plays only when asked. The style sheet keys off has-story.
+  const cinematic = hasGsap && !still.matches;
+  root.classList.toggle('has-story', cinematic);
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
   const mix = (a, b, t) => a + (b - a) * t;
   const smooth = t => t * t * (3 - 2 * t);
@@ -31,6 +35,7 @@
   const warm = video => {
     if (!video || video.src) return;
     const {mp4: large, mp4Small: small, src: largeWebm, srcSmall: smallWebm} = video.dataset;
+    if (video.dataset.poster) video.poster = video.dataset.poster;
     video.preload = 'auto';
     video.src = mp4 ? (wide.matches ? large : small) : (wide.matches ? largeWebm : smallWebm);
   };
@@ -53,14 +58,33 @@
     if (hasGsap && !still.matches) {
       for (const door of doors) {
         gsap.fromTo(door.querySelector('.phone'), {yPercent: 14}, {yPercent: -8, ease: 'none', scrollTrigger: {trigger: door, start: 'top bottom', end: 'bottom top', scrub: 0.6}});
-        gsap.from(door, {y: 70, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: door, start: 'top 92%', once: true}});
+        // Reveals fade with opacity, not visibility: a hidden link drops out of the Tab order, and keyboard users
+        // tabbing from the top used to skip every card that had not been scrolled into view yet.
+        gsap.from(door, {y: 70, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: door, start: 'top 92%', once: true}});
       }
     }
   }
 
   // Project story: one phone stays on screen and is directed by the scenes scrolling past.
   const story = document.querySelector('.story');
-  if (story) {
+  if (story && !cinematic) {
+    const shape = story.querySelector('.story-stage .screen').getAttribute('style');
+    for (const scene of story.querySelectorAll('.hero[data-clip], .beat[data-clip]')) {
+      const clip = `../media/beats/${scene.dataset.clip}`;
+      const holder = document.createElement('span');
+      holder.className = `phone beat-still${scene.matches('.hero') ? ' hero-still' : ''}`;
+      const screen = document.createElement('span');
+      screen.className = 'screen';
+      if (shape) screen.setAttribute('style', shape);
+      const video = document.createElement('video');
+      Object.assign(video, {controls: true, muted: true, loop: true, playsInline: true, preload: 'none', poster: `${clip}.jpg`, src: mp4 ? `${clip}-s.mp4` : `${clip}-s.webm`});
+      video.setAttribute('aria-label', `Recording: ${scene.querySelector('h1, h2').textContent.trim()}`);
+      screen.append(video);
+      holder.append(screen);
+      (scene.querySelector('.facts') || scene.lastElementChild).after(holder);
+    }
+  }
+  if (story && cinematic) {
     const stage = story.querySelector('.story-stage');
     const phone = stage.querySelector('.phone');
     const rig = stage.querySelector('.phone-rig');
@@ -410,7 +434,7 @@
       figure.textContent = '0';
       gsap.to(counter, {value: end, duration: 1.6, ease: 'power3.out', scrollTrigger: {trigger: figure, start: 'top 85%', once: true}, onUpdate: () => { figure.textContent = Math.round(counter.value); }});
     }
-    gsap.utils.toArray('.number').forEach((item, index) => gsap.from(item, {y: 60, autoAlpha: 0, duration: 1, delay: index * 0.12, ease: 'power3.out', scrollTrigger: {trigger: item, start: 'top 90%', once: true}}));
+    gsap.utils.toArray('.number').forEach((item, index) => gsap.from(item, {y: 60, opacity: 0, duration: 1, delay: index * 0.12, ease: 'power3.out', scrollTrigger: {trigger: item, start: 'top 90%', once: true}}));
 
     // Decisions travel sideways while the section holds still.
     const decisions = document.querySelector('.decisions');
@@ -425,9 +449,9 @@
         return () => { tween.scrollTrigger?.kill(); tween.kill(); decisions.style.height = ''; gsap.set(track, {clearProps: 'transform'}); };
       });
     }
-    for (const el of document.querySelectorAll('.live-copy > *, .live-stage')) gsap.from(el, {y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: el, start: 'top 90%', once: true}});
+    for (const el of document.querySelectorAll('.live-copy > *, .live-stage')) gsap.from(el, {y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: el, start: 'top 90%', once: true}});
     const next = document.querySelector('.next-title');
-    if (next) gsap.from([...next.parentElement.children], {y: 60, autoAlpha: 0, stagger: 0.08, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: '.next', start: 'top 80%', once: true}});
+    if (next) gsap.from([...next.parentElement.children], {y: 60, opacity: 0, stagger: 0.08, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: '.next', start: 'top 80%', once: true}});
   }
 
   // The real prototype, loaded only when the reader reaches it.

@@ -280,9 +280,35 @@ html.is-dark .road-bed { stroke: color-mix(in srgb, #e9f3a8 26%, var(--tint)); }
 .next-title { max-width: 14ch; font-family: var(--display); font-size: clamp(44px, 8vw, 120px); letter-spacing: -0.04em; line-height: 0.96; text-wrap: balance; }
 .next-line { margin-top: 10px; font-size: clamp(17px, 1.6vw, 22px); }
 
-.foot { max-width: 1200px; margin: 0 auto; padding: clamp(40px, 6vw, 72px) var(--pad) 48px; color: var(--muted); font-size: 14px; }
-.index-page .foot p { padding-top: 24px; border-top: 1px solid var(--line); }
-.foot a { color: var(--ink); }
+/* The page ends by asking for something: a clear way to get in touch. */
+.foot { max-width: 1200px; margin: 0 auto; padding: clamp(72px, 10vw, 140px) var(--pad) clamp(56px, 7vw, 96px); }
+.index-page .foot { margin-top: clamp(48px, 6vw, 80px); border-top: 1px solid var(--line); }
+.foot-title { max-width: 14ch; font-size: clamp(36px, 6vw, 84px); line-height: 0.98; letter-spacing: -0.04em; text-wrap: balance; }
+.foot-line { max-width: 44ch; margin-top: 18px; color: color-mix(in srgb, var(--ink) 78%, var(--paper)); font-size: clamp(17px, 1.45vw, 20px); line-height: 1.45; overflow-wrap: anywhere; }
+.foot-line a { color: var(--ink); }
+.foot-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.foot-button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); border-radius: 999px; color: var(--ink); font-weight: 500; text-decoration: none; transition: background 180ms ease, border-color 180ms ease; }
+.foot-button.is-primary { border-color: var(--ink); color: var(--paper); background: var(--ink); }
+@media (hover: hover) { .foot-button:hover { border-color: var(--ink); } .foot-button.is-primary:hover { background: color-mix(in srgb, var(--ink) 84%, var(--paper)); } .foot-button:hover .arrow { transform: translate(2px, -2px); } }
+
+/* Without the scroll story (reduced motion, or no script): a plain column, each scene's text beside its own clip. */
+.beat-still { display: none; }
+html:not(.has-story) .story { clip-path: none; }
+html:not(.has-story) .story-stage, html:not(.has-story) .progress, html:not(.has-story) .scroll-hint { display: none; }
+html:not(.has-story) .hero.scene { min-height: 0; padding-bottom: clamp(48px, 7vw, 96px); }
+html:not(.has-story) .beat-still { display: block; flex: none; width: min(300px, 64vw); }
+html:not(.has-story) .hero-still { margin-top: clamp(32px, 5vw, 56px); }
+html:not(.has-story) .statement { min-height: 0; padding: clamp(48px, 8vw, 120px) 0; }
+html:not(.has-story) .statement-text { position: static; }
+html:not(.has-story) .beat, html:not(.has-story) .beat.is-right { align-items: center; justify-content: center; gap: clamp(28px, 7vw, 112px); min-height: 0; padding: clamp(36px, 5vw, 72px) 0; }
+html:not(.has-story) .beat.is-right { flex-direction: row-reverse; }
+html:not(.has-story) .beat-copy { position: static; width: min(400px, 100%); }
+html:not(.has-story) .beat-copy::before { display: none; }
+html:not(.has-story) .numbers { min-height: 0; padding: clamp(64px, 9vw, 120px) 0; }
+@media (max-width: 899px) {
+  html:not(.has-story) .beat, html:not(.has-story) .beat.is-right { flex-direction: column-reverse; align-items: flex-start; }
+  html:not(.has-story) .beat-still { align-self: center; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .bit img, .road-done, .scenery, .cloud, .traveller::before, .stop-coin { animation: none !important; }
