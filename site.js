@@ -473,6 +473,7 @@
     const load = id => {
       current = scene(id).id;
       openLink.href = scene(current).open;
+      live.querySelector('.live-open').href = scene(current).open;
       for (const chip of chips) chip.toggleAttribute('aria-current', chip.dataset.scene === current);
       frame?.remove();
       frame = null;
@@ -500,5 +501,19 @@
       load(current);
     }, {rootMargin: '300px'}).observe(live);
     wide.addEventListener('change', () => load(current));
+
+    // A magnet: when scrolling comes to rest with the prototype nearly centred, the page finishes the job,
+    // so nobody has to nudge it into place by hand. Outside that range it leaves the scroll alone.
+    if (hasGsap && !still.matches) {
+      let pulled = 0;
+      ScrollTrigger.addEventListener('scrollEnd', () => {
+        // On a phone the frame and the button under it are centred together.
+        const box = (wide.matches ? phone : phone.parentElement).getBoundingClientRect();
+        const off = box.top + box.height / 2 - innerHeight / 2;
+        if (Math.abs(off) < 3 || Math.abs(off) > innerHeight * 0.3 || Date.now() - pulled < 700) return;
+        pulled = Date.now();
+        scrollBy({top: off, behavior: 'smooth'});
+      });
+    }
   }
 })();

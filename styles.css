@@ -266,7 +266,10 @@ html.is-dark .road-bed { stroke: color-mix(in srgb, #e9f3a8 26%, var(--tint)); }
 .live-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; font-size: 15px; }
 .live-note { margin-top: 24px; color: var(--muted); font-size: 14px; }
 .live-stage { display: grid; justify-items: center; }
-.live-stage .phone { width: min(78%, 320px); }
+/* On a phone too the prototype takes most of the screen, as in Flows. It is a still there (a live phone inside a phone
+   would trap the page's scroll), so it carries its own way in. */
+.live-stage .phone { width: min(92%, calc((100svh - 168px) * var(--w) / var(--h))); }
+.live-open { display: inline-flex; align-items: center; min-height: 48px; margin-top: 18px; padding: 0 24px; border-radius: 999px; color: var(--paper); background: var(--ink); font-size: 15px; font-weight: 500; text-decoration: none; }
 .restart { display: none; }
 @media (min-width: 900px) {
   .live { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: center; gap: clamp(48px, 7vw, 112px); }
@@ -274,6 +277,7 @@ html.is-dark .road-bed { stroke: color-mix(in srgb, #e9f3a8 26%, var(--tint)); }
   .live { min-height: 100svh; padding-bottom: clamp(32px, 5svh, 64px); }
   .live-stage .phone { width: min(100%, calc((100svh - 112px) * var(--w) / var(--h)), 420px); }
   .restart { display: inline-block; }
+  .live-open { display: none; }
 }
 
 .next { position: relative; display: grid; gap: 8px; margin: clamp(96px, 14vw, 180px) calc(50% - 50vw) 0; padding: clamp(64px, 10vw, 140px) max(var(--pad), calc(50vw - 600px + var(--pad))); overflow: hidden; background: var(--tint); text-decoration: none; }
