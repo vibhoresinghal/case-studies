@@ -17,7 +17,17 @@
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const syncTheme = () => {
     const dark = root.classList.contains('is-dark');
-    themeColor?.setAttribute('content', dark ? '#141311' : '#f4f1ea');
+    // The browser's own bars take the colour the page currently shows at its edge: the story's tint, or paper.
+    let edge = '';
+    if (root.classList.contains('project') && root.classList.contains('has-story')) {
+      // Painted and read back, because the computed colour can be in a notation the meta tag does not take.
+      const dot = document.createElement('canvas').getContext('2d');
+      dot.canvas.width = dot.canvas.height = 1;
+      dot.fillStyle = getComputedStyle(root).backgroundColor;
+      dot.fillRect(0, 0, 1, 1);
+      edge = `#${[...dot.getImageData(0, 0, 1, 1).data].slice(0, 3).map(n => n.toString(16).padStart(2, '0')).join('')}`;
+    }
+    themeColor?.setAttribute('content', edge || (dark ? '#141311' : '#f4f1ea'));
     toggle?.setAttribute('aria-pressed', String(dark));
     toggle?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
   };
@@ -28,6 +38,24 @@
     syncTheme();
   });
   syncTheme();
+
+  // Past the story the page is paper again, and so is what shows beyond its edges.
+  const tinted = document.querySelector('.story');
+  if (tinted && root.classList.contains('project')) {
+    let end = 0, past = false;
+    const edge = () => {
+      const now = scrollY > end;
+      if (now === past) return;
+      past = now;
+      root.classList.toggle('past-story', past);
+      syncTheme();
+    };
+    const size = () => { end = tinted.getBoundingClientRect().bottom + scrollY - innerHeight * 0.5; edge(); };
+    new ResizeObserver(size).observe(tinted);
+    addEventListener('resize', size);
+    addEventListener('scroll', edge, {passive: true});
+    size();
+  }
 
   // Clips: small files on phones, loaded only when needed. H.264 mp4 wherever the browser plays it
   // (Safari and iOS need it); the webm copy is for the few browsers that ship without H.264.
@@ -124,24 +152,26 @@
     const lens = {x: 0.5, y: 0.5, s: 1};
     const showLens = () => { screen.style.setProperty('--zs', lens.s.toFixed(3)); screen.style.setProperty('--zo', `${(lens.x * 100).toFixed(1)}% ${(lens.y * 100).toFixed(1)}%`); };
 
+    // Everything the director needs to know about the page's layout. Read once per refresh (see measure) so that a
+    // scroll frame only does arithmetic: reading layout while also writing styles is what made scrolling stutter.
+    const lay = {tops: [], poses: [], storyTop: 0, storyHeight: 0, statement: null, firstBeat: null, numbers: null, phoneW: 0, phoneH: 0, stageH: 0, heroBottom: 0};
+
     // Where the phone sits for a scene, in pixels from the centre of the screen.
     const pose = scene => {
       const vw = innerWidth, vh = innerHeight, mobile = !wide.matches;
-      const width = phone.offsetWidth, height = phone.offsetHeight;
+      const width = lay.phoneW, height = lay.phoneH;
       const side = Math.min(vw * 0.2, 290);
       const base = {x: 0, y: 0, scale: 1, rotate: 0};
       if (scene.kind === 'hero') {
         // Sit just under the title block, whatever its height, with enough phone left in view.
-        const last = scene.el.querySelector('.facts') || scene.el.lastElementChild;
-        const bottom = story.offsetTop + scene.el.offsetTop + last.offsetTop + last.offsetHeight;
-        const top = Math.min(bottom + (mobile ? 36 : 52), vh * 0.72);
+        const top = Math.min(lay.heroBottom + (mobile ? 36 : 52), vh * 0.72);
         return {x: 0, y: top + height / 2 - vh / 2, scale: 1, rotate: 0};
       }
       // During the opening paragraph the phone is off screen below; it comes back up for the first beat.
       if (scene.kind === 'low') return {x: 0, y: vh * 0.5 + height * 0.62, scale: 0.9, rotate: 0};
       if (scene.kind === 'exit') return {x: 0, y: vh * 0.5 + height * 0.7, scale: 0.84, rotate: 3};
       if (mobile) {
-        base.y = fit.top + fit.room / 2 - stage.clientHeight / 2;
+        base.y = fit.top + fit.room / 2 - lay.stageH / 2;
         if (scene.zoom) base.lens = {x: scene.zoom[0], y: scene.zoom[1], s: scene.zoom[3] || Math.min(scene.zoom[2], 1.4)};  // a fourth number is the phone's own zoom, for screens whose content runs edge to edge
         return base;
       }
@@ -171,6 +201,29 @@
     let seed = 11;
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     const set = SETS[kind];
+    // Far and near pieces are out of focus. A live blur on something that never stops moving is filtered again on
+    // every frame, so the blur is drawn once into a canvas and the filter is switched off (is-baked). Browsers whose
+    // canvas cannot filter keep the live one. Pieces styled as cards keep theirs too: their corners come from CSS.
+    const canBake = 'filter' in CanvasRenderingContext2D.prototype;
+    const bake = (el, img, depth) => {
+      const blur = depth === 'n' ? (set.crisp ? 4 : 7) : depth === 'f' && !set.crisp ? 1.2 : 0;
+      if (!blur || !canBake || (kind === 'cards' && img.src.endsWith('.png'))) return;
+      img.decode().then(() => {
+        const width = el.offsetWidth || 1, height = width * img.naturalHeight / img.naturalWidth;
+        const pad = Math.ceil(blur * 3), ratio = Math.min(2, devicePixelRatio || 1);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round((width + pad * 2) * ratio);
+        canvas.height = Math.round((height + pad * 2) * ratio);
+        const context = canvas.getContext('2d');
+        context.imageSmoothingEnabled = !set.crisp;
+        context.filter = `blur(${blur * ratio}px)`;
+        context.drawImage(img, pad * ratio, pad * ratio, width * ratio, height * ratio);
+        // Sized in proportion to the piece, so it follows when the artwork is rescaled.
+        canvas.style.cssText = `width:${(100 + 200 * pad / width).toFixed(2)}%;margin:${(-100 * pad / width).toFixed(2)}% 0 ${(-100 * pad / width).toFixed(2)}% ${(-100 * pad / width).toFixed(2)}%`;
+        img.replaceWith(canvas);
+        el.classList.add('is-baked');
+      }).catch(() => {});
+    };
     const bits = (set ? set.items : []).map(([file, width, depth, tilt], index, all) => {
       const el = document.createElement('i');
       el.className = `bit depth-${depth}${set.crisp ? ' is-crisp' : ''}${index >= 7 ? ' is-extra' : ''}`;
@@ -179,6 +232,7 @@
       img.alt = '';
       img.decoding = 'async';
       el.append(img);
+      bake(el, img, depth);
       // Alternate sides, keep to the edges of the screen, and spread evenly down the page.
       const [from, to] = DEPTH[depth].band;
       // On a phone there is no margin to spare, so pieces sit half off the edge and never cross the text.
@@ -212,10 +266,13 @@
         ? `M${-0.04 * w} ${0.08 * h} C${0.06 * k * w} ${0.05 * h} ${0.11 * k * w} ${0.14 * h} ${0.075 * k * w} ${0.24 * h} S${0.02 * k * w} ${0.36 * h} ${0.07 * k * w} ${0.45 * h} S${0.12 * w} ${0.575 * h} ${0.32 * w} ${0.58 * h} S${0.62 * w} ${0.5 * h} ${0.8 * w} ${0.555 * h} S${(1 - 0.08 * k) * w} ${0.52 * h} ${(1 - 0.06 * k) * w} ${0.41 * h} S${(1 - 0.1 * k) * w} ${0.23 * h} ${(1 - 0.05 * k) * w} ${0.15 * h} S${(1 - 0.07 * k) * w} ${0.05 * h} ${1.04 * w} ${0.01 * h}`
         : `M${-0.04 * w} ${0.1 * h} C${0.06 * k * w} ${0.06 * h} ${0.11 * k * w} ${0.16 * h} ${0.075 * k * w} ${0.28 * h} S${0.02 * k * w} ${0.46 * h} ${0.07 * k * w} ${0.6 * h} S${0.1 * k * w} ${0.84 * h} ${0.24 * w} ${0.89 * h} S${0.52 * w} ${0.84 * h} ${0.7 * w} ${0.91 * h} S${(1 - 0.07 * k) * w} ${0.9 * h} ${(1 - 0.06 * k) * w} ${0.72 * h} S${(1 - 0.1 * k) * w} ${0.5 * h} ${(1 - 0.05 * k) * w} ${0.36 * h} S${(1 - 0.07 * k) * w} ${0.14 * h} ${1.04 * w} ${0.08 * h}`;
       motif.replaceChildren();
-      motif.insertAdjacentHTML('afterbegin', `<svg class="road" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><mask id="road-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><path class="road-draw" d="${d}"/></mask></defs><path class="road-edge" d="${d}"/><path class="road-bed" d="${d}"/><path class="road-dash" d="${d}"/><path class="road-under" mask="url(#road-mask)" d="${d}"/><path class="road-done" mask="url(#road-mask)" d="${d}"/></svg>`);
-      const path = motif.querySelector('.road-draw');
+      motif.insertAdjacentHTML('afterbegin', `<svg class="road" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path class="road-edge" d="${d}"/><path class="road-bed" d="${d}"/><path class="road-dash" d="${d}"/></svg><svg class="road road-progress" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path class="road-under" d="${d}"/><path class="road-done" d="${d}"/></svg>`);
+      // The travelled part is drawn by the two paths' own dash patterns, in a layer of their own, so moving along the
+      // road repaints two thin lines. (It used to be an SVG mask over the whole map, repainted every frame.)
+      const path = motif.querySelector('.road-dash');
       const length = path.getTotalLength();
-      path.style.strokeDasharray = length;
+      const under = motif.querySelector('.road-under'), done = motif.querySelector('.road-done');
+      under.style.strokeDasharray = `${length} ${length + 50}`;
       const size = narrow ? 0.7 : Math.min(1.15, Math.max(0.8, w / 1440));
       {
         // Redraw the road as a ribbon that widens as it comes towards you.
@@ -293,7 +350,7 @@
         motif.append(el);
         return {el, at};
       });
-      road = {path, length, stops, scenery, traveller, at: road ? road.at : 0, w, h};
+      road = {path, length, stops, scenery, traveller, under, done, samples, dash: narrow ? 7 : 9, pairs: -1, head: '', at: road ? road.at : 0, w, h};
       placeRoad();
     };
 
@@ -302,10 +359,16 @@
     scaleArt();
 
     const placeRoad = () => {
-      const {path, length, at} = road;
-      path.style.strokeDashoffset = length * (1 - at);
-      const here = path.getPointAtLength(length * at), ahead = path.getPointAtLength(Math.min(length, length * at + 6));
-      const moving = Math.hypot(ahead.x - here.x, ahead.y - here.y) > 0.5;
+      const {length, at, samples, dash} = road;
+      const reached = length * at;
+      road.under.style.strokeDashoffset = length - reached;
+      // The dashed line: whole dashes up to where the journey has reached, then nothing.
+      const pairs = Math.floor(reached / (dash * 2));
+      if (pairs !== road.pairs) { road.pairs = pairs; road.head = `${dash} ${dash} `.repeat(pairs); }
+      road.done.style.strokeDasharray = `${road.head}${Math.min(reached - pairs * dash * 2, dash).toFixed(1)} ${length + 50}`;
+      // Position from the points sampled when the road was drawn, not from the path each frame.
+      const f = clamp(at) * (samples.length - 1), i = Math.min(samples.length - 2, Math.floor(f));
+      const here = {x: mix(samples[i].x, samples[i + 1].x, f - i), y: mix(samples[i].y, samples[i + 1].y, f - i)};
       road.traveller.style.transform = `translate3d(${here.x.toFixed(1)}px, ${here.y.toFixed(1)}px, 0) scale(${depthAt(here.y, road.h).toFixed(3)})`;
       {
         // The camera leans towards wherever the journey has reached, so the framing changes through the story.
@@ -313,9 +376,10 @@
         motif.style.transformOrigin = `${hx.toFixed(0)}px ${hy.toFixed(0)}px`;
         motif.style.transform = `translate3d(${((hx / road.w - 0.5) * road.w * 0.02).toFixed(1)}px, 0, 0) scale(1.16)`;
       }
-      road.traveller.classList.toggle('is-shown', moving && here.x > -10 && here.x < road.w + 10);
-      for (const stop of road.stops) stop.el.classList.toggle('is-done', at >= stop.at);
-      for (const piece of road.scenery) piece.el.classList.toggle('is-awake', at >= piece.at - 0.02);
+      const shown = at < 0.999 && here.x > -10 && here.x < road.w + 10;
+      if (shown !== road.shown) { road.shown = shown; road.traveller.classList.toggle('is-shown', shown); }
+      for (const stop of road.stops) { const on = at >= stop.at; if (on !== stop.on) { stop.on = on; stop.el.classList.toggle('is-done', on); } }
+      for (const piece of road.scenery) { const on = at >= piece.at - 0.02; if (on !== piece.on) { piece.on = on; piece.el.classList.toggle('is-awake', on); } }
     };
 
     const moveMotif = (travelled, progress, vh) => {
@@ -341,16 +405,29 @@
     const setGlow = hasGsap ? values => jump(glow, values) ? gsap.set(glow, {...values, overwrite: true}) : gsap.to(glow, {...values, duration: still.matches ? 0 : 0.9, ease: 'power2.out', overwrite: true}) : () => {};
 
     const quiet = {statement: story.querySelector('.statement'), firstBeat: story.querySelector('.beat'), numbers: story.querySelector('.numbers')};
+    const docTop = el => el.getBoundingClientRect().top + scrollY;
+    const measure = () => {
+      lay.tops = scenes.map(scene => docTop(scene.el));
+      lay.storyTop = docTop(story);
+      lay.storyHeight = story.offsetHeight;
+      for (const key of Object.keys(quiet)) lay[key] = quiet[key] ? docTop(quiet[key]) : null;
+      lay.phoneW = phone.offsetWidth;
+      lay.phoneH = phone.offsetHeight;
+      lay.stageH = stage.clientHeight;
+      const hero = scenes[0].el, last = hero.querySelector('.facts') || hero.lastElementChild;
+      lay.heroBottom = story.offsetTop + hero.offsetTop + last.offsetTop + last.offsetHeight;
+      lay.poses = scenes.map(pose);
+    };
+    let shownMap = '';
     const direct = () => {
-      const vh = innerHeight;
+      const vh = innerHeight, y = scrollY;
       let index = 0, t = 1;
-      scenes.forEach((scene, i) => {
-        if (!i) return;
-        const p = clamp((vh * 0.92 - scene.el.getBoundingClientRect().top) / (vh * 0.7));
+      for (let i = 1; i < scenes.length; i++) {
+        const p = clamp((vh * 0.92 - (lay.tops[i] - y)) / (vh * 0.7));
         if (p > 0) { index = i; t = p; }
-      });
-      const to = pose(scenes[index]);
-      const from = index ? pose(scenes[index - 1]) : to;
+      }
+      const to = lay.poses[index];
+      const from = index ? lay.poses[index - 1] : to;
       // Into the opening paragraph the phone sinks quickly, so it is gone before the first words arrive.
       // On a phone it also comes back up quickly for the first scene, so it has passed the text area before those words appear.
       const e = smooth(scenes[index].kind === 'low' ? clamp(t * 1.4) : !wide.matches && index && (scenes[index - 1].kind === 'low' || scenes[index].kind === 'exit') ? clamp(t * 1.6) : t);
@@ -368,23 +445,28 @@
       while (clipIndex > 0 && !scenes[clipIndex].clip) clipIndex -= 1;
       setClip(scenes[Math.max(0, clipIndex)].clip || order[0]);
 
-      const rect = story.getBoundingClientRect();
-      const travelled = -rect.top;
-      const progress = clamp(travelled / Math.max(1, rect.height - vh));
+      const travelled = y - lay.storyTop;
+      const progress = clamp(travelled / Math.max(1, lay.storyHeight - vh));
       moveMotif(travelled, progress, vh);
 
       // On a phone the text runs edge to edge, so the background bows out while the opening paragraph or the closing
-      // numbers are on screen and returns for the scenes with the device. Only the phone style sheet reads --map.
-      const entered = (el, from, over) => el ? clamp((vh * from - el.getBoundingClientRect().top) / (vh * over)) : 0;
-      const reading = entered(quiet.statement, 0.9, 0.3) * (1 - entered(quiet.firstBeat, 0.95, 0.3));
-      story.style.setProperty('--map', ((1 - reading) * (1 - entered(quiet.numbers, 1.05, 0.35))).toFixed(3));
+      // numbers are on screen and returns for the scenes with the device. Written only when the value changes.
+      if (!wide.matches) {
+        const entered = (top, from, over) => top === null ? 0 : clamp((vh * from - (top - y)) / (vh * over));
+        const reading = entered(lay.statement, 0.9, 0.3) * (1 - entered(lay.firstBeat, 0.95, 0.3));
+        const map = ((1 - reading) * (1 - entered(lay.numbers, 1.05, 0.35))).toFixed(2);
+        if (map !== shownMap) { shownMap = map; motif.style.opacity = map; }
+      } else if (shownMap) { shownMap = ''; motif.style.opacity = ''; }
     };
 
     fitPhone();
     drawRoad();
+    measure();
     if (hasGsap) {
+      // A phone's address bar sliding away resizes the window; rebuilding the page for that made scrolling hitch.
+      ScrollTrigger.config({ignoreMobileResize: true});
       root.classList.add('has-story');
-      ScrollTrigger.create({trigger: story, start: 'top bottom', end: 'bottom top', onUpdate: direct, onRefresh: () => { fitPhone(); drawRoad(); direct(); }});
+      ScrollTrigger.create({trigger: story, start: 'top bottom', end: 'bottom top', onUpdate: direct, onRefresh: () => { fitPhone(); drawRoad(); measure(); direct(); }});
       if (!still.matches) {
         gsap.from(rig, {y: innerHeight * 0.35, autoAlpha: 0, rotate: -6, duration: 1.4, ease: 'power4.out', delay: 0.15});
 
@@ -404,13 +486,15 @@
           // (it would ride up into the device), and the first one waits for the device to arrive from below.
           const beat = copy.parentElement;
           const beatTop = () => beat.getBoundingClientRect().top + scrollY;
+          // The soft-focus arrival is a wide-screen touch; a phone repainting blurred text on every frame is not worth it.
+          const soft = wide.matches ? {filter: 'blur(8px)'} : {}, sharp = wide.matches ? {filter: 'blur(0px)'} : {};
           gsap.set([...copy.children], {autoAlpha: 0});  // hidden until their scene, including the staggered lines
           // On a wide screen the words appear once the phone has settled and they are clear of the road along the bottom,
           // then hold beside the phone until the next scene starts to move it.
           gsap.timeline({scrollTrigger: {trigger: beat, start: () => wide.matches ? beatTop() + parseFloat(getComputedStyle(beat).paddingTop) + copy.offsetHeight - innerHeight * 0.72 : copy === copies[0] ? 'top 46%' : 'top 92%', end: () => wide.matches ? beatTop() + beat.offsetHeight - innerHeight * 0.75 : 'bottom 100%', scrub: 0.5, invalidateOnRefresh: true}})
             .fromTo(copy, {'--veil': 0}, {'--veil': 1, duration: 0.2, ease: 'none'}, 0)
-            .fromTo([...copy.children], {y: 44, autoAlpha: 0, filter: 'blur(8px)'}, {y: 0, autoAlpha: 1, filter: 'blur(0px)', stagger: 0.04, duration: 0.2, ease: 'power2.out', immediateRender: true}, 0)
-            .to([...copy.children], {y: -50, autoAlpha: 0, filter: 'blur(8px)', stagger: 0.03, duration: 0.16, ease: 'power2.in'}, 0.78)
+            .fromTo([...copy.children], {y: 44, autoAlpha: 0, ...soft}, {y: 0, autoAlpha: 1, ...sharp, stagger: 0.04, duration: 0.2, ease: 'power2.out', immediateRender: true}, 0)
+            .to([...copy.children], {y: -50, autoAlpha: 0, ...soft, stagger: 0.03, duration: 0.16, ease: 'power2.in'}, 0.78)
             .to(copy, {'--veil': 0, duration: 0.2, ease: 'none'}, 0.8);
         }
       }
