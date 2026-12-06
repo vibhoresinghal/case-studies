@@ -502,18 +502,28 @@
     }, {rootMargin: '300px'}).observe(live);
     wide.addEventListener('change', () => load(current));
 
-    // A magnet: when scrolling comes to rest with the prototype nearly centred, the page finishes the job,
-    // so nobody has to nudge it into place by hand. Outside that range it leaves the scroll alone.
+    // A magnet: when scrolling slows to a stop with the prototype within reach, the page pulls it to the middle with
+    // a quick, firm move, so nobody has to nudge it into place by hand. It reaches almost half a screen either way
+    // (Vibhore asked for it stronger than the first version: 30% reach, slow native smooth scroll, 200ms wait).
+    // Any new wheel, touch or key press takes the scroll back at once.
     if (hasGsap && !still.matches) {
-      let pulled = 0;
-      ScrollTrigger.addEventListener('scrollEnd', () => {
+      const pull = {y: 0};
+      let tween = null, idle = 0, held = false;
+      const release = () => { tween?.kill(); tween = null; };
+      const settle = () => {
+        if (held || tween) return;
         // On a phone the frame and the button under it are centred together.
         const box = (wide.matches ? phone : phone.parentElement).getBoundingClientRect();
         const off = box.top + box.height / 2 - innerHeight / 2;
-        if (Math.abs(off) < 3 || Math.abs(off) > innerHeight * 0.3 || Date.now() - pulled < 700) return;
-        pulled = Date.now();
-        scrollBy({top: off, behavior: 'smooth'});
-      });
+        if (Math.abs(off) < 2 || Math.abs(off) > innerHeight * 0.46) return;
+        pull.y = scrollY;
+        tween = gsap.to(pull, {y: scrollY + off, duration: 0.2 + Math.min(0.3, Math.abs(off) / 1400), ease: 'power3.out', onUpdate: () => scrollTo(0, pull.y), onComplete: () => { tween = null; clearTimeout(idle); idle = setTimeout(settle, 650); }});  // once more after the section's own entrance has finished moving it
+      };
+      addEventListener('scroll', () => { if (tween) return; clearTimeout(idle); idle = setTimeout(settle, 90); }, {passive: true});
+      addEventListener('wheel', release, {passive: true});
+      addEventListener('keydown', release);
+      addEventListener('touchstart', () => { held = true; release(); }, {passive: true});
+      for (const type of ['touchend', 'touchcancel']) addEventListener(type, () => { held = false; clearTimeout(idle); idle = setTimeout(settle, 90); }, {passive: true});
     }
   }
 })();
