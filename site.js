@@ -535,7 +535,7 @@
     }
     for (const el of document.querySelectorAll('.live-copy > *, .live-stage')) gsap.from(el, {y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: el, start: 'top 90%', once: true}});
     const next = document.querySelector('.next-title');
-    if (next) gsap.from([...next.parentElement.children], {y: 60, opacity: 0, stagger: 0.08, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: '.next', start: 'top 80%', once: true}});
+    if (next) gsap.from([...next.parentElement.children], {y: 16, opacity: 0, stagger: 0.05, duration: 0.6, ease: 'power3.out', scrollTrigger: {trigger: '.next', start: 'top 80%', once: true}});
   }
 
   // The real prototype, loaded only when the reader reaches it.

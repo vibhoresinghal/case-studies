@@ -285,21 +285,22 @@ html.is-dark .road-bed { stroke: color-mix(in srgb, #e9f3a8 26%, var(--tint)); }
   .live-open { display: none; }
 }
 
-.next { position: relative; display: grid; gap: 8px; margin: clamp(96px, 14vw, 180px) calc(50% - 50vw) 0; padding: clamp(64px, 10vw, 140px) max(var(--pad), calc(50vw - 600px + var(--pad))); overflow: hidden; background: var(--tint); text-decoration: none; }
-.next-label { color: var(--muted); font-size: 14px; }
-.next-title { max-width: 14ch; font-family: var(--display); font-size: clamp(44px, 8vw, 120px); letter-spacing: -0.04em; line-height: 0.96; text-wrap: balance; }
-.next-line { margin-top: 10px; font-size: clamp(17px, 1.6vw, 22px); }
+/* The way on is one quiet row, not a second headline. */
+.next { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 24px; margin: clamp(72px, 10vw, 128px) 0 0; padding: clamp(24px, 3vw, 36px) 0; border-top: 1px solid var(--line); text-decoration: none; }
+.next-label { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+.next-title { font-family: var(--display); font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -0.03em; line-height: 1.1; }
+.next-line { color: var(--muted); font-size: 15px; text-align: right; }
+@media (max-width: 599px) { .next { grid-template-columns: 1fr; } .next-line { text-align: left; } }
+/* Footer: a line of text and the ways to reach me. */
+.foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 32px; width: min(100% - var(--pad) * 2, 1200px - var(--pad) * 2); margin: 0 auto; padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.5; }
+.index-page .foot { margin-top: clamp(48px, 6vw, 80px); }
+.foot-line { margin: 0; }
+.foot-line strong { color: var(--ink); font-weight: 500; }
+.foot-actions { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; }
+.foot-actions a { color: var(--ink); text-decoration: none; }
+@media (hover: hover) { .foot-actions a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 
 /* The page ends by asking for something: a clear way to get in touch. */
-.foot { max-width: 1200px; margin: 0 auto; padding: clamp(72px, 10vw, 140px) var(--pad) clamp(56px, 7vw, 96px); }
-.index-page .foot { margin-top: clamp(48px, 6vw, 80px); border-top: 1px solid var(--line); }
-.foot-title { max-width: 14ch; font-size: clamp(36px, 6vw, 84px); line-height: 0.98; letter-spacing: -0.04em; text-wrap: balance; }
-.foot-line { max-width: 44ch; margin-top: 18px; color: color-mix(in srgb, var(--ink) 78%, var(--paper)); font-size: clamp(17px, 1.45vw, 20px); line-height: 1.45; overflow-wrap: anywhere; }
-.foot-line a { color: var(--ink); }
-.foot-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-.foot-button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); border-radius: 999px; color: var(--ink); font-weight: 500; text-decoration: none; transition: background 180ms ease, border-color 180ms ease; }
-.foot-button.is-primary { border-color: var(--ink); color: var(--paper); background: var(--ink); }
-@media (hover: hover) { .foot-button:hover { border-color: var(--ink); } .foot-button.is-primary:hover { background: color-mix(in srgb, var(--ink) 84%, var(--paper)); } .foot-button:hover .arrow { transform: translate(2px, -2px); } }
 
 /* Without the scroll story (reduced motion, or no script): a plain column, each scene's text beside its own clip. */
 .beat-still { display: none; }
