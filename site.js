@@ -157,6 +157,7 @@
       const length = path.getTotalLength();
       path.style.strokeDasharray = length;
       const size = narrow ? 0.7 : Math.min(1.15, Math.max(0.8, w / 1440));
+      const scenery = [];
       for (const [file, x, y, width] of SCENERY) {
         if (narrow && x > 20 && x < 80) continue;
         const img = new Image();
@@ -164,9 +165,30 @@
         img.src = art + 'road/' + file;
         img.alt = '';
         const edge = x < 20 ? x * k : x > 80 ? 100 - (100 - x) * k : x;
-        img.style.cssText = `left:${edge}%;top:${y}%;width:${Math.round(width * size)}px`;
+        img.style.cssText = `left:${edge}%;top:${y}%;width:${Math.round(width * size)}px;--sway:${(3.4 + (x * 7 % 3)).toFixed(1)}s;--lag:${(-(y % 5)).toFixed(1)}s`;
+        if (file.startsWith('tree')) img.classList.add('is-tree');
         motif.append(img);
+        // Each piece wakes up when the traveller reaches the nearest point of the road.
+        const px = edge / 100 * w, py = y / 100 * h;
+        let best = Infinity, at = 0;
+        for (let step = 0; step <= 80; step += 1) { const point = path.getPointAtLength(length * step / 80); const far = (point.x - px) ** 2 + (point.y - py) ** 2; if (far < best) { best = far; at = step / 80; } }
+        scenery.push({el: img, at});
       }
+      // Clouds cross the map on their own, so it moves even when the page does not.
+      for (const [top, width, seconds, delay] of narrow ? [[9, 70, 46, -8], [58, 56, 60, -31]] : [[8, 120, 70, -12], [34, 84, 95, -50], [66, 104, 82, -70]]) {
+        const cloud = new Image();
+        cloud.className = 'cloud';
+        cloud.src = art + 'road/clouds.svg';
+        cloud.alt = '';
+        cloud.style.cssText = `top:${top}%;width:${width}px;animation-duration:${seconds}s;animation-delay:${delay}s`;
+        motif.append(cloud);
+      }
+      // The traveller: the prototype's own marker, counting payments as it goes.
+      const traveller = document.createElement('i');
+      traveller.className = 'traveller';
+      traveller.style.setProperty('--stop', `${Math.round(40 * size)}px`);
+      traveller.innerHTML = `<img src="${art}road/marker.svg" alt=""><b>1</b>`;
+      motif.append(traveller);
       // Four reward stops along the way. Each turns from a coin into a tick once the road reaches it.
       const stops = [0.17, 0.4, 0.63, 0.86].map(at => {
         const point = path.getPointAtLength(length * at);
@@ -177,12 +199,25 @@
         motif.append(el);
         return {el, at};
       });
-      road = {path, length, stops};
+      road = {path, length, stops, scenery, traveller, count: traveller.querySelector('b'), at: road ? road.at : 0, w, h};
+      placeRoad();
     };
 
     // Artwork is sized for a 1440px screen and scales a little either way; smaller again on phones.
     const scaleArt = () => story.style.setProperty('--unit', wide.matches ? clamp(innerWidth / 1440, 0.72, 1.15).toFixed(3) : '0.6');
     scaleArt();
+
+    const placeRoad = () => {
+      const {path, length, at} = road;
+      path.style.strokeDashoffset = length * (1 - at);
+      const here = path.getPointAtLength(length * at), ahead = path.getPointAtLength(Math.min(length, length * at + 6));
+      const moving = Math.hypot(ahead.x - here.x, ahead.y - here.y) > 0.5;
+      road.traveller.style.transform = `translate3d(${here.x.toFixed(1)}px, ${here.y.toFixed(1)}px, 0)`;
+      road.traveller.classList.toggle('is-shown', moving && here.x > -10 && here.x < road.w + 10);
+      road.count.textContent = Math.min(15, Math.max(1, Math.ceil(at * 15)));
+      for (const stop of road.stops) stop.el.classList.toggle('is-done', at >= stop.at);
+      for (const piece of road.scenery) piece.el.classList.toggle('is-awake', at >= piece.at - 0.02);
+    };
 
     const moveMotif = (travelled, progress, vh) => {
       const span = vh * 1.5;
@@ -191,8 +226,10 @@
         bit.el.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0) rotate(${(bit.tilt + travelled * bit.turn).toFixed(2)}deg)`;
       }
       if (road) {
-        road.path.style.strokeDashoffset = road.length * (1 - progress);
-        for (const stop of road.stops) stop.el.classList.toggle('is-done', progress >= stop.at);
+        // The traveller eases after the scroll rather than snapping to it.
+        if (hasGsap && !still.matches) gsap.to(road, {at: progress, duration: 0.9, ease: 'power3.out', overwrite: true, onUpdate: placeRoad});
+        else { road.at = progress; placeRoad(); }
+        motif.style.transform = `translate3d(0, ${((0.5 - progress) * vh * 0.05).toFixed(1)}px, 0)`;
       }
     };
 
