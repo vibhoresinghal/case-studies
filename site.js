@@ -586,25 +586,58 @@
     }, {rootMargin: '300px'}).observe(live);
     wide.addEventListener('change', () => load(current));
 
-    // A magnet: when scrolling slows to a stop with the prototype within reach, the page pulls it to the middle with
-    // a quick, firm move, so nobody has to nudge it into place by hand. It reaches almost half a screen either way
-    // (Vibhore asked for it stronger than the first version: 30% reach, slow native smooth scroll, 200ms wait).
-    // Any new wheel, touch or key press takes the scroll back at once.
+    // A magnet: when scrolling slows down with the prototype within reach, the page pulls it to the middle with a
+    // quick, firm move, so nobody has to nudge it into place by hand. It reaches almost half a screen either way.
+    // It does not wait for the page to stop: a trackpad or a flick keeps coasting for a second or more, and waiting
+    // for that made the magnet feel late (Vibhore, twice: "needs to be stronger", then "kicking in very late"). So a
+    // coast that has been fast and has slowed below `slow` is caught in mid-glide. A slow drag never arms that; it
+    // gets the short wait after stopping instead. A new wheel gesture, touch or key press takes the scroll back.
     if (hasGsap && !still.matches) {
       const pull = {y: 0};
-      let tween = null, idle = 0, held = false;
-      const release = () => { tween?.kill(); tween = null; };
+      const slow = 0.55, fast = 1.1;  // pixels per millisecond
+      let tween = null, idle = 0, held = false, armed = false;
+      let lastY = scrollY, lastT = performance.now(), speed = 0, wheelSize = 0, wheelAt = 0;
+      // While the magnet has the page, what is left of the coast must not move it. A browser will not let a script
+      // cancel wheel steps part-way through a gesture, so the page is simply made unscrollable (the scrollbar gutter
+      // is reserved, so nothing shifts) until the coast has run out. A wheel step that grows, or comes after a gap,
+      // is the person scrolling again and gets the page back at once.
+      let locked = false, watch = 0, lockedAt = 0;
+      const unlock = () => { if (!locked) return; locked = false; clearInterval(watch); root.style.overflowY = ''; lastY = scrollY; lastT = performance.now(); speed = 0; };
+      const lock = () => {
+        locked = true; lockedAt = performance.now(); root.style.overflowY = 'hidden';
+        watch = setInterval(() => { const now = performance.now(); if (now - lockedAt > 3000 || (!tween && now - wheelAt > 140)) unlock(); }, 50);
+      };
+      const release = () => { tween?.kill(); tween = null; unlock(); };
+      const after = document.querySelector('.next') || document.querySelector('.foot');
       const settle = () => {
-        if (held || tween) return;
+        if (held || tween || locked) return;
         // On a phone the frame and the button under it are centred together.
         const box = (wide.matches ? phone : phone.parentElement).getBoundingClientRect();
         const off = box.top + box.height / 2 - innerHeight / 2;
         if (Math.abs(off) < 2 || Math.abs(off) > innerHeight * 0.46) return;
+        // Scrolled on to what comes after (the next project, the footer): leave the reader there.
+        if (off < 0 && after && after.getBoundingClientRect().top < innerHeight * 0.82) return;
+        armed = false;
         pull.y = scrollY;
-        tween = gsap.to(pull, {y: scrollY + off, duration: 0.2 + Math.min(0.3, Math.abs(off) / 1400), ease: 'power3.out', onUpdate: () => scrollTo(0, pull.y), onComplete: () => { tween = null; clearTimeout(idle); idle = setTimeout(settle, 650); }});  // once more after the section's own entrance has finished moving it
+        lock();
+        // Once more after it lands: the section's entrance animation can still be moving the frame.
+        tween = gsap.to(pull, {y: scrollY + off, duration: 0.24 + Math.min(0.3, Math.abs(off) / 1400), ease: 'power3.out', onUpdate: () => scrollTo(0, pull.y), onComplete: () => { tween = null; clearTimeout(idle); idle = setTimeout(settle, 650); }});
       };
-      addEventListener('scroll', () => { if (tween) return; clearTimeout(idle); idle = setTimeout(settle, 90); }, {passive: true});
-      addEventListener('wheel', release, {passive: true});
+      addEventListener('scroll', () => {
+        if (tween || locked) return;
+        const now = performance.now(), dt = Math.max(1, now - lastT);
+        speed = dt > 120 ? 0 : speed * 0.5 + Math.abs(scrollY - lastY) / dt * 0.5;
+        lastY = scrollY; lastT = now;
+        clearTimeout(idle);
+        if (speed > fast) armed = true;
+        else if (armed && !held && speed < slow) { settle(); if (tween) return; }
+        idle = setTimeout(() => { armed = false; settle(); }, 90);
+      }, {passive: true});
+      addEventListener('wheel', event => {
+        const size = Math.abs(event.deltaY), now = performance.now();
+        if (locked && (size > wheelSize + 6 || now - wheelAt > 140)) release();
+        wheelSize = size; wheelAt = now;
+      }, {passive: true});
       addEventListener('keydown', release);
       addEventListener('touchstart', () => { held = true; release(); }, {passive: true});
       for (const type of ['touchend', 'touchcancel']) addEventListener(type, () => { held = false; clearTimeout(idle); idle = setTimeout(settle, 90); }, {passive: true});
