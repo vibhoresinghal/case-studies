@@ -156,7 +156,9 @@ html.is-dark .screen { box-shadow: 0 22px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb
   .beat, .beat.is-right { align-items: flex-end; justify-content: flex-start; min-height: 140svh; padding-top: 0; padding-bottom: 5svh; }
   .beat-copy { position: sticky; top: auto; bottom: 4svh; width: 100%; }
   .beat-copy::before { content: ""; position: absolute; z-index: -1; inset: -14svh calc(var(--pad) * -1) -8svh; background: linear-gradient(transparent, var(--tint) 34%); opacity: var(--veil, 1); }
-  [data-motif="road"] .motif { opacity: var(--map, 1); }
+  /* Background pieces keep to the area beside the device: they fade before the text below it, and leave for full-width text. */
+  .story .motif { opacity: var(--map, 1); -webkit-mask-image: linear-gradient(#000 54%, transparent 64%); mask-image: linear-gradient(#000 54%, transparent 64%); }
+  .story[data-motif="road"] .motif { -webkit-mask-image: none; mask-image: none; }
   .beat-copy h2 { font-size: 26px; }
   .beat-copy h2 + p { margin-top: 10px; font-size: 15px; line-height: 1.5; }
 }

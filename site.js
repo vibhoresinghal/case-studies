@@ -292,6 +292,7 @@
     rig.prepend(glow);
     const setGlow = hasGsap ? values => jump(glow, values) ? gsap.set(glow, {...values, overwrite: true}) : gsap.to(glow, {...values, duration: still.matches ? 0 : 0.9, ease: 'power2.out', overwrite: true}) : () => {};
 
+    const quiet = {statement: story.querySelector('.statement'), firstBeat: story.querySelector('.beat'), numbers: story.querySelector('.numbers')};
     const direct = () => {
       const vh = innerHeight;
       let index = 0, t = 1;
@@ -318,6 +319,12 @@
       const travelled = -rect.top;
       const progress = clamp(travelled / Math.max(1, rect.height - vh));
       moveMotif(travelled, progress, vh);
+
+      // On a phone the text runs edge to edge, so the background bows out while the opening paragraph or the closing
+      // numbers are on screen and returns for the scenes with the device. Only the phone style sheet reads --map.
+      const entered = (el, from, over) => el ? clamp((vh * from - el.getBoundingClientRect().top) / (vh * over)) : 0;
+      const reading = entered(quiet.statement, 0.9, 0.3) * (1 - entered(quiet.firstBeat, 0.95, 0.3));
+      story.style.setProperty('--map', ((1 - reading) * (1 - entered(quiet.numbers, 1.05, 0.35))).toFixed(3));
     };
 
     drawRoad();
@@ -337,10 +344,6 @@
         // It arrives faint and only firms up once it is above the map along the bottom.
         gsap.fromTo(statement, {autoAlpha: 0, y: 40}, {autoAlpha: 1, y: 0, ease: 'none', immediateRender: true, scrollTrigger: {trigger: statement.parentElement, start: 'top 44%', end: 'top 2%', scrub: 0.4}});
         gsap.fromTo(statement, {y: 0, autoAlpha: 1}, {y: -60, autoAlpha: 0, immediateRender: false, ease: 'none', scrollTrigger: {trigger: statement, start: 'bottom 40%', end: 'bottom 10%', scrub: 0.4}});
-
-        // On a phone the closing numbers fill the screen, so the map bows out as they arrive (the style sheet uses --map only there).
-        const numbers = story.querySelector('.numbers');
-        if (numbers) gsap.fromTo(story, {'--map': 1}, {'--map': 0, ease: 'none', scrollTrigger: {trigger: numbers, start: 'top 105%', end: 'top 70%', scrub: 0.4}});
 
         for (const copy of story.querySelectorAll('.beat-copy')) {
           // On a phone the text is pinned under the device, so one beat hands over to the next without overlap.
