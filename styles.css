@@ -330,3 +330,104 @@ html:not(.has-story) .numbers { min-height: 0; padding: clamp(64px, 9vw, 120px) 
   .bit img, .bit canvas, .scenery, .cloud, .traveller::before, .stop-coin { animation: none !important; }
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---- Walkthrough pages (the companions to the reels): chapters, reels, a desktop window, a chapter index ---- */
+/* A walkthrough has many more scenes than a single project, so each is a little shorter, and its figures come in ones and twos. */
+@media (min-width: 900px) { .story.is-long .beat { min-height: 138svh; } }
+.story.is-long .numbers dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.story.is-long .number dd { font-size: clamp(72px, 13vw, 184px); }
+@media (max-width: 699px) { .story.is-long .numbers dl { grid-template-columns: minmax(0, 1fr); } }
+/* A long title is set a little smaller, so it sits on two lines and leaves room for the phone. */
+.hero.scene h1.is-long { max-width: 15ch; font-size: clamp(40px, 7.4vw, 104px); }
+
+/* Chapter opener: the phone leaves, a title holds the screen, the phone comes back for the next scene. */
+.chapter { display: flex; justify-content: center; align-items: flex-start; min-height: 150svh; padding-top: 48svh; view-timeline-name: --chapter; }
+.chapter-pin { position: sticky; top: 24svh; max-width: min(760px, 100%); text-align: center; }
+.chapter-part { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.chapter h2 { margin-top: 16px; font-size: clamp(42px, 7.4vw, 108px); line-height: 0.96; letter-spacing: -0.04em; text-wrap: balance; }
+.chapter-line { max-width: 34ch; margin: 22px auto 0; font-size: clamp(17px, 1.7vw, 23px); line-height: 1.4; text-wrap: balance; }
+.chapter-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 26px 0 0; padding: 0; list-style: none; }
+.chapter-list li { padding: 6px 12px; border-radius: 999px; box-shadow: 0 0 0 1px var(--line); background: color-mix(in srgb, var(--paper) 70%, transparent); color: color-mix(in srgb, var(--ink) 80%, var(--tint)); font-size: 13px; }
+
+/* The reel: every screen of a flow on one dark strip that travels sideways as the page scrolls down.
+   One idea per glance: how many screens there are, and which stretch of them is the point (the group marked is-setup,
+   in a light tint of the page's accent). Without the scroll story it is a strip the reader scrolls sideways. */
+.reel { --reel-bg: #0b1322; --reel-ink: #f3f1ea; --reel-dim: rgba(243, 241, 234, 0.58); --reel-line: rgba(243, 241, 234, 0.16); --reel-hot: color-mix(in srgb, var(--accent) 52%, #fff); margin: 0 calc(50% - 50vw); padding: clamp(56px, 8vw, 96px) calc(50vw - 50%); border-radius: clamp(24px, 3vw, 44px); background: var(--reel-bg); color: var(--reel-ink); }
+.reel-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.reel h2 { max-width: 14ch; font-size: clamp(34px, 5.2vw, 76px); line-height: 0.98; letter-spacing: -0.035em; }
+.reel-lede { max-width: 34ch; margin-top: 16px; color: var(--reel-dim); font-size: clamp(16px, 1.5vw, 21px); line-height: 1.4; }
+.reel-count { display: none; margin: 0; font-family: var(--display); font-variant-numeric: tabular-nums; line-height: 0.86; text-align: right; }
+.reel-count b { display: block; font-size: clamp(64px, 10vw, 148px); font-weight: 400; letter-spacing: -0.05em; transition: color 300ms ease; }
+.reel-count i { display: block; margin-top: 8px; color: var(--reel-dim); font-family: var(--sans); font-size: 14px; font-style: normal; }
+.reel-count.is-setup b { color: var(--reel-hot); }
+.reel-window { margin: clamp(24px, 4svh, 44px) calc(50% - 50vw) 0; padding: 0 calc(50vw - 50%); overflow-x: auto; scrollbar-width: none; }
+.reel-window::-webkit-scrollbar { display: none; }
+.reel-track { --cw: min(200px, 44vw); display: flex; gap: clamp(28px, 3vw, 44px); width: max-content; margin: 0; padding: 0; list-style: none; }
+.reel-label { display: flex; align-items: baseline; gap: 10px; padding-top: 12px; border-top: 1px solid var(--reel-line); font-size: 14px; }
+.reel-label b { font-weight: 500; }
+.reel-label i { color: var(--reel-dim); font-style: normal; }
+.reel-cards { display: flex; gap: 14px; margin-top: 16px; }
+.reel-card { flex: none; width: var(--cw); margin: 0; }
+.reel-card img { display: block; width: 100%; height: auto; border-radius: calc(var(--cw) * 0.085); box-shadow: 0 0 0 1px var(--reel-line), 0 24px 60px rgba(0, 0, 0, 0.35); }
+.reel-card figcaption { margin-top: 12px; color: var(--reel-dim); font-size: 13px; line-height: 1.3; }
+.reel-card figcaption i { margin-right: 8px; font-style: normal; font-variant-numeric: tabular-nums; opacity: 0.7; }
+.reel-group.is-setup .reel-label { border-top: 2px solid var(--reel-hot); color: var(--reel-hot); }
+.reel-group.is-setup .reel-label i { color: inherit; opacity: 0.75; }
+.reel-group.is-home .reel-label { border-top: 2px solid var(--reel-ink); }
+.reel-bar { display: none; height: 2px; margin-top: clamp(20px, 3.5svh, 36px); background: var(--reel-line); }
+.reel-bar i { display: block; width: 100%; height: 100%; background: var(--reel-ink); transform: scaleX(0); transform-origin: 0 50%; }
+html.has-story .reel { min-height: 300svh; padding-top: 0; padding-bottom: 0; }
+html.has-story .reel .reel-pin { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; height: 100svh; }
+html.has-story .reel .reel-count, html.has-story .reel .reel-bar { display: block; }
+html.has-story .reel .reel-window { overflow: clip; }
+html.has-story .reel .reel-track { --cw: min(220px, 44vw, calc((100svh - 420px) * 720 / 1560)); will-change: transform; }
+@media (max-width: 899px) {
+  .reel-head { align-items: flex-start; }
+  html.has-story .reel .reel-track { --cw: min(44vw, calc((100svh - 400px) * 720 / 1560)); }
+}
+/* Chapter titles ease in and out with the scroll where the browser can tie an animation to it. */
+@supports (animation-timeline: view()) {
+  html.has-story .chapter-pin { animation: chapter-pass linear both; animation-timeline: --chapter; animation-range: entry 55% exit 60%; }
+  @keyframes chapter-pass { 0% { opacity: 0; transform: translateY(48px) scale(0.97); } 22%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-48px); } }
+}
+html:not(.has-story) .chapter { min-height: 0; padding: clamp(64px, 9vw, 120px) 0 clamp(24px, 4vw, 48px); }
+html:not(.has-story) .chapter-pin { position: static; }
+/* Chapter index. Along the bottom on a wide screen; at the top on a phone, where the words sit at the bottom. */
+.index { position: fixed; left: 50%; bottom: 14px; z-index: 30; font-size: 13px; opacity: 0; visibility: hidden; transform: translate(-50%, 16px); transition: opacity 300ms ease, transform 450ms var(--ease-out), visibility 0s 300ms; }
+.index.is-shown { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity 300ms ease, transform 450ms var(--ease-out); }
+.index summary { display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 14px; border-radius: 999px; background: color-mix(in srgb, var(--paper) 90%, transparent); box-shadow: 0 0 0 1px var(--line), 0 12px 32px -14px rgba(0, 0, 0, 0.4); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: var(--ink); white-space: nowrap; list-style: none; cursor: pointer; }
+.index summary::-webkit-details-marker { display: none; }
+.index-num { color: var(--muted); font-variant-numeric: tabular-nums; }
+.index-now { max-width: 56vw; overflow: hidden; font-weight: 500; text-overflow: ellipsis; }
+.index summary svg { width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 250ms ease; }
+.index details[open] summary svg { transform: rotate(180deg); }
+.index-list { position: absolute; left: 50%; bottom: calc(100% + 8px); display: grid; min-width: 280px; margin: 0; padding: 6px; border-radius: 18px; background: var(--paper); box-shadow: 0 0 0 1px var(--line), 0 24px 60px -20px rgba(0, 0, 0, 0.45); list-style: none; transform: translateX(-50%); }
+.index-list a { display: flex; gap: 12px; padding: 9px 12px; border-radius: 12px; color: var(--ink); text-decoration: none; }
+.index-list a i { min-width: 1.2em; color: var(--muted); font-style: normal; font-variant-numeric: tabular-nums; }
+.index-list a[aria-current] { background: var(--soft); font-weight: 500; }
+@media (hover: hover) { .index-list a:hover { background: var(--soft); } }
+.index-list li.is-extra { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.index-list li.is-extra + li.is-extra { margin-top: 0; padding-top: 0; border-top: 0; }
+@media (max-width: 899px) {
+  .index { top: 10px; bottom: auto; transform: translate(-50%, -16px); }
+  .index-list { top: calc(100% + 8px); bottom: auto; }
+}
+@media (min-width: 900px) { html.has-story .reel .reel-pin { padding-bottom: 44px; } }
+/* A desktop screen, for the tools behind the phone. The window holds the screen while its text sits beside it. */
+.desk-copy h2 { margin-top: 14px; font-size: clamp(28px, 3.2vw, 46px); line-height: 1.06; }
+.desk-copy h2 + p { margin-top: 18px; color: color-mix(in srgb, var(--ink) 78%, var(--tint)); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.55; }
+.desk { padding: clamp(40px, 6vw, 80px) 0; view-timeline-name: --desk; }
+.window { margin-top: 28px; overflow: hidden; border-radius: clamp(10px, 1.2vw, 16px); background: #fff; box-shadow: 0 0 0 1px var(--line), 0 40px 90px -36px rgba(20, 30, 60, 0.5); }
+.window-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid rgba(20, 30, 60, 0.1); background: #f3f4f7; }
+.window-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(20, 30, 60, 0.16); }
+.window video { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 900; }
+html.has-story .desk { min-height: 185svh; padding: 0; }
+html.has-story .desk-pin { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 310px) minmax(0, 1fr); align-items: center; gap: clamp(28px, 4vw, 60px); height: 100svh; }
+html.has-story .window { margin-top: 0; }
+@media (max-width: 899px) {
+  html.has-story .desk-pin { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 26px; }
+}
+@supports (animation-timeline: view()) {
+  html.has-story .window { animation: window-pass linear both; animation-timeline: --desk; animation-range: entry 30% exit 70%; }
+  @keyframes window-pass { 0% { opacity: 0; transform: translateY(70px) scale(0.94); } 20%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40px) scale(0.98); } }
+}

@@ -554,9 +554,100 @@
         return () => { tween.scrollTrigger?.kill(); tween.kill(); decisions.style.height = ''; gsap.set(track, {clearProps: 'transform'}); };
       });
     }
+    // Reels travel sideways the same way: the strip is held by sticky positioning and the scroll moves the track.
+    // A counter names the screen at the left edge, and warms to the accent while a highlighted group passes.
+    for (const reel of document.querySelectorAll('.reel')) {
+      const view = reel.querySelector('.reel-window'), track = reel.querySelector('.reel-track');
+      const count = reel.querySelector('.reel-count'), figure = count.querySelector('b'), bar = reel.querySelector('.reel-bar i');
+      // Cards in a closing group (is-home) are where the strip ends up, not part of the count.
+      const cards = [...track.querySelectorAll('.reel-group:not(.is-home) .reel-card')];
+      let travel = 0, centres = [], reach = 0, shown = 0;
+      // Layout is read here only, when the page is measured. Moving the strip is then arithmetic.
+      const size = () => {
+        const pad = parseFloat(getComputedStyle(view).paddingLeft);
+        const left = track.getBoundingClientRect().left;
+        travel = Math.max(0, track.scrollWidth - (view.clientWidth - pad * 2));
+        centres = cards.map(card => { const box = card.getBoundingClientRect(); return box.left - left + box.width / 2; });
+        reach = cards[0].offsetWidth * 0.7;
+      };
+      const mark = () => {
+        const x = -gsap.getProperty(track, 'x');
+        bar.style.transform = `scaleX(${travel ? clamp(x / travel).toFixed(4) : 0})`;
+        let nearest = 1, best = Infinity;
+        centres.forEach((centre, index) => { const gap = Math.abs(centre - x - reach); if (gap < best) { best = gap; nearest = index + 1; } });
+        if (x > travel - 4) nearest = cards.length;
+        if (nearest === shown) return;
+        shown = nearest;
+        figure.textContent = String(nearest).padStart(2, '0');
+        count.classList.toggle('is-setup', Boolean(cards[nearest - 1].closest('.is-setup')));
+      };
+      size();
+      // A short hold at each end, so the first and the last screens get a moment of their own.
+      gsap.to(track, {x: () => -travel, ease: t => clamp((t - 0.06) / 0.86), onUpdate: mark, scrollTrigger: {trigger: reel, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true, onRefreshInit: size}});
+    }
     for (const el of document.querySelectorAll('.live-copy > *, .live-stage')) gsap.from(el, {y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: el, start: 'top 90%', once: true}});
     const next = document.querySelector('.next-title');
     if (next) gsap.from([...next.parentElement.children], {y: 16, opacity: 0, stagger: 0.05, duration: 0.6, ease: 'power3.out', scrollTrigger: {trigger: '.next', start: 'top 80%', once: true}});
+  }
+
+  // A desktop recording (the window in a walkthrough) plays while it is on screen. With reduced motion it waits to be asked.
+  const windows = [...document.querySelectorAll('.window video')];
+  if (windows.length) {
+    const pick = clip => mp4 ? (clip.clientWidth * devicePixelRatio > 760 ? clip.dataset.large : clip.dataset.small) : clip.dataset.webm;
+    if (still.matches) for (const clip of windows) { clip.controls = true; clip.src = pick(clip); }
+    else {
+      const watch = new IntersectionObserver(entries => {
+        for (const {target, isIntersecting} of entries) {
+          if (!isIntersecting) { target.pause(); continue; }
+          if (!target.src) { target.preload = 'auto'; target.src = pick(target); }
+          target.play().catch(() => {});
+        }
+      }, {threshold: 0.3});
+      for (const clip of windows) watch.observe(clip);
+    }
+  }
+
+  // Chapter index (walkthroughs): a pill that names the part on screen and opens into a list for jumping about.
+  const index = document.querySelector('.index');
+  if (index) {
+    const details = index.querySelector('details'), number = index.querySelector('.index-num'), now = index.querySelector('.index-now');
+    const links = [...index.querySelectorAll('a')].map(a => ({a, el: document.getElementById(a.hash.slice(1)), label: a.lastChild.textContent, n: a.querySelector('i').textContent})).filter(link => link.el);
+    const parts = Number(index.dataset.parts);
+    // Positions are read when the page is measured, never while it scrolls.
+    let tops = [], stops = [], end = 0;
+    const size = () => {
+      tops = links.map(link => link.el.getBoundingClientRect().top + scrollY);
+      // A chapter opener holds its title about a third of the way down its own height; everything else starts at its top.
+      stops = links.map((link, at) => tops[at] + (link.el.classList.contains('chapter') ? link.el.offsetHeight * 0.3 : -16));
+      end = root.scrollHeight - innerHeight * 1.5;
+    };
+    let current = null, queued = false;
+    const update = () => {
+      queued = false;
+      const line = scrollY + innerHeight * 0.55;
+      let here = null;
+      links.forEach((link, at) => { if (tops[at] <= line) here = link; });
+      index.classList.toggle('is-shown', Boolean(here) && scrollY < end);
+      if (!here || here === current) return;
+      current = here;
+      number.textContent = here.n ? `${here.n} / ${parts}` : '';
+      number.hidden = !here.n;
+      now.textContent = here.label;
+      for (const link of links) link.a.toggleAttribute('aria-current', link === here);
+    };
+    const remeasure = () => { size(); update(); };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, {passive: true});
+    addEventListener('resize', remeasure);
+    if (hasGsap) ScrollTrigger.addEventListener('refresh', remeasure);
+    links.forEach((link, at) => link.a.addEventListener('click', event => {
+      event.preventDefault();
+      details.open = false;
+      scrollTo({top: stops[at], behavior: still.matches ? 'auto' : 'smooth'});
+    }));
+    addEventListener('click', event => { if (details.open && !index.contains(event.target)) details.open = false; });
+    addEventListener('keydown', event => { if (event.key === 'Escape') details.open = false; });
+    addEventListener('load', remeasure);
+    remeasure();
   }
 
   // The real prototype, loaded only when the reader reaches it.

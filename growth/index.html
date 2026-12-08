@@ -24,109 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Momo+Trust+Display&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=2686ea72">
-<style>
-/* This page has more scenes than the others, so each one is a little shorter. */
-@media (min-width: 900px) { .beat { min-height: 138svh; } }
-.numbers dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.number dd { font-size: clamp(72px, 13vw, 184px); }
-@media (max-width: 699px) { .numbers dl { grid-template-columns: minmax(0, 1fr); } }
-
-/* Chapter opener: the phone leaves, a title holds the screen, the phone comes back for the next scene. */
-.chapter { display: flex; justify-content: center; align-items: flex-start; min-height: 150svh; padding-top: 48svh; view-timeline-name: --chapter; }
-.chapter-pin { position: sticky; top: 24svh; max-width: min(760px, 100%); text-align: center; }
-.chapter-part { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-.chapter h2 { margin-top: 16px; font-size: clamp(42px, 7.4vw, 108px); line-height: 0.96; letter-spacing: -0.04em; text-wrap: balance; }
-.chapter-line { max-width: 34ch; margin: 22px auto 0; font-size: clamp(17px, 1.7vw, 23px); line-height: 1.4; text-wrap: balance; }
-.chapter-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 26px 0 0; padding: 0; list-style: none; }
-.chapter-list li { padding: 6px 12px; border-radius: 999px; box-shadow: 0 0 0 1px var(--line); background: color-mix(in srgb, var(--paper) 70%, transparent); color: color-mix(in srgb, var(--ink) 80%, var(--tint)); font-size: 13px; }
-
-/* The reel: every screen of a flow on one dark strip that travels sideways as the page scrolls down.
-   One idea per glance: how many screens there are, and which stretch of them is the point. */
-.reel { --reel-bg: #0b1322; --reel-ink: #f3f1ea; --reel-dim: rgba(243, 241, 234, 0.58); --reel-line: rgba(243, 241, 234, 0.16); --reel-hot: #ffb65c; margin: 0 calc(50% - 50vw); padding: clamp(56px, 8vw, 96px) calc(50vw - 50%); border-radius: clamp(24px, 3vw, 44px); background: var(--reel-bg); color: var(--reel-ink); }
-.reel-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.reel h2 { max-width: 14ch; font-size: clamp(34px, 5.2vw, 76px); line-height: 0.98; letter-spacing: -0.035em; }
-.reel-lede { max-width: 34ch; margin-top: 16px; color: var(--reel-dim); font-size: clamp(16px, 1.5vw, 21px); line-height: 1.4; }
-.reel-count { display: none; margin: 0; font-family: var(--display); font-variant-numeric: tabular-nums; line-height: 0.86; text-align: right; }
-.reel-count b { display: block; font-size: clamp(64px, 10vw, 148px); font-weight: 400; letter-spacing: -0.05em; transition: color 300ms ease; }
-.reel-count i { display: block; margin-top: 8px; color: var(--reel-dim); font-family: var(--sans); font-size: 14px; font-style: normal; }
-.reel-count.is-setup b { color: var(--reel-hot); }
-.reel-window { margin: clamp(24px, 4svh, 44px) calc(50% - 50vw) 0; padding: 0 calc(50vw - 50%); overflow-x: auto; scrollbar-width: none; }
-.reel-window::-webkit-scrollbar { display: none; }
-.reel-track { --cw: min(200px, 44vw); display: flex; gap: clamp(28px, 3vw, 44px); width: max-content; margin: 0; padding: 0; list-style: none; }
-.reel-label { display: flex; align-items: baseline; gap: 10px; padding-top: 12px; border-top: 1px solid var(--reel-line); font-size: 14px; }
-.reel-label b { font-weight: 500; }
-.reel-label i { color: var(--reel-dim); font-style: normal; }
-.reel-cards { display: flex; gap: 14px; margin-top: 16px; }
-.reel-card { flex: none; width: var(--cw); margin: 0; }
-.reel-card img { display: block; width: 100%; height: auto; border-radius: calc(var(--cw) * 0.085); box-shadow: 0 0 0 1px var(--reel-line), 0 24px 60px rgba(0, 0, 0, 0.35); }
-.reel-card figcaption { margin-top: 12px; color: var(--reel-dim); font-size: 13px; line-height: 1.3; }
-.reel-card figcaption i { margin-right: 8px; font-style: normal; font-variant-numeric: tabular-nums; opacity: 0.7; }
-.reel-group.is-setup .reel-label { border-top: 2px solid var(--reel-hot); color: var(--reel-hot); }
-.reel-group.is-setup .reel-label i { color: inherit; opacity: 0.75; }
-.reel-group.is-home .reel-label { border-top: 2px solid var(--reel-ink); }
-.reel-bar { display: none; height: 2px; margin-top: clamp(20px, 3.5svh, 36px); background: var(--reel-line); }
-.reel-bar i { display: block; width: 100%; height: 100%; background: var(--reel-ink); transform: scaleX(0); transform-origin: 0 50%; }
-.reel.is-live { min-height: 300svh; padding-top: 0; padding-bottom: 0; }
-.reel.is-live .reel-pin { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; height: 100svh; }
-.reel.is-live .reel-count, .reel.is-live .reel-bar { display: block; }
-.reel.is-live .reel-window { overflow: clip; }
-.reel.is-live .reel-track { --cw: min(220px, 44vw, calc((100svh - 420px) * 720 / 1560)); will-change: transform; }
-@media (max-width: 899px) {
-  .reel-head { align-items: flex-start; }
-  .reel.is-live .reel-track { --cw: min(44vw, calc((100svh - 400px) * 720 / 1560)); }
-}
-/* Chapter titles ease in and out with the scroll where the browser can tie an animation to it. */
-@supports (animation-timeline: view()) {
-  html.has-story .chapter-pin { animation: chapter-pass linear both; animation-timeline: --chapter; animation-range: entry 55% exit 60%; }
-  @keyframes chapter-pass { 0% { opacity: 0; transform: translateY(48px) scale(0.97); } 22%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-48px); } }
-}
-html:not(.has-story) .chapter { min-height: 0; padding: clamp(64px, 9vw, 120px) 0 clamp(24px, 4vw, 48px); }
-html:not(.has-story) .chapter-pin { position: static; }
-/* A longer title than the other pages: a little smaller, so it sits on two lines and leaves room for the phone. */
-.hero.scene h1 { max-width: 15ch; font-size: clamp(40px, 7.4vw, 104px); }
-
-/* Chapter index. Along the bottom on a wide screen; at the top on a phone, where the words sit at the bottom. */
-.index { position: fixed; left: 50%; bottom: 14px; z-index: 30; font-size: 13px; opacity: 0; visibility: hidden; transform: translate(-50%, 16px); transition: opacity 300ms ease, transform 450ms var(--ease-out), visibility 0s 300ms; }
-.index.is-shown { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity 300ms ease, transform 450ms var(--ease-out); }
-.index summary { display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 14px; border-radius: 999px; background: color-mix(in srgb, var(--paper) 90%, transparent); box-shadow: 0 0 0 1px var(--line), 0 12px 32px -14px rgba(0, 0, 0, 0.4); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: var(--ink); white-space: nowrap; list-style: none; cursor: pointer; }
-.index summary::-webkit-details-marker { display: none; }
-.index-num { color: var(--muted); font-variant-numeric: tabular-nums; }
-.index-now { max-width: 56vw; overflow: hidden; font-weight: 500; text-overflow: ellipsis; }
-.index summary svg { width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 250ms ease; }
-.index details[open] summary svg { transform: rotate(180deg); }
-.index-list { position: absolute; left: 50%; bottom: calc(100% + 8px); display: grid; min-width: 280px; margin: 0; padding: 6px; border-radius: 18px; background: var(--paper); box-shadow: 0 0 0 1px var(--line), 0 24px 60px -20px rgba(0, 0, 0, 0.45); list-style: none; transform: translateX(-50%); }
-.index-list a { display: flex; gap: 12px; padding: 9px 12px; border-radius: 12px; color: var(--ink); text-decoration: none; }
-.index-list a i { min-width: 1.2em; color: var(--muted); font-style: normal; font-variant-numeric: tabular-nums; }
-.index-list a[aria-current] { background: var(--soft); font-weight: 500; }
-@media (hover: hover) { .index-list a:hover { background: var(--soft); } }
-.index-list li.is-extra { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
-.index-list li.is-extra + li.is-extra { margin-top: 0; padding-top: 0; border-top: 0; }
-@media (max-width: 899px) {
-  .index { top: 10px; bottom: auto; transform: translate(-50%, -16px); }
-  .index-list { top: calc(100% + 8px); bottom: auto; }
-}
-@media (min-width: 900px) { .reel.is-live .reel-pin { padding-bottom: 44px; } }
-
-/* A desktop screen, for the tools behind the phone. The window holds the screen while its text sits beside it. */
-.desk-copy h2 { margin-top: 14px; font-size: clamp(28px, 3.2vw, 46px); line-height: 1.06; }
-.desk-copy h2 + p { margin-top: 18px; color: color-mix(in srgb, var(--ink) 78%, var(--tint)); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.55; }
-.desk { padding: clamp(40px, 6vw, 80px) 0; view-timeline-name: --desk; }
-.window { margin-top: 28px; overflow: hidden; border-radius: clamp(10px, 1.2vw, 16px); background: #fff; box-shadow: 0 0 0 1px var(--line), 0 40px 90px -36px rgba(20, 30, 60, 0.5); }
-.window-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid rgba(20, 30, 60, 0.1); background: #f3f4f7; }
-.window-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(20, 30, 60, 0.16); }
-.window video { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 900; }
-html.has-story .desk { min-height: 185svh; padding: 0; }
-html.has-story .desk-pin { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 310px) minmax(0, 1fr); align-items: center; gap: clamp(28px, 4vw, 60px); height: 100svh; }
-html.has-story .window { margin-top: 0; }
-@media (max-width: 899px) {
-  html.has-story .desk-pin { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 26px; }
-}
-@supports (animation-timeline: view()) {
-  html.has-story .window { animation: window-pass linear both; animation-timeline: --desk; animation-range: entry 30% exit 70%; }
-  @keyframes window-pass { 0% { opacity: 0; transform: translateY(70px) scale(0.94); } 20%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40px) scale(0.98); } }
-}
-</style>
+<link rel="stylesheet" href="../styles.css?v=53c0a65c">
 </head>
 <body class="project-page" style="--accent:#d9791f">
 <a class="skip" href="#main">Skip to content</a>
@@ -144,14 +42,14 @@ html.has-story .window { margin-top: 0; }
     <ol class="index-list"><li><a href="#part-1"><i>1</i>Island Adventure</a></li><li><a href="#part-2"><i>2</i>Experiments without a release</a></li><li><a href="#part-3"><i>3</i>IPL and the festivals</a></li><li><a href="#part-4"><i>4</i>Milestone Offers</a></li><li><a href="#part-5"><i>5</i>Built with AI</a></li><li class="is-extra"><a href="#decisions"><i></i>Decisions behind it</a></li><li class="is-extra"><a href="#prototypes"><i></i>Try the prototypes</a></li></ol>
   </details>
 </nav>
-<div class="story" data-motif="growth">
+<div class="story is-long" data-motif="growth">
   <div class="story-stage" aria-hidden="true">
     <div class="motif"></div>
     <div class="phone-rig"><div class="phone"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/gr-isl-map.jpg" data-clip="gr-isl-map" data-mp4="../media/beats/gr-isl-map.mp4" data-mp4-small="../media/beats/gr-isl-map-s.mp4" data-src="../media/beats/gr-isl-map.webm" data-src-small="../media/beats/gr-isl-map-s.webm" class="is-on"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-isl-home.jpg" data-clip="gr-isl-home" data-mp4="../media/beats/gr-isl-home.mp4" data-mp4-small="../media/beats/gr-isl-home-s.mp4" data-src="../media/beats/gr-isl-home.webm" data-src-small="../media/beats/gr-isl-home-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-isl-boats.jpg" data-clip="gr-isl-boats" data-mp4="../media/beats/gr-isl-boats.mp4" data-mp4-small="../media/beats/gr-isl-boats-s.mp4" data-src="../media/beats/gr-isl-boats.webm" data-src-small="../media/beats/gr-isl-boats-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-isl-progress.jpg" data-clip="gr-isl-progress" data-mp4="../media/beats/gr-isl-progress.mp4" data-mp4-small="../media/beats/gr-isl-progress-s.mp4" data-src="../media/beats/gr-isl-progress.webm" data-src-small="../media/beats/gr-isl-progress-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-isl-done.jpg" data-clip="gr-isl-done" data-mp4="../media/beats/gr-isl-done.mp4" data-mp4-small="../media/beats/gr-isl-done-s.mp4" data-src="../media/beats/gr-isl-done.webm" data-src-small="../media/beats/gr-isl-done-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-gift.jpg" data-clip="gr-gift" data-mp4="../media/beats/gr-gift.mp4" data-mp4-small="../media/beats/gr-gift-s.mp4" data-src="../media/beats/gr-gift.webm" data-src-small="../media/beats/gr-gift-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-fto-home.jpg" data-clip="gr-fto-home" data-mp4="../media/beats/gr-fto-home.mp4" data-mp4-small="../media/beats/gr-fto-home-s.mp4" data-src="../media/beats/gr-fto-home.webm" data-src-small="../media/beats/gr-fto-home-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-fto-pay.jpg" data-clip="gr-fto-pay" data-mp4="../media/beats/gr-fto-pay.mp4" data-mp4-small="../media/beats/gr-fto-pay-s.mp4" data-src="../media/beats/gr-fto-pay.webm" data-src-small="../media/beats/gr-fto-pay-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-fto-done.jpg" data-clip="gr-fto-done" data-mp4="../media/beats/gr-fto-done.mp4" data-mp4-small="../media/beats/gr-fto-done-s.mp4" data-src="../media/beats/gr-fto-done.webm" data-src-small="../media/beats/gr-fto-done-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-ipl-open.jpg" data-clip="gr-ipl-open" data-mp4="../media/beats/gr-ipl-open.mp4" data-mp4-small="../media/beats/gr-ipl-open-s.mp4" data-src="../media/beats/gr-ipl-open.webm" data-src-small="../media/beats/gr-ipl-open-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-ipl-home.jpg" data-clip="gr-ipl-home" data-mp4="../media/beats/gr-ipl-home.mp4" data-mp4-small="../media/beats/gr-ipl-home-s.mp4" data-src="../media/beats/gr-ipl-home.webm" data-src-small="../media/beats/gr-ipl-home-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-ipl-scan.jpg" data-clip="gr-ipl-scan" data-mp4="../media/beats/gr-ipl-scan.mp4" data-mp4-small="../media/beats/gr-ipl-scan-s.mp4" data-src="../media/beats/gr-ipl-scan.webm" data-src-small="../media/beats/gr-ipl-scan-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-ipl-paid.jpg" data-clip="gr-ipl-paid" data-mp4="../media/beats/gr-ipl-paid.mp4" data-mp4-small="../media/beats/gr-ipl-paid-s.mp4" data-src="../media/beats/gr-ipl-paid.webm" data-src-small="../media/beats/gr-ipl-paid-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-ipl-board.jpg" data-clip="gr-ipl-board" data-mp4="../media/beats/gr-ipl-board.mp4" data-mp4-small="../media/beats/gr-ipl-board-s.mp4" data-src="../media/beats/gr-ipl-board.webm" data-src-small="../media/beats/gr-ipl-board-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-ipl-refer.jpg" data-clip="gr-ipl-refer" data-mp4="../media/beats/gr-ipl-refer.mp4" data-mp4-small="../media/beats/gr-ipl-refer-s.mp4" data-src="../media/beats/gr-ipl-refer.webm" data-src-small="../media/beats/gr-ipl-refer-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-festive.jpg" data-clip="gr-festive" data-mp4="../media/beats/gr-festive.mp4" data-mp4-small="../media/beats/gr-festive-s.mp4" data-src="../media/beats/gr-festive.webm" data-src-small="../media/beats/gr-festive-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-diwali.jpg" data-clip="gr-diwali" data-mp4="../media/beats/gr-diwali.mp4" data-mp4-small="../media/beats/gr-diwali-s.mp4" data-src="../media/beats/gr-diwali.webm" data-src-small="../media/beats/gr-diwali-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/milestone-1.jpg" data-clip="milestone-1" data-mp4="../media/beats/milestone-1.mp4" data-mp4-small="../media/beats/milestone-1-s.mp4" data-src="../media/beats/milestone-1.webm" data-src-small="../media/beats/milestone-1-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/milestone-2.jpg" data-clip="milestone-2" data-mp4="../media/beats/milestone-2.mp4" data-mp4-small="../media/beats/milestone-2-s.mp4" data-src="../media/beats/milestone-2.webm" data-src-small="../media/beats/milestone-2-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/milestone-3.jpg" data-clip="milestone-3" data-mp4="../media/beats/milestone-3.mp4" data-mp4-small="../media/beats/milestone-3-s.mp4" data-src="../media/beats/milestone-3.webm" data-src-small="../media/beats/milestone-3-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/milestone-desert.jpg" data-clip="milestone-desert" data-mp4="../media/beats/milestone-desert.mp4" data-mp4-small="../media/beats/milestone-desert-s.mp4" data-src="../media/beats/milestone-desert.webm" data-src-small="../media/beats/milestone-desert-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/recap-1.jpg" data-clip="recap-1" data-mp4="../media/beats/recap-1.mp4" data-mp4-small="../media/beats/recap-1-s.mp4" data-src="../media/beats/recap-1.webm" data-src-small="../media/beats/recap-1-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/recap-2.jpg" data-clip="recap-2" data-mp4="../media/beats/recap-2.mp4" data-mp4-small="../media/beats/recap-2-s.mp4" data-src="../media/beats/recap-2.webm" data-src-small="../media/beats/recap-2-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/valentine-2.jpg" data-clip="valentine-2" data-mp4="../media/beats/valentine-2.mp4" data-mp4-small="../media/beats/valentine-2-s.mp4" data-src="../media/beats/valentine-2.webm" data-src-small="../media/beats/valentine-2-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/valentine-3.jpg" data-clip="valentine-3" data-mp4="../media/beats/valentine-3.mp4" data-mp4-small="../media/beats/valentine-3-s.mp4" data-src="../media/beats/valentine-3.webm" data-src-small="../media/beats/valentine-3-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-holi.jpg" data-clip="gr-holi" data-mp4="../media/beats/gr-holi.mp4" data-mp4-small="../media/beats/gr-holi-s.mp4" data-src="../media/beats/gr-holi.webm" data-src-small="../media/beats/gr-holi-s.webm"></video></div></div></div>
   </div>
   <section class="scene hero" data-phone="hero" data-clip="gr-isl-map">
     <p class="hero-kicker">04 <i>/ 07</i> · PayZapp</p>
-    <h1>Growth &amp; Retention on PayZapp</h1>
+    <h1 class="is-long">Growth &amp; Retention on PayZapp</h1>
     <p class="hero-line">Every experiment built to bring people back, one screen at a time.</p>
     <dl class="facts"><div><dt>Role</dt><dd>UX Designer to Senior UX Designer, 2022 to now</dd></div><div><dt>Company</dt><dd>Zeta, for HDFC Bank PayZapp</dd></div></dl>
     <noscript><span class="phone beat-still hero-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-isl-map.jpg" alt=""></span></span></noscript>
@@ -501,96 +399,6 @@ html.has-story .window { margin-top: 0; }
 </footer>
 <script src="../vendor/gsap.min.js" defer></script>
 <script src="../vendor/ScrollTrigger.min.js" defer></script>
-<script src="../site.js?v=26dbf39d" defer></script>
-<script>
-// Every reel on the page travels sideways while the page scrolls down, and its counter keeps score.
-addEventListener('load', () => {
-  const reels = [...document.querySelectorAll('.reel')];
-  if (!reels.length || matchMedia('(prefers-reduced-motion: reduce)').matches || !document.documentElement.classList.contains('has-story')) return;
-  const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
-  const sets = reels.map(reel => {
-    const view = reel.querySelector('.reel-window'), track = reel.querySelector('.reel-track'), count = reel.querySelector('.reel-count');
-    reel.classList.add('is-live');
-    // Cards in a closing group (is-home) are the destination, not part of the count.
-    return {reel, view, track, count, figure: count.querySelector('b'), bar: reel.querySelector('.reel-bar i'), cards: [...track.querySelectorAll('.reel-group:not(.is-home) .reel-card')], x: 0, shown: 0};
-  });
-  const frame = () => {
-    const vh = innerHeight;
-    for (const set of sets) {
-      const box = set.reel.getBoundingClientRect();
-      if (box.bottom < -vh * 0.2 || box.top > vh * 1.2) continue;
-      const progress = clamp(-box.top / (box.height - vh));
-      const pad = parseFloat(getComputedStyle(set.view).paddingLeft);
-      const travel = Math.max(0, set.track.scrollWidth - (set.view.clientWidth - pad * 2));
-      // A short hold at each end, so the first and the last screens get a moment of their own.
-      const target = clamp((progress - 0.06) / 0.86) * travel;
-      set.x += (target - set.x) * 0.14;
-      set.track.style.transform = `translate3d(${(-set.x).toFixed(1)}px, 0, 0)`;
-      set.bar.style.transform = `scaleX(${(set.x / Math.max(1, travel)).toFixed(4)})`;
-      // The counter follows the screen at the left edge of the window.
-      const mark = set.view.getBoundingClientRect().left + pad + set.cards[0].offsetWidth * 0.7;
-      let nearest = 1, best = Infinity;
-      set.cards.forEach((card, index) => { const r = card.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mark); if (d < best) { best = d; nearest = index + 1; } });
-      if (set.x > travel - 4) nearest = set.cards.length;
-      if (nearest !== set.shown) { set.shown = nearest; set.figure.textContent = String(nearest).padStart(2, '0'); set.count.classList.toggle('is-setup', Boolean(set.cards[nearest - 1].closest('.is-setup'))); }
-    }
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-});
-
-// A desktop recording plays while its window is on screen. With reduced motion it waits for the reader.
-addEventListener('load', () => {
-  const clips = [...document.querySelectorAll('.window video')];
-  if (!clips.length) return;
-  const mp4 = Boolean(document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"'));
-  const source = clip => mp4 ? (clip.clientWidth * devicePixelRatio > 760 ? clip.dataset.large : clip.dataset.small) : clip.dataset.webm;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { for (const clip of clips) { clip.controls = true; clip.src = source(clip); } return; }
-  const watch = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting} of entries) {
-      if (!isIntersecting) { target.pause(); continue; }
-      if (!target.src) { target.preload = 'auto'; target.src = source(target); }
-      target.play().catch(() => {});
-    }
-  }, {threshold: 0.3});
-  for (const clip of clips) watch.observe(clip);
-});
-
-// Chapter index: shows which part is on screen, and jumps to a part when one is chosen from the list.
-addEventListener('load', () => {
-  const index = document.querySelector('.index');
-  if (!index) return;
-  const details = index.querySelector('details'), number = index.querySelector('.index-num'), now = index.querySelector('.index-now');
-  const links = [...index.querySelectorAll('a')].map(a => ({a, el: document.getElementById(a.hash.slice(1)), label: a.lastChild.textContent, n: a.querySelector('i').textContent})).filter(link => link.el);
-  const parts = Number(index.dataset.parts);
-  const top = el => el.getBoundingClientRect().top + scrollY;
-  // A chapter opener holds its title a third of the way down its own height; everything else starts at its top.
-  const stop = el => top(el) + (el.classList.contains('chapter') ? el.offsetHeight * 0.3 : -16);
-  let current = null, queued = false;
-  const update = () => {
-    queued = false;
-    const line = scrollY + innerHeight * 0.55;
-    let here = null;
-    for (const link of links) if (top(link.el) <= line) here = link;
-    index.classList.toggle('is-shown', Boolean(here) && scrollY < document.documentElement.scrollHeight - innerHeight * 1.5);
-    if (here && here !== current) {
-      current = here;
-      number.textContent = here.n ? `${here.n} / ${parts}` : '';
-      number.hidden = !here.n;
-      now.textContent = here.label;
-      for (const link of links) link.a.toggleAttribute('aria-current', link === here);
-    }
-  };
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, {passive: true});
-  for (const link of links) link.a.addEventListener('click', event => {
-    event.preventDefault();
-    details.open = false;
-    scrollTo({top: stop(link.el), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-  });
-  addEventListener('click', event => { if (details.open && !index.contains(event.target)) details.open = false; });
-  addEventListener('keydown', event => { if (event.key === 'Escape') details.open = false; });
-  update();
-});
-</script>
+<script src="../site.js?v=b6ce54f4" defer></script>
 </body>
 </html>
