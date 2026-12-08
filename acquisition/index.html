@@ -83,6 +83,28 @@
 }
 html:not(.has-story) .chapter { min-height: 0; padding: clamp(64px, 9vw, 120px) 0 clamp(24px, 4vw, 48px); }
 html:not(.has-story) .chapter-pin { position: static; }
+
+/* Chapter index. Along the bottom on a wide screen; at the top on a phone, where the words sit at the bottom. */
+.index { position: fixed; left: 50%; bottom: 14px; z-index: 30; font-size: 13px; opacity: 0; visibility: hidden; transform: translate(-50%, 16px); transition: opacity 300ms ease, transform 450ms var(--ease-out), visibility 0s 300ms; }
+.index.is-shown { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity 300ms ease, transform 450ms var(--ease-out); }
+.index summary { display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 14px; border-radius: 999px; background: color-mix(in srgb, var(--paper) 90%, transparent); box-shadow: 0 0 0 1px var(--line), 0 12px 32px -14px rgba(0, 0, 0, 0.4); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: var(--ink); white-space: nowrap; list-style: none; cursor: pointer; }
+.index summary::-webkit-details-marker { display: none; }
+.index-num { color: var(--muted); font-variant-numeric: tabular-nums; }
+.index-now { max-width: 56vw; overflow: hidden; font-weight: 500; text-overflow: ellipsis; }
+.index summary svg { width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 250ms ease; }
+.index details[open] summary svg { transform: rotate(180deg); }
+.index-list { position: absolute; left: 50%; bottom: calc(100% + 8px); display: grid; min-width: 280px; margin: 0; padding: 6px; border-radius: 18px; background: var(--paper); box-shadow: 0 0 0 1px var(--line), 0 24px 60px -20px rgba(0, 0, 0, 0.45); list-style: none; transform: translateX(-50%); }
+.index-list a { display: flex; gap: 12px; padding: 9px 12px; border-radius: 12px; color: var(--ink); text-decoration: none; }
+.index-list a i { min-width: 1.2em; color: var(--muted); font-style: normal; font-variant-numeric: tabular-nums; }
+.index-list a[aria-current] { background: var(--soft); font-weight: 500; }
+@media (hover: hover) { .index-list a:hover { background: var(--soft); } }
+.index-list li.is-extra { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.index-list li.is-extra + li.is-extra { margin-top: 0; padding-top: 0; border-top: 0; }
+@media (max-width: 899px) {
+  .index { top: 10px; bottom: auto; transform: translate(-50%, -16px); }
+  .index-list { top: calc(100% + 8px); bottom: auto; }
+}
+@media (min-width: 900px) { .reel.is-live .reel-pin { padding-bottom: 44px; } }
 </style>
 </head>
 <body class="project-page" style="--accent:#2368d4">
@@ -95,6 +117,12 @@ html:not(.has-story) .chapter-pin { position: static; }
 </header>
 <main id="main">
 <div class="progress" aria-hidden="true"></div>
+<nav class="index" aria-label="Chapters" data-parts="3">
+  <details>
+    <summary><span class="index-num">1 / 3</span><span class="index-now">Onboarding, at launch</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg></summary>
+    <ol class="index-list"><li><a href="#part-1"><i>1</i>Onboarding, at launch</a></li><li><a href="#part-2"><i>2</i>Product Setup Framework</a></li><li><a href="#part-3"><i>3</i>The home screen</a></li><li class="is-extra"><a href="#decisions"><i></i>Decisions behind it</a></li><li class="is-extra"><a href="#prototypes"><i></i>Try the prototypes</a></li></ol>
+  </details>
+</nav>
 <div class="story" data-motif="cards">
   <div class="story-stage" aria-hidden="true">
     <div class="motif"></div>
@@ -111,7 +139,7 @@ html:not(.has-story) .chapter-pin { position: static; }
   <section class="scene statement" data-phone="low">
     <p class="statement-text">The reel tells the story. This page is the product: every screen a new PayZapp user meets on the way in, and the home they arrive at.</p>
   </section>
-<section class="scene chapter" data-phone="low">
+<section class="scene chapter" id="part-1" data-phone="low">
     <div class="chapter-pin">
       <p class="chapter-part">Part 1 of 3</p>
       <h2>Onboarding, at launch</h2>
@@ -163,7 +191,7 @@ html:not(.has-story) .chapter-pin { position: static; }
       <div class="reel-bar" aria-hidden="true"><i></i></div>
     </div>
   </section>
-<section class="scene chapter" data-phone="low">
+<section class="scene chapter" id="part-2" data-phone="low">
     <div class="chapter-pin">
       <p class="chapter-part">Part 2 of 3</p>
       <h2>Product Setup Framework</h2>
@@ -286,7 +314,7 @@ html:not(.has-story) .chapter-pin { position: static; }
 <section class="scene numbers" data-phone="low">
     <dl><div class="number"><dt>of new users finished onboarding, at launch</dt><dd><span data-count="57">57</span>%</dd></div><div class="number"><dt>finished it once setup moved behind the home</dt><dd><span data-count="82">82</span>%</dd></div></dl>
   </section>
-<section class="scene chapter" data-phone="low">
+<section class="scene chapter" id="part-3" data-phone="low">
     <div class="chapter-pin">
       <p class="chapter-part">Part 3 of 3</p>
       <h2>The home screen</h2>
@@ -360,7 +388,7 @@ html:not(.has-story) .chapter-pin { position: static; }
   </section>
   <div class="scene story-end" data-phone="exit"></div>
 </div>
-<section class="decisions">
+<section class="decisions" id="decisions">
   <div class="decisions-pin">
     <h2>Four decisions<br>behind it</h2>
     <ol class="decisions-track">
@@ -371,7 +399,7 @@ html:not(.has-story) .chapter-pin { position: static; }
     </ol>
   </div>
 </section>
-<section class="live" aria-labelledby="live-title">
+<section class="live" id="prototypes" aria-labelledby="live-title">
   <div class="live-copy">
     <h2 id="live-title">Now you drive.</h2>
     <p class="lede">These are the real prototypes, not recordings. Pick a starting point and tap through it.</p>
@@ -390,39 +418,78 @@ html:not(.has-story) .chapter-pin { position: static; }
 </footer>
 <script src="../vendor/gsap.min.js" defer></script>
 <script src="../vendor/ScrollTrigger.min.js" defer></script>
-<script src="../site.js?v=26dbf39c" defer></script>
+<script src="../site.js?v=26dbf39d" defer></script>
 <script>
-// The reel of launch screens travels sideways while the page scrolls down, and a counter keeps score.
+// Every reel on the page travels sideways while the page scrolls down, and its counter keeps score.
 addEventListener('load', () => {
-  const reel = document.querySelector('.reel');
-  if (!reel || matchMedia('(prefers-reduced-motion: reduce)').matches || !document.documentElement.classList.contains('has-story')) return;
-  const view = reel.querySelector('.reel-window'), track = reel.querySelector('.reel-track');
-  const count = reel.querySelector('.reel-count'), figure = count.querySelector('b'), bar = reel.querySelector('.reel-bar i');
-  const cards = [...track.querySelectorAll('.reel-card')].slice(0, 16);
+  const reels = [...document.querySelectorAll('.reel')];
+  if (!reels.length || matchMedia('(prefers-reduced-motion: reduce)').matches || !document.documentElement.classList.contains('has-story')) return;
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
-  reel.classList.add('is-live');
-  let x = 0, shown = 0;
+  const sets = reels.map(reel => {
+    const view = reel.querySelector('.reel-window'), track = reel.querySelector('.reel-track'), count = reel.querySelector('.reel-count');
+    reel.classList.add('is-live');
+    // Cards in a closing group (is-home) are the destination, not part of the count.
+    return {reel, view, track, count, figure: count.querySelector('b'), bar: reel.querySelector('.reel-bar i'), cards: [...track.querySelectorAll('.reel-group:not(.is-home) .reel-card')], x: 0, shown: 0};
+  });
   const frame = () => {
-    const box = reel.getBoundingClientRect(), vh = innerHeight;
-    if (box.bottom > -vh * 0.2 && box.top < vh * 1.2) {
+    const vh = innerHeight;
+    for (const set of sets) {
+      const box = set.reel.getBoundingClientRect();
+      if (box.bottom < -vh * 0.2 || box.top > vh * 1.2) continue;
       const progress = clamp(-box.top / (box.height - vh));
-      const pad = parseFloat(getComputedStyle(view).paddingLeft);
-      const travel = Math.max(0, track.scrollWidth - (view.clientWidth - pad * 2));
+      const pad = parseFloat(getComputedStyle(set.view).paddingLeft);
+      const travel = Math.max(0, set.track.scrollWidth - (set.view.clientWidth - pad * 2));
       // A short hold at each end, so the first and the last screens get a moment of their own.
       const target = clamp((progress - 0.06) / 0.86) * travel;
-      x += (target - x) * 0.14;
-      track.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
-      bar.style.transform = `scaleX(${(x / Math.max(1, travel)).toFixed(4)})`;
+      set.x += (target - set.x) * 0.14;
+      set.track.style.transform = `translate3d(${(-set.x).toFixed(1)}px, 0, 0)`;
+      set.bar.style.transform = `scaleX(${(set.x / Math.max(1, travel)).toFixed(4)})`;
       // The counter follows the screen at the left edge of the window.
-      const mark = view.getBoundingClientRect().left + pad + cards[0].offsetWidth * 0.7;
+      const mark = set.view.getBoundingClientRect().left + pad + set.cards[0].offsetWidth * 0.7;
       let nearest = 1, best = Infinity;
-      cards.forEach((card, index) => { const r = card.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mark); if (d < best) { best = d; nearest = index + 1; } });
-      if (x > travel - 4) nearest = 16;
-      if (nearest !== shown) { shown = nearest; figure.textContent = String(nearest).padStart(2, '0'); count.classList.toggle('is-setup', nearest >= 8 && nearest <= 15); }
+      set.cards.forEach((card, index) => { const r = card.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mark); if (d < best) { best = d; nearest = index + 1; } });
+      if (set.x > travel - 4) nearest = set.cards.length;
+      if (nearest !== set.shown) { set.shown = nearest; set.figure.textContent = String(nearest).padStart(2, '0'); set.count.classList.toggle('is-setup', Boolean(set.cards[nearest - 1].closest('.is-setup'))); }
     }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+});
+
+// Chapter index: shows which part is on screen, and jumps to a part when one is chosen from the list.
+addEventListener('load', () => {
+  const index = document.querySelector('.index');
+  if (!index) return;
+  const details = index.querySelector('details'), number = index.querySelector('.index-num'), now = index.querySelector('.index-now');
+  const links = [...index.querySelectorAll('a')].map(a => ({a, el: document.getElementById(a.hash.slice(1)), label: a.lastChild.textContent, n: a.querySelector('i').textContent})).filter(link => link.el);
+  const parts = Number(index.dataset.parts);
+  const top = el => el.getBoundingClientRect().top + scrollY;
+  // A chapter opener holds its title a third of the way down its own height; everything else starts at its top.
+  const stop = el => top(el) + (el.classList.contains('chapter') ? el.offsetHeight * 0.3 : -16);
+  let current = null, queued = false;
+  const update = () => {
+    queued = false;
+    const line = scrollY + innerHeight * 0.55;
+    let here = null;
+    for (const link of links) if (top(link.el) <= line) here = link;
+    index.classList.toggle('is-shown', Boolean(here) && scrollY < document.documentElement.scrollHeight - innerHeight * 1.5);
+    if (here && here !== current) {
+      current = here;
+      number.textContent = here.n ? `${here.n} / ${parts}` : '';
+      number.hidden = !here.n;
+      now.textContent = here.label;
+      for (const link of links) link.a.toggleAttribute('aria-current', link === here);
+    }
+  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, {passive: true});
+  for (const link of links) link.a.addEventListener('click', event => {
+    event.preventDefault();
+    details.open = false;
+    scrollTo({top: stop(link.el), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  });
+  addEventListener('click', event => { if (details.open && !index.contains(event.target)) details.open = false; });
+  addEventListener('keydown', event => { if (event.key === 'Escape') details.open = false; });
+  update();
 });
 </script>
 </body>

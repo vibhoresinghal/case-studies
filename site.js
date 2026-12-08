@@ -195,6 +195,7 @@
       pixels: {crisp: true, items: [['chai.png', 78, 'm', -6], ['bubble3.png', 62, 'f', 0], ['calendar-tick.png', 150, 'n', 8], ['currency-note.png', 92, 'm', 10], ['bubble1.png', 58, 'f', 0], ['heart.png', 60, 'm', -8], ['smartphone.png', 150, 'n', -10], ['calendar.png', 70, 'm', 6], ['bubble2.png', 54, 'f', 0], ['bubble4.png', 76, 'm', 0], ['heart.png', 34, 'f', 12], ['chai.png', 44, 'f', 8]]},
       petals: {items: [['g3.png', 250, 'm', 0], ['c1.png', 230, 'f', 0], ['g6.png', 210, 'm', 0], ['g1.png', 400, 'n', -6], ['c2.png', 200, 'f', 0], ['g7.png', 230, 'm', 0], ['g5.png', 220, 'm', 4], ['g2.png', 180, 'f', 0], ['g4.png', 420, 'n', 5], ['c1.png', 300, 'f', 0]]},
       cards: {items: [['card-4.png', 150, 'm', -14], ['bank.svg', 84, 'f', 0], ['card-2.png', 250, 'n', 12], ['phone.svg', 104, 'm', 0], ['gold.svg', 84, 'f', 0], ['card-1.png', 140, 'm', 9], ['setup.svg', 150, 'n', -6], ['mail.svg', 76, 'm', 0], ['card-5.png', 110, 'f', -8], ['piggy.svg', 110, 'm', 0], ['card-3.png', 120, 'f', 14]]},
+      growth: {items: [['island-1.png', 170, 'm', -8], ['coin.svg', 62, 'f', 0], ['island-2.png', 300, 'n', 6], ['gujiya.png', 112, 'm', 8], ['heart.png', 46, 'f', 0], ['coupon.svg', 136, 'm', -6], ['island-3.png', 280, 'n', -4], ['powder.png', 124, 'm', 0], ['coin.svg', 42, 'f', 10], ['pichkari.png', 58, 'm', 12], ['island-4.png', 104, 'f', 0]]},
       pills: {items: [['pixel-pink.svg', 84, 'm', -12], ['coin.svg', 40, 'f', 0], ['pass.svg', 190, 'n', 8], ['mail.svg', 80, 'm', 0], ['pixel-cyan.svg', 60, 'f', 10], ['bill.svg', 104, 'm', -4], ['gold.svg', 220, 'n', 0], ['pixel-yellow.svg', 80, 'm', 12], ['piggy.svg', 96, 'f', 0], ['hand.svg', 120, 'm', 0], ['coin.svg', 30, 'f', 0]]},
     };
     const DEPTH = {f: {speed: 0.1, band: [6.5, 10]}, m: {speed: 0.2, band: [2.5, 7.5]}, n: {speed: 0.36, band: [-2, 2.5]}};
@@ -237,12 +238,12 @@
       const [from, to] = DEPTH[depth].band;
       // On a phone there is no margin to spare, so pieces sit half off the edge and never cross the text.
       const inset = (from + random() * (to - from)) * (wide.matches ? 1 : 0.3);
-      el.style.left = `${index % 2 ? 100 - inset : inset}%`;
+      el.style.left = `${index % 2 ? 100 - inset : inset}%`;  // placeBits refines this once the layout is known
       el.style.setProperty('--w', width);
       el.style.setProperty('--float', `${(5 + random() * 4).toFixed(1)}s`);
       el.style.setProperty('--delay', `${(-random() * 6).toFixed(1)}s`);
       motif.append(el);
-      return {el, speed: DEPTH[depth].speed, top: (index + 0.15 + random() * 0.5) / all.length, tilt, turn: depth === 'n' ? 0.012 : 0.004};
+      return {el, inset, right: index % 2 === 1, width, speed: DEPTH[depth].speed, top: (index + 0.15 + random() * 0.5) / all.length, tilt, turn: depth === 'n' ? 0.012 : 0.004};
     });
 
     // Milestone offers gets a map instead: a road round the edge of the screen that is travelled as you scroll.
@@ -357,6 +358,20 @@
     // Artwork is sized for a 1440px screen and scales a little either way; smaller again on phones.
     const scaleArt = () => story.style.setProperty('--unit', wide.matches ? clamp(innerWidth / 1440, 0.72, 1.15).toFixed(3) : '0.6');
     scaleArt();
+    // The pieces keep out of the words. On a wide window they sit a set distance in from the edge; where the margin
+    // beside the text column is too narrow for that, each one is pushed outwards until it clears the column, even if
+    // that leaves part of it off the screen.
+    const placeBits = () => {
+      const width = stage.clientWidth;
+      const column = wide.matches && story.querySelector('.beat:not(.is-right) .beat-copy');
+      const gutter = column ? column.getBoundingClientRect().left - stage.getBoundingClientRect().left : Infinity;
+      const unit = parseFloat(story.style.getPropertyValue('--unit')) || 1;
+      for (const bit of bits) {
+        const x = Math.min(bit.inset / 100 * width, gutter - 24 - bit.width * unit / 2);
+        bit.el.style.left = `${(bit.right ? width - x : x).toFixed(1)}px`;
+      }
+    };
+    placeBits();
 
     const placeRoad = () => {
       const {length, at, samples, dash} = road;
@@ -508,7 +523,7 @@
     } else {
       addEventListener('scroll', direct, {passive: true});
     }
-    addEventListener('resize', () => { scaleArt(); drawRoad(); direct(); });
+    addEventListener('resize', () => { scaleArt(); placeBits(); drawRoad(); direct(); });
     direct();
   }
 
