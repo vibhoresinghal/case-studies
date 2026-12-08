@@ -71,35 +71,29 @@
   .strip { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); padding-right: 44px; }
   
 }
-/* Several phones at once. One is in focus at the front and plays; its neighbours wait behind it, smaller and soft.
-   Scrolling passes the focus along, so the reader moves through a run of screens without waiting for any clip. */
-.fan-copy h2 { margin-top: 14px; font-size: clamp(28px, 3.2vw, 46px); line-height: 1.06; }
-.fan-lede { margin-top: 16px; color: color-mix(in srgb, var(--ink) 78%, var(--tint)); font-size: clamp(15px, 1.25vw, 18px); line-height: 1.55; }
-.fan-steps { display: grid; margin: 26px 0 0; padding: 0; list-style: none; }
-.fan-step { padding: 11px 0 11px 18px; border-left: 2px solid var(--line); color: var(--muted); transition: color 350ms ease, border-color 350ms ease; }
-.fan-step b { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; }
-.fan-step i { display: inline-block; min-width: 4.6em; font-size: 12px; font-style: normal; font-weight: 400; font-variant-numeric: tabular-nums; }
-.fan-step > span { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 450ms var(--ease-out); }
-.fan-step > span > span { overflow: hidden; font-size: 15px; line-height: 1.5; }
-.fan-step.is-on { border-color: var(--accent); color: var(--ink); }
-.fan-step.is-on > span { grid-template-rows: 1fr; }
-.fan-step.is-on > span > span { padding-top: 6px; color: color-mix(in srgb, var(--ink) 78%, var(--tint)); }
-/* Without the scroll story: the same phones in a plain row, every note open. */
-.fan { padding: clamp(40px, 6vw, 80px) 0; }
-.fan-stage { display: flex; gap: clamp(14px, 2.4vw, 32px); margin-top: 32px; }
-.fan-phone { flex: 1; width: auto; max-width: 240px; }
-.fan:not(.is-live) .fan-step > span { grid-template-rows: 1fr; }
-.fan.is-live { min-height: calc(var(--n) * 95svh + 40svh); padding: 0; }
-.fan.is-live .fan-pin { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); height: 100svh; margin: 0 calc(50% - 50vw); padding: 0 calc(50vw - 50%); overflow: clip; }  /* full width, so neighbours can run to the screen edge without widening the page */
-.fan.is-live .fan-stage { --fw: min(24vw, calc((100svh - 190px) * 720 / 1560)); position: relative; display: grid; place-items: center; height: 100%; margin: 0; }
-.fan.is-live .fan-phone { grid-area: 1 / 1; flex: none; width: var(--fw); max-width: none; will-change: transform, filter; }
+/* Several phones at once: side by side, never touching, each at its own height. As the page scrolls they arrive one
+   after another, travel at slightly different speeds and settle; every one plays its own clip. */
+.lineup { padding: clamp(40px, 6vw, 80px) 0; }
+.lineup-copy h2 { margin-top: 14px; font-size: clamp(28px, 3.2vw, 46px); line-height: 1.06; }
+.lineup-lede { margin-top: 16px; color: color-mix(in srgb, var(--ink) 78%, var(--tint)); font-size: clamp(15px, 1.25vw, 18px); line-height: 1.55; }
+.lineup-stage { --lg: clamp(20px, 3.2vw, 48px); display: flex; justify-content: center; gap: var(--lg); margin: 32px 0 0; padding: 0; list-style: none; }
+.lineup-item { flex: none; width: min(calc((100% - (var(--n) - 1) * var(--lg)) / var(--n)), 240px); }
+.lineup-item .phone { width: 100%; }
+.lineup-step { margin-top: 18px; font-size: 15px; font-weight: 500; line-height: 1.3; }
+.lineup-step i { display: block; margin-bottom: 3px; color: var(--muted); font-size: 12px; font-style: normal; font-weight: 400; font-variant-numeric: tabular-nums; }
+.lineup-note { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.lineup.is-live { min-height: 215svh; padding: 0; }
+.lineup.is-live .lineup-pin { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 350px) minmax(0, 1fr); align-items: center; gap: clamp(36px, 6vw, 96px); height: 100svh; }
+.lineup.is-live .lineup-stage { align-items: center; height: 100%; margin: 0; }
+.lineup.is-live .lineup-item { width: min(calc((100% - (var(--n) - 1) * var(--lg)) / var(--n)), calc((100svh - 330px) * 720 / 1560), 250px); will-change: transform, opacity; }
 @media (max-width: 899px) {
-  .fan.is-live .fan-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: 58svh auto; align-items: start; gap: 0; }
-  .fan.is-live .fan-stage { --fw: min(50vw, calc(50svh * 720 / 1560)); grid-row: 1; }
-  .fan.is-live .fan-copy { grid-row: 2; }
-  .fan.is-live .fan-lede, .fan.is-live .fan-step:not(.is-on) { display: none; }
-  .fan.is-live .fan-copy h2 { font-size: 26px; }
-  .fan.is-live .fan-steps { margin-top: 14px; }
+  .lineup.is-live .lineup-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: start; gap: 0; padding-top: 76px; }
+  .lineup.is-live .lineup-copy h2 { font-size: 26px; }
+  .lineup.is-live .lineup-lede { margin-top: 10px; font-size: 15px; line-height: 1.45; }
+  .lineup.is-live .lineup-stage { --lg: 16px; }
+  .lineup.is-live .lineup-item { width: min(calc((100% - (var(--n) - 1) * var(--lg)) / var(--n)), calc((100svh - 400px) * 720 / 1560)); }
+  .lineup.is-live .lineup-note { display: none; }
+  .lineup.is-live .lineup-step { margin-top: 12px; font-size: 13px; }
 }
 .strip-break { display: none; }
 @media (min-width: 900px) {
@@ -154,26 +148,24 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
       <ul class="chapter-list"><li>Verifying the phone</li><li>Setting up every product</li><li>All sixteen screens</li></ul>
     </div>
   </section>
-<section class="scene fan" data-phone="low" style="--n:3">
-    <div class="fan-pin">
-      <div class="fan-copy">
+<section class="scene lineup" data-phone="low" style="--n:2">
+    <div class="lineup-pin">
+      <div class="lineup-copy">
         <p class="beat-count">1.1<i> · Onboarding at launch</i></p>
         <h2>First, the phone is verified.</h2>
-        <p class="fan-lede">After a welcome screen, six more in a fixed order. Each asks for one thing, and the main button never moves.</p>
-        <ol class="fan-steps"><li class="fan-step is-on"><b><i>2</i>Mobile number</b><span><span>Tap the field and PayZapp offers the numbers already on the phone. One tap fills it in, and one checkbox covers the terms.</span></span></li><li class="fan-step"><b><i>3 to 5</i>Permissions</b><span><span>Calls, SMS and notifications each arrive as their own system prompt. Nothing else happens until all three are answered.</span></span></li><li class="fan-step"><b><i>6 and 7</i>SIM and SMS check</b><span><span>Pick the SIM that holds the number and a verification SMS is sent from it. A full screen covers the wait.</span></span></li></ol>
+        <p class="lineup-lede">After a welcome screen, PayZapp takes a number and the permissions it needs, then proves the number belongs to this phone.</p>
       </div>
-      <div class="fan-stage"><div class="fan-phone phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-number.jpg" data-large="../media/beats/acq-number.mp4" data-small="../media/beats/acq-number-s.mp4" data-webm="../media/beats/acq-number-s.webm" aria-label="Recording: Mobile number"></video></div></div><div class="fan-phone phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-permissions.jpg" data-large="../media/beats/acq-permissions.mp4" data-small="../media/beats/acq-permissions-s.mp4" data-webm="../media/beats/acq-permissions-s.webm" aria-label="Recording: Permissions"></video></div></div><div class="fan-phone phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-sim.jpg" data-large="../media/beats/acq-sim.mp4" data-small="../media/beats/acq-sim-s.mp4" data-webm="../media/beats/acq-sim-s.webm" aria-label="Recording: SIM and SMS check"></video></div></div></div>
+      <ol class="lineup-stage"><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-ask.jpg" data-large="../media/beats/acq-ask.mp4" data-small="../media/beats/acq-ask-s.mp4" data-webm="../media/beats/acq-ask-s.webm" aria-label="Recording: Number and permissions"></video></div></div><p class="lineup-step"><i>Screens 2 to 5</i>Number and permissions</p><p class="lineup-note">The number is picked from the phone, not typed. Calls, SMS and notifications follow, one prompt each.</p></li><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-sim.jpg" data-large="../media/beats/acq-sim.mp4" data-small="../media/beats/acq-sim-s.mp4" data-webm="../media/beats/acq-sim-s.webm" aria-label="Recording: Verification"></video></div></div><p class="lineup-step"><i>Screens 6 and 7</i>Verification</p><p class="lineup-note">Pick the SIM and a verification SMS is sent from it. A full screen covers the wait.</p></li></ol>
     </div>
   </section>
-<section class="scene fan" data-phone="low" style="--n:3">
-    <div class="fan-pin">
-      <div class="fan-copy">
+<section class="scene lineup" data-phone="low" style="--n:3">
+    <div class="lineup-pin">
+      <div class="lineup-copy">
         <p class="beat-count">1.2<i> · Onboarding at launch</i></p>
         <h2>Then every product is set up.</h2>
-        <p class="fan-lede">Nine more screens, all before the app has been seen.</p>
-        <ol class="fan-steps"><li class="fan-step is-on"><b><i>8 and 9</i>Bank account and cards</b><span><span>The last four digits of one HDFC Bank card confirm who you are. The next screen lists every card on the account, already linked.</span></span></li><li class="fan-step"><b><i>10 to 13</i>UPI</b><span><span>Add an account, choose the bank, choose the account, see it confirmed. Four screens for one product.</span></span></li><li class="fan-step"><b><i>14 to 16</i>Wallet and screen lock</b><span><span>The wallet sets itself up and asks about online payments. A last screen confirms the phone's own lock now guards PayZapp.</span></span></li></ol>
+        <p class="lineup-lede">Nine more screens for the bank account, cards, UPI, the wallet and a screen lock. All of it happens before the app has been seen.</p>
       </div>
-      <div class="fan-stage"><div class="fan-phone phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-account.jpg" data-large="../media/beats/acq-account.mp4" data-small="../media/beats/acq-account-s.mp4" data-webm="../media/beats/acq-account-s.webm" aria-label="Recording: Bank account and cards"></video></div></div><div class="fan-phone phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-upi-old.jpg" data-large="../media/beats/acq-upi-old.mp4" data-small="../media/beats/acq-upi-old-s.mp4" data-webm="../media/beats/acq-upi-old-s.webm" aria-label="Recording: UPI"></video></div></div><div class="fan-phone phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-wallet-old.jpg" data-large="../media/beats/acq-wallet-old.mp4" data-small="../media/beats/acq-wallet-old-s.mp4" data-webm="../media/beats/acq-wallet-old-s.webm" aria-label="Recording: Wallet and screen lock"></video></div></div></div>
+      <ol class="lineup-stage"><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-account.jpg" data-large="../media/beats/acq-account.mp4" data-small="../media/beats/acq-account-s.mp4" data-webm="../media/beats/acq-account-s.webm" aria-label="Recording: Bank account and cards"></video></div></div><p class="lineup-step"><i>Screens 8 and 9</i>Bank account and cards</p><p class="lineup-note">Four digits of one card link every card on the account.</p></li><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-upi-old.jpg" data-large="../media/beats/acq-upi-old.mp4" data-small="../media/beats/acq-upi-old-s.mp4" data-webm="../media/beats/acq-upi-old-s.webm" aria-label="Recording: UPI"></video></div></div><p class="lineup-step"><i>Screens 10 to 13</i>UPI</p><p class="lineup-note">Add an account, pick the bank, pick the account, confirm.</p></li><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-wallet-old.jpg" data-large="../media/beats/acq-wallet-old.mp4" data-small="../media/beats/acq-wallet-old-s.mp4" data-webm="../media/beats/acq-wallet-old-s.webm" aria-label="Recording: Wallet and screen lock"></video></div></div><p class="lineup-step"><i>Screens 14 to 16</i>Wallet and screen lock</p><p class="lineup-note">The wallet sets itself up; the phone's lock now guards the app.</p></li></ol>
     </div>
   </section>
 <section class="scene exhibit" data-phone="low">
@@ -413,70 +405,63 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
 <script src="../vendor/ScrollTrigger.min.js" defer></script>
 <script src="../site.js?v=26dbf39a" defer></script>
 <script>
-// Scenes with several phones. Scroll position picks the phone in focus; the others fall back, shrink and soften.
-// Positions ease towards their targets every frame and each phone drifts a little, so nothing ever sits dead still.
+// Scenes with several phones side by side. Nothing overlaps: each phone keeps its own column and only ever moves up,
+// down and in scale. They arrive one after another, sit at different heights, and travel at slightly different speeds
+// as the page scrolls. Values ease towards their targets every frame, so the motion stays soft.
 addEventListener('load', () => {
-  const fans = [...document.querySelectorAll('.fan')];
-  if (!fans.length) return;
+  const scenes = [...document.querySelectorAll('.lineup')];
+  if (!scenes.length) return;
   const wide = matchMedia('(min-width: 900px)');
-  const source = video => { if (!video.src) { video.preload = 'auto'; video.src = video.canPlayType('video/mp4; codecs="avc1.640028"') ? (wide.matches ? video.dataset.large : video.dataset.small) : video.dataset.webm; } };
+  const mp4 = Boolean(document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"'));
+  const load = video => { if (video.src) return; video.preload = 'auto'; video.src = !mp4 ? video.dataset.webm : video.clientWidth * devicePixelRatio > 440 ? video.dataset.large : video.dataset.small; };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.documentElement.classList.contains('has-story')) {
-    for (const video of document.querySelectorAll('.fan video')) { video.controls = true; video.src = video.dataset.small; video.preload = 'none'; }
+    for (const video of document.querySelectorAll('.lineup video')) { video.controls = true; video.src = mp4 ? video.dataset.small : video.dataset.webm; video.preload = 'none'; }
     return;
   }
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
   const smooth = t => t * t * (3 - 2 * t);
-  const sets = fans.map(el => ({el, phones: [...el.querySelectorAll('.fan-phone')], steps: [...el.querySelectorAll('.fan-step')], videos: [...el.querySelectorAll('video')], at: 0, lift: 1, focus: -1, live: false}));
+  // Resting height and travel for each phone, as fractions of the screen height: [two phones], [three phones].
+  const rest = {2: [-0.04, 0.045], 3: [-0.045, 0.05, -0.01]};
+  const travel = {2: [0.07, -0.05], 3: [0.075, -0.05, 0.035]};
+  const sets = scenes.map(el => { const items = [...el.querySelectorAll('.lineup-item')]; return {el, items, videos: items.map(item => item.querySelector('video')), now: items.map(() => ({y: 0.3, s: 0.88, o: 0})), playing: false}; });
   for (const set of sets) set.el.classList.add('is-live');
   const motif = document.querySelector('.story-stage .motif');
-  let calm = 0, calmShown = -1;
-  const frame = now => {
+  let calm = 0, calmShown = '';
+  const frame = time => {
     const vh = innerHeight;
     let busy = 0;
     for (const set of sets) {
       const box = set.el.getBoundingClientRect();
-      const near = box.bottom > -vh * 0.3 && box.top < vh * 1.3;
-      if (!near) { if (set.live) { set.live = false; set.focus = -1; for (const video of set.videos) video.pause(); } continue; }
-      set.live = true;
-      busy = Math.max(busy, 1 - clamp(box.top / (vh * 0.7)) - clamp((vh * 0.6 - box.bottom) / (vh * 0.5)));
-      const count = set.phones.length;
-      // Each phone holds the focus for a stretch of scroll, then hands over quickly.
-      const raw = clamp(-box.top / (box.height - vh)) * (count - 1);
-      const base = Math.min(count - 2, Math.floor(raw));
-      const target = base + smooth(clamp((raw - base - 0.3) / 0.4));
-      set.at += (target - set.at) * 0.12;
-      // The group rises into place as the scene arrives and sinks away as it leaves.
-      const arriving = clamp(box.top / (vh * 0.9)), leaving = clamp((vh - box.bottom) / (vh * 0.6));
-      set.lift += (Math.max(arriving, leaving) - set.lift) * 0.14;
-      const width = set.phones[0].offsetWidth, spread = wide.matches ? 0.78 : 0.86;
-      set.phones.forEach((phone, index) => {
-        const offset = index - set.at, away = Math.min(Math.abs(offset), 2), side = Math.min(away, 1);
-        const drift = Math.sin(now / 1300 + index * 2.3) * (4 + side * 5);
-        const x = offset * width * spread * (1 + set.lift * 0.35);
-        const y = side * side * width * 0.09 + drift + set.lift * vh * (0.18 + index * 0.1);
-        const scale = (1 - 0.26 * side - 0.1 * Math.max(0, away - 1)) * (1 - set.lift * 0.12);
-        phone.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(4)}) rotate(${(offset * 4 + Math.sin(now / 1700 + index) * 0.5).toFixed(2)}deg)`;
-        phone.style.zIndex = String(10 - Math.round(away * 4));
-        phone.style.opacity = clamp(1 - clamp((away - 1) / 0.8) - set.lift * 0.6).toFixed(3);
-        phone.style.filter = side < 0.04 ? 'none' : `blur(${(side * 2.2).toFixed(2)}px) saturate(${(1 - side * 0.25).toFixed(2)})`;
-      });
-      const focus = Math.round(target);
-      if (focus !== set.focus) {
-        set.focus = focus;
-        set.steps.forEach((step, index) => step.classList.toggle('is-on', index === focus));
-        set.videos.forEach((video, index) => {
-          if (index !== focus) { video.pause(); return; }
-          source(video);
-          try { video.currentTime = 0; } catch {}
-          video.play().catch(() => {});
-        });
+      const near = box.bottom > -vh * 0.2 && box.top < vh * 1.2;
+      if (near !== set.playing) {
+        set.playing = near;
+        for (const video of set.videos) { if (near) { load(video); video.play().catch(() => {}); } else video.pause(); }
       }
+      if (!near) continue;
+      const count = set.items.length;
+      const arrive = clamp(1 - box.top / (vh * 0.8));            // 0 as the scene comes up from below, 1 once it holds
+      const leave = clamp((vh - box.bottom) / (vh * 0.8));       // 0 while it holds, 1 as it goes
+      const pass = clamp(-box.top / (box.height - vh)) - 0.5;    // -0.5 to 0.5 across the hold
+      busy = Math.max(busy, arrive - leave);
+      set.items.forEach((item, index) => {
+        const here = smooth(clamp(arrive * 1.5 - index * 0.22));
+        const target = {
+          y: (rest[count] || rest[3])[index] - pass * (travel[count] || travel[3])[index] * 2 + (1 - here) * 0.2 - leave * (0.05 + index * 0.03),
+          s: 0.88 + 0.12 * here - 0.05 * leave + Math.abs(pass) * -0.02,
+          o: here * (1 - leave * 0.9),
+        };
+        const now = set.now[index];
+        now.y += (target.y - now.y) * 0.1; now.s += (target.s - now.s) * 0.1; now.o += (target.o - now.o) * 0.14;
+        const drift = Math.sin(time / 1500 + index * 2.1) * 4;
+        item.style.transform = `translate3d(0, ${(now.y * vh * (wide.matches ? 1 : 0.55) + drift).toFixed(1)}px, 0) scale(${now.s.toFixed(4)})`;
+        item.style.opacity = now.o.toFixed(3);
+      });
     }
-    // The drifting artwork behind the story steps back while a group of phones has the screen (wide screens;
+    // The drifting artwork behind the story steps back while a group of phones has the screen (wide screens only;
     // on a phone the page already hides it here).
     calm += (clamp(busy) - calm) * 0.1;
-    const shown = wide.matches ? (1 - calm * 0.85).toFixed(2) : '';
-    if (motif && shown !== calmShown && (wide.matches || calmShown !== '')) { calmShown = shown; if (wide.matches) motif.style.opacity = shown; }
+    const shown = wide.matches ? (1 - calm * 0.95).toFixed(2) : '';
+    if (motif && shown !== calmShown) { calmShown = shown; motif.style.opacity = shown; }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
