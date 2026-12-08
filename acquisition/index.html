@@ -48,7 +48,7 @@
 .exhibit-lede { max-width: 62ch; margin-top: 14px; color: color-mix(in srgb, var(--ink) 78%, var(--tint)); font-size: clamp(15px, 1.25vw, 18px); line-height: 1.55; }
 .strip-name { display: flex; align-items: baseline; gap: 10px; margin-top: clamp(20px, 3svh, 34px); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
 .strip-name i { color: var(--muted); font-style: normal; font-weight: 400; letter-spacing: 0; text-transform: none; }
-.strip { --shot: clamp(50px, 4.05vw, 52px); display: flex; gap: 12px; margin: 12px calc(clamp(20px, 3vw, 40px) * -1) 0; padding: 4px clamp(20px, 3vw, 40px) 8px; overflow-x: auto; scrollbar-width: none; }
+.strip { --shot: 62px; display: flex; gap: 12px; margin: 12px calc(clamp(20px, 3vw, 40px) * -1) 0; padding: 4px clamp(20px, 3vw, 40px) 8px; overflow-x: auto; scrollbar-width: none; }
 .strip::-webkit-scrollbar { display: none; }
 .group { display: grid; flex: none; align-content: start; gap: 8px; }
 .group-shots { display: flex; gap: 5px; }
@@ -59,7 +59,7 @@
 .group.is-moved .group-name { color: color-mix(in srgb, var(--accent) 72%, var(--ink)); font-weight: 500; }
 .group.is-home .shot { box-shadow: 0 0 0 2px var(--ink); }
 .group.is-home .group-name { color: var(--ink); font-weight: 500; }
-.strip-arrow { flex: none; align-self: center; width: 18px; height: 18px; margin-bottom: 24px; fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.strip-arrow { flex: none; align-self: center; margin-top: calc(var(--shot) * 1.08 - 9px); align-self: flex-start; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .exhibit-key { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 14px; color: var(--muted); font-size: 13px; }
 .exhibit-key span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 3px; box-shadow: 0 0 0 2px var(--accent); vertical-align: 0; }
 .exhibit-key span + span::before { box-shadow: 0 0 0 2px var(--ink); }
@@ -68,8 +68,45 @@
   .chapter-pin { top: 20svh; }
   .exhibit { min-height: 0; padding: 14svh 0 16svh; }
   .exhibit-pin { position: static; margin: 0 calc(var(--pad) * -0.5); }
-  .strip { --shot: 62px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); padding-right: 44px; }
-  .strip-name i::after { content: " · swipe"; }
+  .strip { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); padding-right: 44px; }
+  
+}
+/* Several phones at once. One is in focus at the front and plays; its neighbours wait behind it, smaller and soft.
+   Scrolling passes the focus along, so the reader moves through a run of screens without waiting for any clip. */
+.fan-copy h2 { margin-top: 14px; font-size: clamp(28px, 3.2vw, 46px); line-height: 1.06; }
+.fan-lede { margin-top: 16px; color: color-mix(in srgb, var(--ink) 78%, var(--tint)); font-size: clamp(15px, 1.25vw, 18px); line-height: 1.55; }
+.fan-steps { display: grid; margin: 26px 0 0; padding: 0; list-style: none; }
+.fan-step { padding: 11px 0 11px 18px; border-left: 2px solid var(--line); color: var(--muted); transition: color 350ms ease, border-color 350ms ease; }
+.fan-step b { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; }
+.fan-step i { display: inline-block; min-width: 4.6em; font-size: 12px; font-style: normal; font-weight: 400; font-variant-numeric: tabular-nums; }
+.fan-step > span { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 450ms var(--ease-out); }
+.fan-step > span > span { overflow: hidden; font-size: 15px; line-height: 1.5; }
+.fan-step.is-on { border-color: var(--accent); color: var(--ink); }
+.fan-step.is-on > span { grid-template-rows: 1fr; }
+.fan-step.is-on > span > span { padding-top: 6px; color: color-mix(in srgb, var(--ink) 78%, var(--tint)); }
+/* Without the scroll story: the same phones in a plain row, every note open. */
+.fan { padding: clamp(40px, 6vw, 80px) 0; }
+.fan-stage { display: flex; gap: clamp(14px, 2.4vw, 32px); margin-top: 32px; }
+.fan-phone { flex: 1; width: auto; max-width: 240px; }
+.fan:not(.is-live) .fan-step > span { grid-template-rows: 1fr; }
+.fan.is-live { min-height: calc(var(--n) * 95svh + 40svh); padding: 0; }
+.fan.is-live .fan-pin { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); height: 100svh; margin: 0 calc(50% - 50vw); padding: 0 calc(50vw - 50%); overflow: clip; }  /* full width, so neighbours can run to the screen edge without widening the page */
+.fan.is-live .fan-stage { --fw: min(24vw, calc((100svh - 190px) * 720 / 1560)); position: relative; display: grid; place-items: center; height: 100%; margin: 0; }
+.fan.is-live .fan-phone { grid-area: 1 / 1; flex: none; width: var(--fw); max-width: none; will-change: transform, filter; }
+@media (max-width: 899px) {
+  .fan.is-live .fan-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: 58svh auto; align-items: start; gap: 0; }
+  .fan.is-live .fan-stage { --fw: min(50vw, calc(50svh * 720 / 1560)); grid-row: 1; }
+  .fan.is-live .fan-copy { grid-row: 2; }
+  .fan.is-live .fan-lede, .fan.is-live .fan-step:not(.is-on) { display: none; }
+  .fan.is-live .fan-copy h2 { font-size: 26px; }
+  .fan.is-live .fan-steps { margin-top: 14px; }
+}
+.strip-break { display: none; }
+@media (min-width: 900px) {
+  .strip { --shot: min(92px, calc((100svh - 450px) / 4.5)); flex-wrap: wrap; row-gap: 18px; overflow: visible; }
+  .strip-break { display: block; flex-basis: 100%; height: 0; }
+}
+@media (max-width: 899px) {
 }
 /* Titles and exhibits ease in and out with the scroll where the browser can tie an animation to it. */
 @supports (animation-timeline: view()) {
@@ -96,7 +133,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
 <div class="story" data-motif="cards">
   <div class="story-stage" aria-hidden="true">
     <div class="motif"></div>
-    <div class="phone-rig"><div class="phone"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-hub.jpg" data-clip="acq-hub" data-mp4="../media/beats/acq-hub.mp4" data-mp4-small="../media/beats/acq-hub-s.mp4" data-src="../media/beats/acq-hub.webm" data-src-small="../media/beats/acq-hub-s.webm" class="is-on"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-welcome.jpg" data-clip="acq-welcome" data-mp4="../media/beats/acq-welcome.mp4" data-mp4-small="../media/beats/acq-welcome-s.mp4" data-src="../media/beats/acq-welcome.webm" data-src-small="../media/beats/acq-welcome-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-number.jpg" data-clip="acq-number" data-mp4="../media/beats/acq-number.mp4" data-mp4-small="../media/beats/acq-number-s.mp4" data-src="../media/beats/acq-number.webm" data-src-small="../media/beats/acq-number-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-permissions.jpg" data-clip="acq-permissions" data-mp4="../media/beats/acq-permissions.mp4" data-mp4-small="../media/beats/acq-permissions-s.mp4" data-src="../media/beats/acq-permissions.webm" data-src-small="../media/beats/acq-permissions-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-sim.jpg" data-clip="acq-sim" data-mp4="../media/beats/acq-sim.mp4" data-mp4-small="../media/beats/acq-sim-s.mp4" data-src="../media/beats/acq-sim.webm" data-src-small="../media/beats/acq-sim-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-account.jpg" data-clip="acq-account" data-mp4="../media/beats/acq-account.mp4" data-mp4-small="../media/beats/acq-account-s.mp4" data-src="../media/beats/acq-account.webm" data-src-small="../media/beats/acq-account-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-upi-old.jpg" data-clip="acq-upi-old" data-mp4="../media/beats/acq-upi-old.mp4" data-mp4-small="../media/beats/acq-upi-old-s.mp4" data-src="../media/beats/acq-upi-old.webm" data-src-small="../media/beats/acq-upi-old-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-wallet-old.jpg" data-clip="acq-wallet-old" data-mp4="../media/beats/acq-wallet-old.mp4" data-mp4-small="../media/beats/acq-wallet-old-s.mp4" data-src="../media/beats/acq-wallet-old.webm" data-src-small="../media/beats/acq-wallet-old-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-land.jpg" data-clip="acq-land" data-mp4="../media/beats/acq-land.mp4" data-mp4-small="../media/beats/acq-land-s.mp4" data-src="../media/beats/acq-land.webm" data-src-small="../media/beats/acq-land-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-start.jpg" data-clip="acq-start" data-mp4="../media/beats/acq-start.mp4" data-mp4-small="../media/beats/acq-start-s.mp4" data-src="../media/beats/acq-start.webm" data-src-small="../media/beats/acq-start-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-upi.jpg" data-clip="acq-upi" data-mp4="../media/beats/acq-upi.mp4" data-mp4-small="../media/beats/acq-upi-s.mp4" data-src="../media/beats/acq-upi.webm" data-src-small="../media/beats/acq-upi-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-upi-done.jpg" data-clip="acq-upi-done" data-mp4="../media/beats/acq-upi-done.mp4" data-mp4-small="../media/beats/acq-upi-done-s.mp4" data-src="../media/beats/acq-upi-done.webm" data-src-small="../media/beats/acq-upi-done-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-cards.jpg" data-clip="acq-cards" data-mp4="../media/beats/acq-cards.mp4" data-mp4-small="../media/beats/acq-cards-s.mp4" data-src="../media/beats/acq-cards.webm" data-src-small="../media/beats/acq-cards-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-cards-done.jpg" data-clip="acq-cards-done" data-mp4="../media/beats/acq-cards-done.mp4" data-mp4-small="../media/beats/acq-cards-done-s.mp4" data-src="../media/beats/acq-cards-done.webm" data-src-small="../media/beats/acq-cards-done-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-wallet.jpg" data-clip="acq-wallet" data-mp4="../media/beats/acq-wallet.mp4" data-mp4-small="../media/beats/acq-wallet-s.mp4" data-src="../media/beats/acq-wallet.webm" data-src-small="../media/beats/acq-wallet-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-wallet-done.jpg" data-clip="acq-wallet-done" data-mp4="../media/beats/acq-wallet-done.mp4" data-mp4-small="../media/beats/acq-wallet-done-s.mp4" data-src="../media/beats/acq-wallet-done.webm" data-src-small="../media/beats/acq-wallet-done-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-close.jpg" data-clip="acq-close" data-mp4="../media/beats/acq-close.mp4" data-mp4-small="../media/beats/acq-close-s.mp4" data-src="../media/beats/acq-close.webm" data-src-small="../media/beats/acq-close-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-resume.jpg" data-clip="acq-resume" data-mp4="../media/beats/acq-resume.mp4" data-mp4-small="../media/beats/acq-resume-s.mp4" data-src="../media/beats/acq-resume.webm" data-src-small="../media/beats/acq-resume-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-complete.jpg" data-clip="acq-complete" data-mp4="../media/beats/acq-complete.mp4" data-mp4-small="../media/beats/acq-complete-s.mp4" data-src="../media/beats/acq-complete.webm" data-src-small="../media/beats/acq-complete-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-ready.jpg" data-clip="acq-ready" data-mp4="../media/beats/acq-ready.mp4" data-mp4-small="../media/beats/acq-ready-s.mp4" data-src="../media/beats/acq-ready.webm" data-src-small="../media/beats/acq-ready-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/home-1.jpg" data-clip="home-1" data-mp4="../media/beats/home-1.mp4" data-mp4-small="../media/beats/home-1-s.mp4" data-src="../media/beats/home-1.webm" data-src-small="../media/beats/home-1-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-home-tour.jpg" data-clip="acq-home-tour" data-mp4="../media/beats/acq-home-tour.mp4" data-mp4-small="../media/beats/acq-home-tour-s.mp4" data-src="../media/beats/acq-home-tour.webm" data-src-small="../media/beats/acq-home-tour-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-spotlight.jpg" data-clip="acq-spotlight" data-mp4="../media/beats/acq-spotlight.mp4" data-mp4-small="../media/beats/acq-spotlight-s.mp4" data-src="../media/beats/acq-spotlight.webm" data-src-small="../media/beats/acq-spotlight-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-strip.jpg" data-clip="acq-strip" data-mp4="../media/beats/acq-strip.mp4" data-mp4-small="../media/beats/acq-strip-s.mp4" data-src="../media/beats/acq-strip.webm" data-src-small="../media/beats/acq-strip-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-dismiss.jpg" data-clip="acq-dismiss" data-mp4="../media/beats/acq-dismiss.mp4" data-mp4-small="../media/beats/acq-dismiss-s.mp4" data-src="../media/beats/acq-dismiss.webm" data-src-small="../media/beats/acq-dismiss-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-clear.jpg" data-clip="acq-clear" data-mp4="../media/beats/acq-clear.mp4" data-mp4-small="../media/beats/acq-clear-s.mp4" data-src="../media/beats/acq-clear.webm" data-src-small="../media/beats/acq-clear-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-explore.jpg" data-clip="acq-explore" data-mp4="../media/beats/acq-explore.mp4" data-mp4-small="../media/beats/acq-explore-s.mp4" data-src="../media/beats/acq-explore.webm" data-src-small="../media/beats/acq-explore-s.webm"></video></div></div></div>
+    <div class="phone-rig"><div class="phone"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-hub.jpg" data-clip="acq-hub" data-mp4="../media/beats/acq-hub.mp4" data-mp4-small="../media/beats/acq-hub-s.mp4" data-src="../media/beats/acq-hub.webm" data-src-small="../media/beats/acq-hub-s.webm" class="is-on"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-land.jpg" data-clip="acq-land" data-mp4="../media/beats/acq-land.mp4" data-mp4-small="../media/beats/acq-land-s.mp4" data-src="../media/beats/acq-land.webm" data-src-small="../media/beats/acq-land-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-start.jpg" data-clip="acq-start" data-mp4="../media/beats/acq-start.mp4" data-mp4-small="../media/beats/acq-start-s.mp4" data-src="../media/beats/acq-start.webm" data-src-small="../media/beats/acq-start-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-upi.jpg" data-clip="acq-upi" data-mp4="../media/beats/acq-upi.mp4" data-mp4-small="../media/beats/acq-upi-s.mp4" data-src="../media/beats/acq-upi.webm" data-src-small="../media/beats/acq-upi-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-upi-done.jpg" data-clip="acq-upi-done" data-mp4="../media/beats/acq-upi-done.mp4" data-mp4-small="../media/beats/acq-upi-done-s.mp4" data-src="../media/beats/acq-upi-done.webm" data-src-small="../media/beats/acq-upi-done-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-cards.jpg" data-clip="acq-cards" data-mp4="../media/beats/acq-cards.mp4" data-mp4-small="../media/beats/acq-cards-s.mp4" data-src="../media/beats/acq-cards.webm" data-src-small="../media/beats/acq-cards-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-cards-done.jpg" data-clip="acq-cards-done" data-mp4="../media/beats/acq-cards-done.mp4" data-mp4-small="../media/beats/acq-cards-done-s.mp4" data-src="../media/beats/acq-cards-done.webm" data-src-small="../media/beats/acq-cards-done-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-wallet.jpg" data-clip="acq-wallet" data-mp4="../media/beats/acq-wallet.mp4" data-mp4-small="../media/beats/acq-wallet-s.mp4" data-src="../media/beats/acq-wallet.webm" data-src-small="../media/beats/acq-wallet-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-wallet-done.jpg" data-clip="acq-wallet-done" data-mp4="../media/beats/acq-wallet-done.mp4" data-mp4-small="../media/beats/acq-wallet-done-s.mp4" data-src="../media/beats/acq-wallet-done.webm" data-src-small="../media/beats/acq-wallet-done-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-close.jpg" data-clip="acq-close" data-mp4="../media/beats/acq-close.mp4" data-mp4-small="../media/beats/acq-close-s.mp4" data-src="../media/beats/acq-close.webm" data-src-small="../media/beats/acq-close-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-resume.jpg" data-clip="acq-resume" data-mp4="../media/beats/acq-resume.mp4" data-mp4-small="../media/beats/acq-resume-s.mp4" data-src="../media/beats/acq-resume.webm" data-src-small="../media/beats/acq-resume-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-complete.jpg" data-clip="acq-complete" data-mp4="../media/beats/acq-complete.mp4" data-mp4-small="../media/beats/acq-complete-s.mp4" data-src="../media/beats/acq-complete.webm" data-src-small="../media/beats/acq-complete-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-ready.jpg" data-clip="acq-ready" data-mp4="../media/beats/acq-ready.mp4" data-mp4-small="../media/beats/acq-ready-s.mp4" data-src="../media/beats/acq-ready.webm" data-src-small="../media/beats/acq-ready-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/home-1.jpg" data-clip="home-1" data-mp4="../media/beats/home-1.mp4" data-mp4-small="../media/beats/home-1-s.mp4" data-src="../media/beats/home-1.webm" data-src-small="../media/beats/home-1-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-home-tour.jpg" data-clip="acq-home-tour" data-mp4="../media/beats/acq-home-tour.mp4" data-mp4-small="../media/beats/acq-home-tour-s.mp4" data-src="../media/beats/acq-home-tour.webm" data-src-small="../media/beats/acq-home-tour-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-spotlight.jpg" data-clip="acq-spotlight" data-mp4="../media/beats/acq-spotlight.mp4" data-mp4-small="../media/beats/acq-spotlight-s.mp4" data-src="../media/beats/acq-spotlight.webm" data-src-small="../media/beats/acq-spotlight-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-strip.jpg" data-clip="acq-strip" data-mp4="../media/beats/acq-strip.mp4" data-mp4-small="../media/beats/acq-strip-s.mp4" data-src="../media/beats/acq-strip.webm" data-src-small="../media/beats/acq-strip-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-dismiss.jpg" data-clip="acq-dismiss" data-mp4="../media/beats/acq-dismiss.mp4" data-mp4-small="../media/beats/acq-dismiss-s.mp4" data-src="../media/beats/acq-dismiss.webm" data-src-small="../media/beats/acq-dismiss-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-clear.jpg" data-clip="acq-clear" data-mp4="../media/beats/acq-clear.mp4" data-mp4-small="../media/beats/acq-clear-s.mp4" data-src="../media/beats/acq-clear.webm" data-src-small="../media/beats/acq-clear-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/acq-explore.jpg" data-clip="acq-explore" data-mp4="../media/beats/acq-explore.mp4" data-mp4-small="../media/beats/acq-explore-s.mp4" data-src="../media/beats/acq-explore.webm" data-src-small="../media/beats/acq-explore-s.webm"></video></div></div></div>
   </div>
   <section class="scene hero" data-phone="hero" data-clip="acq-hub">
     <p class="hero-kicker">PayZapp <i>· 2021 to 2024</i></p>
@@ -114,74 +151,37 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
       <p class="chapter-part">Part 1 of 3</p>
       <h2>Onboarding, at launch</h2>
       <p class="chapter-line">Every screen a new user met before they could use the app.</p>
-      <ul class="chapter-list"><li>Welcome</li><li>Mobile number</li><li>Permissions</li><li>SIM check</li><li>Bank account</li><li>UPI</li><li>Wallet</li></ul>
+      <ul class="chapter-list"><li>Verifying the phone</li><li>Setting up every product</li><li>All sixteen screens</li></ul>
     </div>
   </section>
-<section class="scene beat is-left" data-clip="acq-welcome" data-phone="right">
-    <div class="beat-copy">
-      <p class="beat-count">1.1<i> · Onboarding at launch</i></p>
-      <h2>Three promises and one button.</h2>
-      <p>The app opens on a short carousel: payments, money management, rewards. The button stays in one place the whole way through, so moving on never means hunting for it.</p>
+<section class="scene fan" data-phone="low" style="--n:3">
+    <div class="fan-pin">
+      <div class="fan-copy">
+        <p class="beat-count">1.1<i> · Onboarding at launch</i></p>
+        <h2>First, the phone is verified.</h2>
+        <p class="fan-lede">After a welcome screen, six more in a fixed order. Each asks for one thing, and the main button never moves.</p>
+        <ol class="fan-steps"><li class="fan-step is-on"><b><i>2</i>Mobile number</b><span><span>Tap the field and PayZapp offers the numbers already on the phone. One tap fills it in, and one checkbox covers the terms.</span></span></li><li class="fan-step"><b><i>3 to 5</i>Permissions</b><span><span>Calls, SMS and notifications each arrive as their own system prompt. Nothing else happens until all three are answered.</span></span></li><li class="fan-step"><b><i>6 and 7</i>SIM and SMS check</b><span><span>Pick the SIM that holds the number and a verification SMS is sent from it. A full screen covers the wait.</span></span></li></ol>
+      </div>
+      <div class="fan-stage"><div class="fan-phone phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-number.jpg" data-large="../media/beats/acq-number.mp4" data-small="../media/beats/acq-number-s.mp4" data-webm="../media/beats/acq-number-s.webm" aria-label="Recording: Mobile number"></video></div></div><div class="fan-phone phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-permissions.jpg" data-large="../media/beats/acq-permissions.mp4" data-small="../media/beats/acq-permissions-s.mp4" data-webm="../media/beats/acq-permissions-s.webm" aria-label="Recording: Permissions"></video></div></div><div class="fan-phone phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-sim.jpg" data-large="../media/beats/acq-sim.mp4" data-small="../media/beats/acq-sim-s.mp4" data-webm="../media/beats/acq-sim-s.webm" aria-label="Recording: SIM and SMS check"></video></div></div></div>
     </div>
-    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-welcome.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-right" data-clip="acq-number" data-phone="left">
-    <div class="beat-copy">
-      <p class="beat-count">1.2<i> · Onboarding at launch</i></p>
-      <h2>The number is picked, not typed.</h2>
-      <p>Tap the field and PayZapp offers the numbers already on the phone. One tap fills it in, and a single checkbox covers the terms.</p>
+<section class="scene fan" data-phone="low" style="--n:3">
+    <div class="fan-pin">
+      <div class="fan-copy">
+        <p class="beat-count">1.2<i> · Onboarding at launch</i></p>
+        <h2>Then every product is set up.</h2>
+        <p class="fan-lede">Nine more screens, all before the app has been seen.</p>
+        <ol class="fan-steps"><li class="fan-step is-on"><b><i>8 and 9</i>Bank account and cards</b><span><span>The last four digits of one HDFC Bank card confirm who you are. The next screen lists every card on the account, already linked.</span></span></li><li class="fan-step"><b><i>10 to 13</i>UPI</b><span><span>Add an account, choose the bank, choose the account, see it confirmed. Four screens for one product.</span></span></li><li class="fan-step"><b><i>14 to 16</i>Wallet and screen lock</b><span><span>The wallet sets itself up and asks about online payments. A last screen confirms the phone's own lock now guards PayZapp.</span></span></li></ol>
+      </div>
+      <div class="fan-stage"><div class="fan-phone phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-account.jpg" data-large="../media/beats/acq-account.mp4" data-small="../media/beats/acq-account-s.mp4" data-webm="../media/beats/acq-account-s.webm" aria-label="Recording: Bank account and cards"></video></div></div><div class="fan-phone phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-upi-old.jpg" data-large="../media/beats/acq-upi-old.mp4" data-small="../media/beats/acq-upi-old-s.mp4" data-webm="../media/beats/acq-upi-old-s.webm" aria-label="Recording: UPI"></video></div></div><div class="fan-phone phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-wallet-old.jpg" data-large="../media/beats/acq-wallet-old.mp4" data-small="../media/beats/acq-wallet-old-s.mp4" data-webm="../media/beats/acq-wallet-old-s.webm" aria-label="Recording: Wallet and screen lock"></video></div></div></div>
     </div>
-    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-number.jpg" alt="" loading="lazy"></span></span></noscript>
-  </section>
-<section class="scene beat is-left" data-clip="acq-permissions" data-phone="right">
-    <div class="beat-copy">
-      <p class="beat-count">1.3<i> · Onboarding at launch</i></p>
-      <h2>Three permissions, one after another.</h2>
-      <p>Calls, SMS and notifications each arrive as their own system prompt. Nothing else can happen until all three have been answered.</p>
-    </div>
-    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-permissions.jpg" alt="" loading="lazy"></span></span></noscript>
-  </section>
-<section class="scene beat is-right" data-clip="acq-sim" data-phone="left">
-    <div class="beat-copy">
-      <p class="beat-count">1.4<i> · Onboarding at launch</i></p>
-      <h2>The SIM proves the number.</h2>
-      <p>Pick the SIM that holds the number and PayZapp sends a verification SMS from it. A full screen covers the wait and warns against closing the app.</p>
-    </div>
-    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-sim.jpg" alt="" loading="lazy"></span></span></noscript>
-  </section>
-<section class="scene beat is-left" data-clip="acq-account" data-phone="right">
-    <div class="beat-copy">
-      <p class="beat-count">1.5<i> · Onboarding at launch</i></p>
-      <h2>Then the bank account.</h2>
-      <p>The last four digits of any HDFC Bank card confirm who you are. The next screen lists every card on the account, already linked.</p>
-    </div>
-    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-account.jpg" alt="" loading="lazy"></span></span></noscript>
-  </section>
-<section class="scene beat is-right" data-clip="acq-upi-old" data-phone="left">
-    <div class="beat-copy">
-      <p class="beat-count">1.6<i> · Onboarding at launch</i></p>
-      <h2>Then UPI.</h2>
-      <p>Add an account, choose the bank, choose the account, see it confirmed. Four more screens, and still no app.</p>
-    </div>
-    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-upi-old.jpg" alt="" loading="lazy"></span></span></noscript>
-  </section>
-<section class="scene beat is-left" data-clip="acq-wallet-old" data-phone="right">
-    <div class="beat-copy">
-      <p class="beat-count">1.7<i> · Onboarding at launch</i></p>
-      <h2>Then the wallet and a screen lock.</h2>
-      <p>The wallet sets itself up and asks about online payments. One last screen confirms the phone's own lock now protects PayZapp. Only then does the home appear.</p>
-    </div>
-    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-wallet-old.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
 <section class="scene exhibit" data-phone="low">
     <div class="exhibit-pin">
-      <h2>Sixteen screens before the home. Eight of them could wait.</h2>
-      <p class="exhibit-lede">Laid end to end, the launch flow asks for the bank account, UPI and the wallet before showing the app at all. Those eight screens are the ones that moved. Everything needed to verify the phone stays where it was.</p>
-      <p class="strip-name">At launch <i>16 screens, then the home</i></p>
-      <div class="strip" tabindex="0" role="group" aria-label="Onboarding at launch: sixteen screens before the home"><div class="group" style="--n:1"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-01.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Welcome</span></div><div class="group" style="--n:1"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-02.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Mobile number</span></div><div class="group" style="--n:3"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-03.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-04.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-05.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Three permissions</span></div><div class="group" style="--n:2"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-06.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-07.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">SIM and SMS check</span></div><div class="group is-moved" style="--n:2"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-08.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-09.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Bank account and cards</span></div><div class="group is-moved" style="--n:4"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-10.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-11.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-12.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-13.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">UPI</span></div><div class="group is-moved" style="--n:2"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-14.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-15.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Wallet</span></div><div class="group" style="--n:1"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-16.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Screen lock</span></div><svg class="strip-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg><div class="group is-home" style="--n:1"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-17.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Home</span></div></div>
-      <p class="strip-name">Now <i>8 screens, then the home, then setup when you want it</i></p>
-      <div class="strip" tabindex="0" role="group" aria-label="Onboarding now: eight screens, then the home, then optional setup"><div class="group" style="--n:1"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-01.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Welcome</span></div><div class="group" style="--n:1"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-02.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Mobile number</span></div><div class="group" style="--n:3"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-03.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-04.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-05.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Three permissions</span></div><div class="group" style="--n:2"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-06.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-07.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">SIM and SMS check</span></div><div class="group" style="--n:1"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-16.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Screen lock</span></div><svg class="strip-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg><div class="group is-home" style="--n:1"><div class="group-shots"><span class="shot"><img src="../media/acquisition/new-home.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Home</span></div><svg class="strip-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg><div class="group is-moved" style="--n:3"><div class="group-shots"><span class="shot"><img src="../media/acquisition/new-upi.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/new-cards.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/new-wallet.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">UPI, cards and wallet: any order, any time</span></div></div>
-      <p class="exhibit-key"><span>Product setup, moved behind the home</span><span>The home screen</span></p>
+      <h2>Sixteen screens before the home.</h2>
+      <p class="exhibit-lede">Seven verify the phone and one adds a screen lock. The other eight set up products: the bank account, cards, UPI and the wallet. That is half the journey spent on things a new user has not seen yet.</p>
+      <div class="strip" tabindex="0" role="group" aria-label="Onboarding at launch: sixteen screens before the home"><div class="group" style="--n:1"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-01.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Welcome</span></div><div class="group" style="--n:1"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-02.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Mobile number</span></div><div class="group" style="--n:3"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-03.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-04.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-05.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Three permissions</span></div><div class="group" style="--n:2"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-06.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-07.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">SIM and SMS check</span></div><span class="strip-break" aria-hidden="true"></span><div class="group is-moved" style="--n:2"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-08.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-09.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Bank account and cards</span></div><div class="group is-moved" style="--n:4"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-10.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-11.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-12.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-13.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">UPI</span></div><div class="group is-moved" style="--n:2"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-14.jpg" alt="" loading="lazy" width="240" height="520"></span><span class="shot"><img src="../media/acquisition/old-15.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Wallet</span></div><div class="group" style="--n:1"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-16.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Screen lock</span></div><svg class="strip-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg><div class="group is-home" style="--n:1"><div class="group-shots"><span class="shot"><img src="../media/acquisition/old-17.jpg" alt="" loading="lazy" width="240" height="520"></span></div><span class="group-name">Home</span></div></div>
+      <p class="exhibit-key"><span>Product setup: eight of the sixteen</span><span>The home screen</span></p>
     </div>
   </section>
 <section class="scene chapter" data-phone="low">
@@ -192,7 +192,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
       <ul class="chapter-list"><li>Setup banner</li><li>Three cards</li><li>UPI</li><li>HDFC Bank cards</li><li>Wallet</li><li>Finished states</li><li>Leaving and returning</li></ul>
     </div>
   </section>
-<section class="scene beat is-right" data-clip="acq-land" data-phone="left">
+<section class="scene beat is-left" data-clip="acq-land" data-phone="right">
     <div class="beat-copy">
       <p class="beat-count">2.1<i> · Product setup</i></p>
       <h2>Verification now ends at the home.</h2>
@@ -200,7 +200,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-land.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-left" data-clip="acq-start" data-phone="right">
+<section class="scene beat is-right" data-clip="acq-start" data-phone="left">
     <div class="beat-copy">
       <p class="beat-count">2.2<i> · Product setup</i></p>
       <h2>Setup begins from a banner.</h2>
@@ -208,7 +208,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-start.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-right" data-clip="acq-hub" data-phone="left">
+<section class="scene beat is-left" data-clip="acq-hub" data-phone="right">
     <div class="beat-copy">
       <p class="beat-count">2.3<i> · Product setup</i></p>
       <h2>Three products, three cards.</h2>
@@ -216,7 +216,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-hub.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-left" data-clip="acq-hub" data-phone="right" data-zoom="0.5,0.5,1.28,1.12">
+<section class="scene beat is-right" data-clip="acq-hub" data-phone="left" data-zoom="0.5,0.5,1.28,1.12">
     <div class="beat-copy">
       <p class="beat-count">2.4<i> · Product setup</i></p>
       <h2>Every card is built the same way.</h2>
@@ -224,7 +224,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-hub.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-right" data-clip="acq-upi" data-phone="left">
+<section class="scene beat is-left" data-clip="acq-upi" data-phone="right">
     <div class="beat-copy">
       <p class="beat-count">2.5<i> · Product setup</i></p>
       <h2>UPI takes one tap.</h2>
@@ -232,7 +232,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-upi.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-left" data-clip="acq-upi-done" data-phone="right" data-zoom="0.5,0.5,1.2,1.1">
+<section class="scene beat is-right" data-clip="acq-upi-done" data-phone="left" data-zoom="0.5,0.5,1.2,1.1">
     <div class="beat-copy">
       <p class="beat-count">2.6<i> · Product setup</i></p>
       <h2>A finished card changes colour and content.</h2>
@@ -240,7 +240,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-upi-done.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-right" data-clip="acq-cards" data-phone="left">
+<section class="scene beat is-left" data-clip="acq-cards" data-phone="right">
     <div class="beat-copy">
       <p class="beat-count">2.7<i> · Product setup</i></p>
       <h2>Cards are fetched for you.</h2>
@@ -248,7 +248,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-cards.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-left" data-clip="acq-cards-done" data-phone="right" data-zoom="0.5,0.5,1.2,1.1">
+<section class="scene beat is-right" data-clip="acq-cards-done" data-phone="left" data-zoom="0.5,0.5,1.2,1.1">
     <div class="beat-copy">
       <p class="beat-count">2.8<i> · Product setup</i></p>
       <h2>Added cards are listed one by one.</h2>
@@ -256,7 +256,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-cards-done.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-right" data-clip="acq-wallet" data-phone="left">
+<section class="scene beat is-left" data-clip="acq-wallet" data-phone="right">
     <div class="beat-copy">
       <p class="beat-count">2.9<i> · Product setup</i></p>
       <h2>The wallet sets itself up.</h2>
@@ -264,7 +264,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-wallet.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-left" data-clip="acq-wallet-done" data-phone="right" data-zoom="0.5,0.5,1.2,1.1">
+<section class="scene beat is-right" data-clip="acq-wallet-done" data-phone="left" data-zoom="0.5,0.5,1.2,1.1">
     <div class="beat-copy">
       <p class="beat-count">2.10<i> · Product setup</i></p>
       <h2>The switch stays within reach.</h2>
@@ -272,7 +272,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-wallet-done.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-right" data-clip="acq-close" data-phone="left">
+<section class="scene beat is-left" data-clip="acq-close" data-phone="right">
     <div class="beat-copy">
       <p class="beat-count">2.11<i> · Product setup</i></p>
       <h2>Close it whenever you like.</h2>
@@ -280,7 +280,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-close.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-left" data-clip="acq-resume" data-phone="right">
+<section class="scene beat is-right" data-clip="acq-resume" data-phone="left">
     <div class="beat-copy">
       <p class="beat-count">2.12<i> · Product setup</i></p>
       <h2>Pick up where you left off.</h2>
@@ -288,7 +288,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-resume.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-right" data-clip="acq-complete" data-phone="left">
+<section class="scene beat is-left" data-clip="acq-complete" data-phone="right">
     <div class="beat-copy">
       <p class="beat-count">2.13<i> · Product setup</i></p>
       <h2>All three done.</h2>
@@ -296,7 +296,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-complete.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-left" data-clip="acq-ready" data-phone="right" data-zoom="0.5,0.17,1.45,1.1">
+<section class="scene beat is-right" data-clip="acq-ready" data-phone="left" data-zoom="0.5,0.17,1.45,1.1">
     <div class="beat-copy">
       <p class="beat-count">2.14<i> · Product setup</i></p>
       <h2>The banner signs off.</h2>
@@ -315,7 +315,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
       <ul class="chapter-list"><li>Spotlight</li><li>Needs attention</li><li>Explore More</li></ul>
     </div>
   </section>
-<section class="scene beat is-right" data-clip="home-1" data-phone="left">
+<section class="scene beat is-left" data-clip="home-1" data-phone="right">
     <div class="beat-copy">
       <p class="beat-count">3.1<i> · The home screen</i></p>
       <h2>The home at launch.</h2>
@@ -323,7 +323,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/home-1.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-left" data-clip="acq-home-tour" data-phone="right">
+<section class="scene beat is-right" data-clip="acq-home-tour" data-phone="left">
     <div class="beat-copy">
       <p class="beat-count">3.2<i> · The home screen</i></p>
       <h2>The home today.</h2>
@@ -331,7 +331,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-home-tour.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-right" data-clip="acq-spotlight" data-phone="left" data-zoom="0.5,0.17,1.5,1.1">
+<section class="scene beat is-left" data-clip="acq-spotlight" data-phone="right" data-zoom="0.5,0.17,1.5,1.1">
     <div class="beat-copy">
       <p class="beat-count">3.3<i> · The home screen</i></p>
       <h2>Spotlight: one suggestion at a time.</h2>
@@ -339,7 +339,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-spotlight.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-left" data-clip="acq-strip" data-phone="right" data-zoom="0.5,0.34,1.6,1.1">
+<section class="scene beat is-right" data-clip="acq-strip" data-phone="left" data-zoom="0.5,0.34,1.6,1.1">
     <div class="beat-copy">
       <p class="beat-count">3.4<i> · The home screen</i></p>
       <h2>Needs attention: what cannot wait.</h2>
@@ -347,7 +347,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-strip.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-right" data-clip="acq-strip" data-phone="left" data-zoom="0.42,0.35,2.1,1.25">
+<section class="scene beat is-left" data-clip="acq-strip" data-phone="right" data-zoom="0.42,0.35,2.1,1.25">
     <div class="beat-copy">
       <p class="beat-count">3.5<i> · The home screen</i></p>
       <h2>Each reminder says why it is there.</h2>
@@ -355,7 +355,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-strip.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-left" data-clip="acq-dismiss" data-phone="right" data-zoom="0.5,0.34,1.6,1.1">
+<section class="scene beat is-right" data-clip="acq-dismiss" data-phone="left" data-zoom="0.5,0.34,1.6,1.1">
     <div class="beat-copy">
       <p class="beat-count">3.6<i> · The home screen</i></p>
       <h2>Dismiss one and the next slides in.</h2>
@@ -363,7 +363,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-dismiss.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-right" data-clip="acq-clear" data-phone="left" data-zoom="0.5,0.36,1.35,1.1">
+<section class="scene beat is-left" data-clip="acq-clear" data-phone="right" data-zoom="0.5,0.36,1.35,1.1">
     <div class="beat-copy">
       <p class="beat-count">3.7<i> · The home screen</i></p>
       <h2>Clear them all and the strip signs off.</h2>
@@ -371,7 +371,7 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
     </div>
     <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/acq-clear.jpg" alt="" loading="lazy"></span></span></noscript>
   </section>
-<section class="scene beat is-left" data-clip="acq-explore" data-phone="right">
+<section class="scene beat is-right" data-clip="acq-explore" data-phone="left">
     <div class="beat-copy">
       <p class="beat-count">3.8<i> · The home screen</i></p>
       <h2>Explore More: the rest of PayZapp.</h2>
@@ -412,5 +412,75 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
 <script src="../vendor/gsap.min.js" defer></script>
 <script src="../vendor/ScrollTrigger.min.js" defer></script>
 <script src="../site.js?v=26dbf39a" defer></script>
+<script>
+// Scenes with several phones. Scroll position picks the phone in focus; the others fall back, shrink and soften.
+// Positions ease towards their targets every frame and each phone drifts a little, so nothing ever sits dead still.
+addEventListener('load', () => {
+  const fans = [...document.querySelectorAll('.fan')];
+  if (!fans.length) return;
+  const wide = matchMedia('(min-width: 900px)');
+  const source = video => { if (!video.src) { video.preload = 'auto'; video.src = video.canPlayType('video/mp4; codecs="avc1.640028"') ? (wide.matches ? video.dataset.large : video.dataset.small) : video.dataset.webm; } };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.documentElement.classList.contains('has-story')) {
+    for (const video of document.querySelectorAll('.fan video')) { video.controls = true; video.src = video.dataset.small; video.preload = 'none'; }
+    return;
+  }
+  const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+  const smooth = t => t * t * (3 - 2 * t);
+  const sets = fans.map(el => ({el, phones: [...el.querySelectorAll('.fan-phone')], steps: [...el.querySelectorAll('.fan-step')], videos: [...el.querySelectorAll('video')], at: 0, lift: 1, focus: -1, live: false}));
+  for (const set of sets) set.el.classList.add('is-live');
+  const motif = document.querySelector('.story-stage .motif');
+  let calm = 0, calmShown = -1;
+  const frame = now => {
+    const vh = innerHeight;
+    let busy = 0;
+    for (const set of sets) {
+      const box = set.el.getBoundingClientRect();
+      const near = box.bottom > -vh * 0.3 && box.top < vh * 1.3;
+      if (!near) { if (set.live) { set.live = false; set.focus = -1; for (const video of set.videos) video.pause(); } continue; }
+      set.live = true;
+      busy = Math.max(busy, 1 - clamp(box.top / (vh * 0.7)) - clamp((vh * 0.6 - box.bottom) / (vh * 0.5)));
+      const count = set.phones.length;
+      // Each phone holds the focus for a stretch of scroll, then hands over quickly.
+      const raw = clamp(-box.top / (box.height - vh)) * (count - 1);
+      const base = Math.min(count - 2, Math.floor(raw));
+      const target = base + smooth(clamp((raw - base - 0.3) / 0.4));
+      set.at += (target - set.at) * 0.12;
+      // The group rises into place as the scene arrives and sinks away as it leaves.
+      const arriving = clamp(box.top / (vh * 0.9)), leaving = clamp((vh - box.bottom) / (vh * 0.6));
+      set.lift += (Math.max(arriving, leaving) - set.lift) * 0.14;
+      const width = set.phones[0].offsetWidth, spread = wide.matches ? 0.78 : 0.86;
+      set.phones.forEach((phone, index) => {
+        const offset = index - set.at, away = Math.min(Math.abs(offset), 2), side = Math.min(away, 1);
+        const drift = Math.sin(now / 1300 + index * 2.3) * (4 + side * 5);
+        const x = offset * width * spread * (1 + set.lift * 0.35);
+        const y = side * side * width * 0.09 + drift + set.lift * vh * (0.18 + index * 0.1);
+        const scale = (1 - 0.26 * side - 0.1 * Math.max(0, away - 1)) * (1 - set.lift * 0.12);
+        phone.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(4)}) rotate(${(offset * 4 + Math.sin(now / 1700 + index) * 0.5).toFixed(2)}deg)`;
+        phone.style.zIndex = String(10 - Math.round(away * 4));
+        phone.style.opacity = clamp(1 - clamp((away - 1) / 0.8) - set.lift * 0.6).toFixed(3);
+        phone.style.filter = side < 0.04 ? 'none' : `blur(${(side * 2.2).toFixed(2)}px) saturate(${(1 - side * 0.25).toFixed(2)})`;
+      });
+      const focus = Math.round(target);
+      if (focus !== set.focus) {
+        set.focus = focus;
+        set.steps.forEach((step, index) => step.classList.toggle('is-on', index === focus));
+        set.videos.forEach((video, index) => {
+          if (index !== focus) { video.pause(); return; }
+          source(video);
+          try { video.currentTime = 0; } catch {}
+          video.play().catch(() => {});
+        });
+      }
+    }
+    // The drifting artwork behind the story steps back while a group of phones has the screen (wide screens;
+    // on a phone the page already hides it here).
+    calm += (clamp(busy) - calm) * 0.1;
+    const shown = wide.matches ? (1 - calm * 0.85).toFixed(2) : '';
+    if (motif && shown !== calmShown && (wide.matches || calmShown !== '')) { calmShown = shown; if (wide.matches) motif.style.opacity = shown; }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+});
+</script>
 </body>
 </html>
