@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en" class="project">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f1ea">
+<link rel="icon" type="image/svg+xml" href="../media/icon.svg">
+<link rel="apple-touch-icon" href="../media/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<title>Growth &amp; Retention on PayZapp · Vibhore Singhal</title>
+<meta name="description" content="Every experiment built to bring PayZapp users back: Island Adventure, an animated gift box, the IPL takeover, Milestone Offers and the campaigns the design team now ships itself.">
+<link rel="canonical" href="https://vibhoresinghal.com/case-studies/growth/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vibhore Singhal">
+<meta property="og:title" content="Growth &amp; Retention on PayZapp · Vibhore Singhal">
+<meta property="og:description" content="Every experiment built to bring PayZapp users back: Island Adventure, an animated gift box, the IPL takeover, Milestone Offers and the campaigns the design team now ships itself.">
+<meta property="og:url" content="https://vibhoresinghal.com/case-studies/growth/">
+<meta property="og:image" content="https://vibhoresinghal.com/case-studies/media/og/growth.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vibhoresinghal.com/case-studies/media/og/growth.jpg">
+<script>try{if(localStorage.getItem("vs-theme")==="dark")document.documentElement.classList.add("is-dark")}catch{}if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("has-story")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Momo+Trust+Display&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css?v=2686ea72">
+<style>
+/* This page has more scenes than the others, so each one is a little shorter. */
+@media (min-width: 900px) { .beat { min-height: 138svh; } }
+.numbers dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.number dd { font-size: clamp(72px, 13vw, 184px); }
+@media (max-width: 699px) { .numbers dl { grid-template-columns: minmax(0, 1fr); } }
+
+/* Chapter opener: the phone leaves, a title holds the screen, the phone comes back for the next scene. */
+.chapter { display: flex; justify-content: center; align-items: flex-start; min-height: 150svh; padding-top: 48svh; view-timeline-name: --chapter; }
+.chapter-pin { position: sticky; top: 24svh; max-width: min(760px, 100%); text-align: center; }
+.chapter-part { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.chapter h2 { margin-top: 16px; font-size: clamp(42px, 7.4vw, 108px); line-height: 0.96; letter-spacing: -0.04em; text-wrap: balance; }
+.chapter-line { max-width: 34ch; margin: 22px auto 0; font-size: clamp(17px, 1.7vw, 23px); line-height: 1.4; text-wrap: balance; }
+.chapter-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 26px 0 0; padding: 0; list-style: none; }
+.chapter-list li { padding: 6px 12px; border-radius: 999px; box-shadow: 0 0 0 1px var(--line); background: color-mix(in srgb, var(--paper) 70%, transparent); color: color-mix(in srgb, var(--ink) 80%, var(--tint)); font-size: 13px; }
+
+/* The reel: every screen of a flow on one dark strip that travels sideways as the page scrolls down.
+   One idea per glance: how many screens there are, and which stretch of them is the point. */
+.reel { --reel-bg: #0b1322; --reel-ink: #f3f1ea; --reel-dim: rgba(243, 241, 234, 0.58); --reel-line: rgba(243, 241, 234, 0.16); --reel-hot: #ffb65c; margin: 0 calc(50% - 50vw); padding: clamp(56px, 8vw, 96px) calc(50vw - 50%); border-radius: clamp(24px, 3vw, 44px); background: var(--reel-bg); color: var(--reel-ink); }
+.reel-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.reel h2 { max-width: 14ch; font-size: clamp(34px, 5.2vw, 76px); line-height: 0.98; letter-spacing: -0.035em; }
+.reel-lede { max-width: 34ch; margin-top: 16px; color: var(--reel-dim); font-size: clamp(16px, 1.5vw, 21px); line-height: 1.4; }
+.reel-count { display: none; margin: 0; font-family: var(--display); font-variant-numeric: tabular-nums; line-height: 0.86; text-align: right; }
+.reel-count b { display: block; font-size: clamp(64px, 10vw, 148px); font-weight: 400; letter-spacing: -0.05em; transition: color 300ms ease; }
+.reel-count i { display: block; margin-top: 8px; color: var(--reel-dim); font-family: var(--sans); font-size: 14px; font-style: normal; }
+.reel-count.is-setup b { color: var(--reel-hot); }
+.reel-window { margin: clamp(24px, 4svh, 44px) calc(50% - 50vw) 0; padding: 0 calc(50vw - 50%); overflow-x: auto; scrollbar-width: none; }
+.reel-window::-webkit-scrollbar { display: none; }
+.reel-track { --cw: min(200px, 44vw); display: flex; gap: clamp(28px, 3vw, 44px); width: max-content; margin: 0; padding: 0; list-style: none; }
+.reel-label { display: flex; align-items: baseline; gap: 10px; padding-top: 12px; border-top: 1px solid var(--reel-line); font-size: 14px; }
+.reel-label b { font-weight: 500; }
+.reel-label i { color: var(--reel-dim); font-style: normal; }
+.reel-cards { display: flex; gap: 14px; margin-top: 16px; }
+.reel-card { flex: none; width: var(--cw); margin: 0; }
+.reel-card img { display: block; width: 100%; height: auto; border-radius: calc(var(--cw) * 0.085); box-shadow: 0 0 0 1px var(--reel-line), 0 24px 60px rgba(0, 0, 0, 0.35); }
+.reel-card figcaption { margin-top: 12px; color: var(--reel-dim); font-size: 13px; line-height: 1.3; }
+.reel-card figcaption i { margin-right: 8px; font-style: normal; font-variant-numeric: tabular-nums; opacity: 0.7; }
+.reel-group.is-setup .reel-label { border-top: 2px solid var(--reel-hot); color: var(--reel-hot); }
+.reel-group.is-setup .reel-label i { color: inherit; opacity: 0.75; }
+.reel-group.is-home .reel-label { border-top: 2px solid var(--reel-ink); }
+.reel-bar { display: none; height: 2px; margin-top: clamp(20px, 3.5svh, 36px); background: var(--reel-line); }
+.reel-bar i { display: block; width: 100%; height: 100%; background: var(--reel-ink); transform: scaleX(0); transform-origin: 0 50%; }
+.reel.is-live { min-height: 300svh; padding-top: 0; padding-bottom: 0; }
+.reel.is-live .reel-pin { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; height: 100svh; }
+.reel.is-live .reel-count, .reel.is-live .reel-bar { display: block; }
+.reel.is-live .reel-window { overflow: clip; }
+.reel.is-live .reel-track { --cw: min(220px, 44vw, calc((100svh - 420px) * 720 / 1560)); will-change: transform; }
+@media (max-width: 899px) {
+  .reel-head { align-items: flex-start; }
+  .reel.is-live .reel-track { --cw: min(44vw, calc((100svh - 400px) * 720 / 1560)); }
+}
+/* Chapter titles ease in and out with the scroll where the browser can tie an animation to it. */
+@supports (animation-timeline: view()) {
+  html.has-story .chapter-pin { animation: chapter-pass linear both; animation-timeline: --chapter; animation-range: entry 55% exit 60%; }
+  @keyframes chapter-pass { 0% { opacity: 0; transform: translateY(48px) scale(0.97); } 22%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-48px); } }
+}
+html:not(.has-story) .chapter { min-height: 0; padding: clamp(64px, 9vw, 120px) 0 clamp(24px, 4vw, 48px); }
+html:not(.has-story) .chapter-pin { position: static; }
+/* A longer title than the other pages: a little smaller, so it sits on two lines and leaves room for the phone. */
+.hero.scene h1 { max-width: 15ch; font-size: clamp(40px, 7.4vw, 104px); }
+</style>
+</head>
+<body class="project-page" style="--accent:#d9791f">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="https://vibhoresinghal.com/">Vibhore Singhal</a><span aria-hidden="true">/</span><a href="../">Case studies</a><span aria-hidden="true">/</span><span aria-current="page">Growth &amp; Retention on PayZapp</span>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="moon" d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6z"/><g class="sun"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></g></svg></button>
+</header>
+<main id="main">
+<div class="progress" aria-hidden="true"></div>
+<div class="story" data-motif="pills">
+  <div class="story-stage" aria-hidden="true">
+    <div class="motif"></div>
+    <div class="phone-rig"><div class="phone"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/gr-gift.jpg" data-clip="gr-gift" data-mp4="../media/beats/gr-gift.mp4" data-mp4-small="../media/beats/gr-gift-s.mp4" data-src="../media/beats/gr-gift.webm" data-src-small="../media/beats/gr-gift-s.webm" class="is-on"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-isl-home.jpg" data-clip="gr-isl-home" data-mp4="../media/beats/gr-isl-home.mp4" data-mp4-small="../media/beats/gr-isl-home-s.mp4" data-src="../media/beats/gr-isl-home.webm" data-src-small="../media/beats/gr-isl-home-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-isl-boats.jpg" data-clip="gr-isl-boats" data-mp4="../media/beats/gr-isl-boats.mp4" data-mp4-small="../media/beats/gr-isl-boats-s.mp4" data-src="../media/beats/gr-isl-boats.webm" data-src-small="../media/beats/gr-isl-boats-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-isl-map.jpg" data-clip="gr-isl-map" data-mp4="../media/beats/gr-isl-map.mp4" data-mp4-small="../media/beats/gr-isl-map-s.mp4" data-src="../media/beats/gr-isl-map.webm" data-src-small="../media/beats/gr-isl-map-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-isl-progress.jpg" data-clip="gr-isl-progress" data-mp4="../media/beats/gr-isl-progress.mp4" data-mp4-small="../media/beats/gr-isl-progress-s.mp4" data-src="../media/beats/gr-isl-progress.webm" data-src-small="../media/beats/gr-isl-progress-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-isl-done.jpg" data-clip="gr-isl-done" data-mp4="../media/beats/gr-isl-done.mp4" data-mp4-small="../media/beats/gr-isl-done-s.mp4" data-src="../media/beats/gr-isl-done.webm" data-src-small="../media/beats/gr-isl-done-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-fto-home.jpg" data-clip="gr-fto-home" data-mp4="../media/beats/gr-fto-home.mp4" data-mp4-small="../media/beats/gr-fto-home-s.mp4" data-src="../media/beats/gr-fto-home.webm" data-src-small="../media/beats/gr-fto-home-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-fto-pay.jpg" data-clip="gr-fto-pay" data-mp4="../media/beats/gr-fto-pay.mp4" data-mp4-small="../media/beats/gr-fto-pay-s.mp4" data-src="../media/beats/gr-fto-pay.webm" data-src-small="../media/beats/gr-fto-pay-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-fto-done.jpg" data-clip="gr-fto-done" data-mp4="../media/beats/gr-fto-done.mp4" data-mp4-small="../media/beats/gr-fto-done-s.mp4" data-src="../media/beats/gr-fto-done.webm" data-src-small="../media/beats/gr-fto-done-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-ipl-open.jpg" data-clip="gr-ipl-open" data-mp4="../media/beats/gr-ipl-open.mp4" data-mp4-small="../media/beats/gr-ipl-open-s.mp4" data-src="../media/beats/gr-ipl-open.webm" data-src-small="../media/beats/gr-ipl-open-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-ipl-home.jpg" data-clip="gr-ipl-home" data-mp4="../media/beats/gr-ipl-home.mp4" data-mp4-small="../media/beats/gr-ipl-home-s.mp4" data-src="../media/beats/gr-ipl-home.webm" data-src-small="../media/beats/gr-ipl-home-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-ipl-paid.jpg" data-clip="gr-ipl-paid" data-mp4="../media/beats/gr-ipl-paid.mp4" data-mp4-small="../media/beats/gr-ipl-paid-s.mp4" data-src="../media/beats/gr-ipl-paid.webm" data-src-small="../media/beats/gr-ipl-paid-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-ipl-board.jpg" data-clip="gr-ipl-board" data-mp4="../media/beats/gr-ipl-board.mp4" data-mp4-small="../media/beats/gr-ipl-board-s.mp4" data-src="../media/beats/gr-ipl-board.webm" data-src-small="../media/beats/gr-ipl-board-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-ipl-refer.jpg" data-clip="gr-ipl-refer" data-mp4="../media/beats/gr-ipl-refer.mp4" data-mp4-small="../media/beats/gr-ipl-refer-s.mp4" data-src="../media/beats/gr-ipl-refer.webm" data-src-small="../media/beats/gr-ipl-refer-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-festive.jpg" data-clip="gr-festive" data-mp4="../media/beats/gr-festive.mp4" data-mp4-small="../media/beats/gr-festive-s.mp4" data-src="../media/beats/gr-festive.webm" data-src-small="../media/beats/gr-festive-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/milestone-1.jpg" data-clip="milestone-1" data-mp4="../media/beats/milestone-1.mp4" data-mp4-small="../media/beats/milestone-1-s.mp4" data-src="../media/beats/milestone-1.webm" data-src-small="../media/beats/milestone-1-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/milestone-2.jpg" data-clip="milestone-2" data-mp4="../media/beats/milestone-2.mp4" data-mp4-small="../media/beats/milestone-2-s.mp4" data-src="../media/beats/milestone-2.webm" data-src-small="../media/beats/milestone-2-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/milestone-3.jpg" data-clip="milestone-3" data-mp4="../media/beats/milestone-3.mp4" data-mp4-small="../media/beats/milestone-3-s.mp4" data-src="../media/beats/milestone-3.webm" data-src-small="../media/beats/milestone-3-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/milestone-desert.jpg" data-clip="milestone-desert" data-mp4="../media/beats/milestone-desert.mp4" data-mp4-small="../media/beats/milestone-desert-s.mp4" data-src="../media/beats/milestone-desert.webm" data-src-small="../media/beats/milestone-desert-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/recap-1.jpg" data-clip="recap-1" data-mp4="../media/beats/recap-1.mp4" data-mp4-small="../media/beats/recap-1-s.mp4" data-src="../media/beats/recap-1.webm" data-src-small="../media/beats/recap-1-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/recap-2.jpg" data-clip="recap-2" data-mp4="../media/beats/recap-2.mp4" data-mp4-small="../media/beats/recap-2-s.mp4" data-src="../media/beats/recap-2.webm" data-src-small="../media/beats/recap-2-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/valentine-2.jpg" data-clip="valentine-2" data-mp4="../media/beats/valentine-2.mp4" data-mp4-small="../media/beats/valentine-2-s.mp4" data-src="../media/beats/valentine-2.webm" data-src-small="../media/beats/valentine-2-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/valentine-3.jpg" data-clip="valentine-3" data-mp4="../media/beats/valentine-3.mp4" data-mp4-small="../media/beats/valentine-3-s.mp4" data-src="../media/beats/valentine-3.webm" data-src-small="../media/beats/valentine-3-s.webm"></video><video muted loop playsinline preload="none" data-poster="../media/beats/gr-holi.jpg" data-clip="gr-holi" data-mp4="../media/beats/gr-holi.mp4" data-mp4-small="../media/beats/gr-holi-s.mp4" data-src="../media/beats/gr-holi.webm" data-src-small="../media/beats/gr-holi-s.webm"></video></div></div></div>
+  </div>
+  <section class="scene hero" data-phone="hero" data-clip="gr-gift">
+    <p class="hero-kicker">PayZapp <i>· 2022 to now</i></p>
+    <h1>Growth &amp; Retention on PayZapp</h1>
+    <p class="hero-line">Every experiment built to bring people back, one screen at a time.</p>
+    <dl class="facts"><div><dt>Role</dt><dd>UX Designer to Senior UX Designer, 2022 to now</dd></div><div><dt>Company</dt><dd>Zeta, for HDFC Bank PayZapp</dd></div></dl>
+    <noscript><span class="phone beat-still hero-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-gift.jpg" alt=""></span></span></noscript>
+    <p class="scroll-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>Scroll</p>
+  </section>
+  <section class="scene statement" data-phone="low">
+    <p class="statement-text">The reel tells the story. This page is the work: every experiment built to give PayZapp users a reason to come back, from a treasure map to a love letter.</p>
+  </section>
+<section class="scene chapter" data-phone="low">
+    <div class="chapter-pin">
+      <p class="chapter-part">Part 1 of 5</p>
+      <h2>Island Adventure</h2>
+      <p class="chapter-line">A game for learning PayZapp: sail between islands, finish a task on each, and piece together a golden relic.</p>
+      <ul class="chapter-list"><li>Entry on the home</li><li>Choose a boat</li><li>The map</li><li>Progress</li><li>The relic</li></ul>
+    </div>
+  </section>
+<section class="scene beat is-left" data-clip="gr-isl-home" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">1.1<i> · Island Adventure</i></p>
+      <h2>It starts as a banner on the home.</h2>
+      <p>A cashback card sits above the everyday shortcuts. One tap leaves the banking app behind and opens onto the sea.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-isl-home.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-right" data-clip="gr-isl-boats" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">1.2<i> · Island Adventure</i></p>
+      <h2>First, choose a boat.</h2>
+      <p>Five boats to flick through before anything is asked of you. It is a small choice, and it makes the journey yours.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-isl-boats.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-left" data-clip="gr-isl-map" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">1.3<i> · Island Adventure</i></p>
+      <h2>Every island is a task.</h2>
+      <p>Set up UPI, link a card, pay a bill. Tap an island and the map glides to it and names its task. Locked islands open as you go.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-isl-map.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-right" data-clip="gr-isl-progress" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">1.4<i> · Island Adventure</i></p>
+      <h2>Each task returns a piece of the relic.</h2>
+      <p>The panel at the bottom counts the pieces found, and finished islands wear a tick. Coming back, you see at once what is left.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-isl-progress.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-left" data-clip="gr-isl-done" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">1.5<i> · Island Adventure</i></p>
+      <h2>Six pieces make one golden relic.</h2>
+      <p>The last island completes it and pays out the cashback. One screen sums up the journey: islands explored, pieces found, rupees earned.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-isl-done.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene chapter" data-phone="low">
+    <div class="chapter-pin">
+      <p class="chapter-part">Part 2 of 5</p>
+      <h2>Experiments without a release</h2>
+      <p class="chapter-line">Interfaces built in HTML and shown on top of PayZapp through MoEngage, to chosen users, with no app update.</p>
+      <ul class="chapter-list"><li>The gift box</li><li>The offer inside</li><li>First payment offer</li><li>Cashback</li></ul>
+    </div>
+  </section>
+<section class="scene beat is-right" data-clip="gr-gift" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">2.1<i> · Experiments without a release</i></p>
+      <h2>A gift arrives over the home.</h2>
+      <p>The home dims and an animated box appears with one line: you have unlocked an offer. It is built in Rive, so it moves like part of the app.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-gift.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-left" data-clip="gr-gift" data-phone="right" data-zoom="0.5,0.5,1.2,1.1">
+    <div class="beat-copy">
+      <p class="beat-count">2.2<i> · Experiments without a release</i></p>
+      <h2>Opening it is the whole interaction.</h2>
+      <p>One tap and the box gives up its offer: ₹20 cashback on a first payment, good for 24 hours, with two ways to use it right there.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-gift.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene numbers" data-phone="low">
+    <dl><div class="number"><dt>more activation among users who were shown the gift box</dt><dd>+<span data-count="4">4</span>%</dd></div></dl>
+  </section>
+<section class="scene beat is-right" data-clip="gr-fto-home" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">2.3<i> · Experiments without a release</i></p>
+      <h2>The offer follows you home.</h2>
+      <p>For anyone who has not paid yet, a small card floats over the home with the same ₹20. It sits clear of the shortcuts but never out of sight.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-fto-home.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-left" data-clip="gr-fto-pay" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">2.4<i> · Experiments without a release</i></p>
+      <h2>And into the payment itself.</h2>
+      <p>The reminder rides along on the amount screen, so the reason to finish is in view at the moment of paying.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-fto-pay.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-right" data-clip="gr-fto-done" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">2.5<i> · Experiments without a release</i></p>
+      <h2>The reward lands on the receipt.</h2>
+      <p>The success screen confirms the payment and the cashback card arrives on top of it. First payment made, promise kept, on the same screen.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-fto-done.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene chapter" data-phone="low">
+    <div class="chapter-pin">
+      <p class="chapter-part">Part 3 of 5</p>
+      <h2>IPL and the festivals</h2>
+      <p class="chapter-line">PayZapp sponsored the IPL, and for a season the whole app played cricket.</p>
+      <ul class="chapter-list"><li>Opening the app</li><li>Home</li><li>Paying</li><li>Leaderboard</li><li>Referrals</li><li>Festivals</li></ul>
+    </div>
+  </section>
+<section class="scene beat is-left" data-clip="gr-ipl-open" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">3.1<i> · IPL and the festivals</i></p>
+      <h2>It begins before the app has opened.</h2>
+      <p>Tap the icon and the splash screen is the first thing to have changed for the season, before the home has even loaded.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-ipl-open.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-right" data-clip="gr-ipl-home" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">3.2<i> · IPL and the festivals</i></p>
+      <h2>The home joins in.</h2>
+      <p>The top of the home becomes a stadium, with three messages to swipe through. Everything below it stays where people expect it.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-ipl-home.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-left" data-clip="gr-ipl-paid" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">3.3<i> · IPL and the festivals</i></p>
+      <h2>A payment scores runs.</h2>
+      <p>The success tick settles as usual, then the lower half of the screen turns into a scoreboard: six runs, with a line on how to score more.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-ipl-paid.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-right" data-clip="gr-ipl-board" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">3.4<i> · IPL and the festivals</i></p>
+      <h2>Runs add up on a leaderboard.</h2>
+      <p>Prizes sit at the top, daily, weekly and season tabs below them, and your own total is pinned where you can find it.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-ipl-board.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-left" data-clip="gr-ipl-refer" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">3.5<i> · IPL and the festivals</i></p>
+      <h2>Inviting a friend is part of the game.</h2>
+      <p>Refer and Score arrives as a letter with a bat and helmet beside it, and one button to share the invite.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-ipl-refer.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene reel" data-phone="low">
+    <div class="reel-pin">
+      <div class="reel-head">
+        <div>
+          <h2>One system, nine looks.</h2>
+          <p class="reel-lede">The slots built for IPL take new artwork for every festival. Nothing ships through the app store.</p>
+        </div>
+        <p class="reel-count" aria-hidden="true"><b>01</b><i>of 9</i></p>
+      </div>
+      <div class="reel-window" tabindex="0" role="group" aria-label="IPL and festival themes on PayZapp">
+        <ol class="reel-track">
+          <li class="reel-group"><p class="reel-label"><b>IPL season</b><i>5 moments</i></p><div class="reel-cards"><figure class="reel-card"><img src="../media/growth/ipl-open.jpg" alt="" loading="lazy" width="480" height="1040"><figcaption><i>01</i>Opening the app</figcaption></figure><figure class="reel-card"><img src="../media/growth/ipl-home.jpg" alt="" loading="lazy" width="480" height="1040"><figcaption><i>02</i>Home</figcaption></figure><figure class="reel-card"><img src="../media/growth/ipl-paid.jpg" alt="" loading="lazy" width="480" height="1040"><figcaption><i>03</i>Payment success</figcaption></figure><figure class="reel-card"><img src="../media/growth/ipl-board.jpg" alt="" loading="lazy" width="480" height="1040"><figcaption><i>04</i>Leaderboard</figcaption></figure><figure class="reel-card"><img src="../media/growth/ipl-refer.jpg" alt="" loading="lazy" width="480" height="1040"><figcaption><i>05</i>Refer and score</figcaption></figure></div></li>
+          <li class="reel-group is-setup"><p class="reel-label"><b>Festivals</b><i>4 themes, same slots</i></p><div class="reel-cards"><figure class="reel-card"><img src="../media/growth/rakhi.jpg" alt="" loading="lazy" width="480" height="1040"><figcaption><i>06</i>Raksha Bandhan</figcaption></figure><figure class="reel-card"><img src="../media/growth/ganesh.jpg" alt="" loading="lazy" width="480" height="1040"><figcaption><i>07</i>Ganesh Chaturthi</figcaption></figure><figure class="reel-card"><img src="../media/growth/christmas.jpg" alt="" loading="lazy" width="480" height="1040"><figcaption><i>08</i>Christmas</figcaption></figure><figure class="reel-card"><img src="../media/growth/diwali.jpg" alt="" loading="lazy" width="480" height="1040"><figcaption><i>09</i>Diwali</figcaption></figure></div></li>
+        </ol>
+      </div>
+      <div class="reel-bar" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+<section class="scene beat is-right" data-clip="gr-festive" data-phone="left" data-zoom="0.5,0.2,1.4,1.1">
+    <div class="beat-copy">
+      <p class="beat-count">3.6<i> · IPL and the festivals</i></p>
+      <h2>Christmas, without a release.</h2>
+      <p>The same slots take new artwork: a greeting where Spotlight sits, a tree and gifts on either side. Nothing else on the home moves.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-festive.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene chapter" data-phone="low">
+    <div class="chapter-pin">
+      <p class="chapter-part">Part 4 of 5</p>
+      <h2>Milestone Offers</h2>
+      <p class="chapter-line">Fifteen UPI payments drawn as a journey along a map, this time built into the app itself.</p>
+      <ul class="chapter-list"><li>Entry</li><li>Moving along the map</li><li>How far to go</li><li>Themes</li></ul>
+    </div>
+  </section>
+<section class="scene beat is-left" data-clip="milestone-1" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">4.1<i> · Milestone Offers</i></p>
+      <h2>It starts as one card on the home.</h2>
+      <p>Tap it and a globe spins up, the title lands, and the camera glides down onto the road.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/milestone-1.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-right" data-clip="milestone-2" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">4.2<i> · Milestone Offers</i></p>
+      <h2>Every payment moves you one stop.</h2>
+      <p>The marker completes with a drawn tick, the road traces forward, and the camera follows on the same curve.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/milestone-2.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-left" data-clip="milestone-3" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">4.3<i> · Milestone Offers</i></p>
+      <h2>One line always answers “how far?”</h2>
+      <p>First reward in 3 payments. Earning reward on this payment. All rewards earned. The strip above the button changes at every stop, so nobody has to count.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/milestone-3.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-right" data-clip="milestone-desert" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">4.4<i> · Milestone Offers</i></p>
+      <h2>The world can change with the campaign.</h2>
+      <p>Desert shares the road, the rules and the motion with the original green. A new theme is a new set of drawings.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/milestone-desert.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene numbers" data-phone="low">
+    <dl><div class="number"><dt>of users reached a fifth UPI payment without Milestone Offers</dt><dd><span data-count="5">5</span>%</dd></div><div class="number"><dt>reached it with them</dt><dd><span data-count="33">33</span>%</dd></div></dl>
+  </section>
+<section class="scene chapter" data-phone="low">
+    <div class="chapter-pin">
+      <p class="chapter-part">Part 5 of 5</p>
+      <h2>Built with AI, shipped by the team</h2>
+      <p class="chapter-line">With AI writing the code, the design team builds these itself and ships them through MoEngage.</p>
+      <ul class="chapter-list"><li>Year-end recap</li><li>Valentine's letter</li><li>Holi gift</li></ul>
+    </div>
+  </section>
+<section class="scene beat is-left" data-clip="recap-1" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">5.1<i> · Built with AI</i></p>
+      <h2>A recap that opens like a book.</h2>
+      <p>One button starts it. The cover lifts, the first page settles, and the first question is already waiting.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/recap-1.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-right" data-clip="recap-2" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">5.2<i> · Built with AI</i></p>
+      <h2>Guess first, then the real number.</h2>
+      <p>Each page asks about your own year: how much you moved, where you shopped most. Answer, and the page shows what really happened.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/recap-2.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-left" data-clip="valentine-2" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">5.3<i> · Built with AI</i></p>
+      <h2>A Valentine that waits to be opened.</h2>
+      <p>An envelope arrives with your name on it. Nothing happens until you tap it, which is what makes it feel like a letter.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/valentine-2.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-right" data-clip="valentine-3" data-phone="left">
+    <div class="beat-copy">
+      <p class="beat-count">5.4<i> · Built with AI</i></p>
+      <h2>The letter earns the offer.</h2>
+      <p>It opens with your name and your own numbers. The product comes last, chosen from how you actually spend.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/valentine-3.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+<section class="scene beat is-left" data-clip="gr-holi" data-phone="right">
+    <div class="beat-copy">
+      <p class="beat-count">5.5<i> · Built with AI</i></p>
+      <h2>A Holi gift, addressed by name.</h2>
+      <p>A greeting with your name on it opens into a letter with one offer inside, picked for the person reading it.</p>
+    </div>
+    <noscript><span class="phone beat-still"><span class="screen"><img class="poster-still" src="../media/beats/gr-holi.jpg" alt="" loading="lazy"></span></span></noscript>
+  </section>
+  <div class="scene story-end" data-phone="exit"></div>
+</div>
+<section class="decisions">
+  <div class="decisions-pin">
+    <h2>Four decisions<br>behind it</h2>
+    <ol class="decisions-track">
+<li class="decision"><span class="decision-number">01</span><h3>Ship where nothing blocks you.</h3><p>An interface shown through MoEngage reaches users without a release, so an idea can be tested in days.</p></li>
+<li class="decision"><span class="decision-number">02</span><h3>Build the system, then the theme.</h3><p>IPL was designed as a set of slots. Every festival after it needed artwork and configuration, not development.</p></li>
+<li class="decision"><span class="decision-number">03</span><h3>Make progress something you can see.</h3><p>Islands, runs and a road all turn a count of payments into a place you are moving through.</p></li>
+<li class="decision"><span class="decision-number">04</span><h3>Speak to one person.</h3><p>The gift, the recap and the letters each carry one offer chosen for the reader, not a list to compare.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="live" aria-labelledby="live-title">
+  <div class="live-copy">
+    <h2 id="live-title">Now you drive.</h2>
+    <p class="lede">These are the real prototypes, not recordings. Pick a starting point and tap through it.</p>
+    <div class="live-scenes"><button type="button" data-scene="island">Island Adventure</button><button type="button" data-scene="gift" aria-current="true">Gift box</button><button type="button" data-scene="fto">First payment offer</button><button type="button" data-scene="ipl">IPL</button><button type="button" data-scene="festive">Diwali</button><button type="button" data-scene="milestone">Milestone Offers</button><button type="button" data-scene="recap">Recap</button><button type="button" data-scene="valentine">Valentine</button><button type="button" data-scene="holi">Holi</button></div>
+    <p class="live-links"><button class="restart" type="button">Restart</button><a class="open-flow" href="https://vibhoresinghal.com/flows/rive-box.html?scene=gift" target="_blank" rel="noopener">Open full screen<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></p>
+    <p class="live-note">Names, amounts and offers in these prototypes are sample data.</p>
+  </div>
+  <div class="live-stage"><div class="phone" style="--w:412;--h:915"><div class="screen"><img class="poster-still" src="../media/beats/gr-gift.jpg" alt="Gift box prototype" loading="lazy"></div></div><a class="live-open" href="https://vibhoresinghal.com/flows/rive-box.html?scene=gift" target="_blank" rel="noopener">Open the prototype<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></div>
+</section>
+<a class="next" href="../milestone-offers/" style="--accent:#7dc66b"><span class="next-label">One of these in full</span><span class="next-title">Milestone offers<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></span><span class="next-line">Fifteen payments, drawn as a journey.</span></a>
+<script type="application/json" id="flow-data">{"width":412,"height":915,"first":"gift","scenes":[{"id":"island","title":"Island Adventure","embed":"https://vibhoresinghal.com/flows/island.html?scene=first&embed=1","open":"https://vibhoresinghal.com/flows/island.html?scene=first"},{"id":"gift","title":"Gift box","embed":"https://vibhoresinghal.com/flows/rive-box.html?scene=gift&embed=1","open":"https://vibhoresinghal.com/flows/rive-box.html?scene=gift"},{"id":"fto","title":"First payment offer","embed":"https://vibhoresinghal.com/flows/fto.html?scene=pip&embed=1","open":"https://vibhoresinghal.com/flows/fto.html?scene=pip"},{"id":"ipl","title":"IPL","embed":"https://vibhoresinghal.com/flows/prototypes/ipl-payzapp/index.html?scene=splash&embed=1","open":"https://vibhoresinghal.com/flows/prototypes/ipl-payzapp/index.html?scene=splash"},{"id":"festive","title":"Diwali","embed":"https://vibhoresinghal.com/flows/festive.html?scene=diwali&embed=1","open":"https://vibhoresinghal.com/flows/festive.html?scene=diwali"},{"id":"milestone","title":"Milestone Offers","embed":"https://vibhoresinghal.com/flows/milestone.html?scene=first&embed=1","open":"https://vibhoresinghal.com/flows/milestone.html?scene=first"},{"id":"recap","title":"Recap","embed":"https://vibhoresinghal.com/flows/prototypes/payzapp-recap-2026/index.html?scene=intro&theme=christmas&embed=1","open":"https://vibhoresinghal.com/flows/prototypes/payzapp-recap-2026/index.html?scene=intro&theme=christmas"},{"id":"valentine","title":"Valentine","embed":"https://vibhoresinghal.com/flows/prototypes/valentine-payzapp/index.html?scene=first&embed=1","open":"https://vibhoresinghal.com/flows/prototypes/valentine-payzapp/index.html?scene=first"},{"id":"holi","title":"Holi","embed":"https://vibhoresinghal.com/flows/prototypes/holi-payzapp/index.html?scene=full&embed=1","open":"https://vibhoresinghal.com/flows/prototypes/holi-payzapp/index.html?scene=full"}]}</script>
+</main>
+<footer class="foot">
+  <p class="foot-line"><strong>Want the longer version?</strong> I'm happy to walk through any of this work.</p>
+  <p class="foot-actions"><a href="mailto:vibhoresinghal60@gmail.com">vibhoresinghal60@gmail.com</a><a href="https://www.linkedin.com/in/vibhoresinghal" target="_blank" rel="noopener">LinkedIn<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></p>
+</footer>
+<script src="../vendor/gsap.min.js" defer></script>
+<script src="../vendor/ScrollTrigger.min.js" defer></script>
+<script src="../site.js?v=26dbf39c" defer></script>
+<script>
+// The reel of themes travels sideways while the page scrolls down, and a counter keeps score.
+addEventListener('load', () => {
+  const reel = document.querySelector('.reel');
+  if (!reel || matchMedia('(prefers-reduced-motion: reduce)').matches || !document.documentElement.classList.contains('has-story')) return;
+  const view = reel.querySelector('.reel-window'), track = reel.querySelector('.reel-track');
+  const count = reel.querySelector('.reel-count'), figure = count.querySelector('b'), bar = reel.querySelector('.reel-bar i');
+  const cards = [...track.querySelectorAll('.reel-group:not(.is-home) .reel-card')];
+  const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+  reel.classList.add('is-live');
+  let x = 0, shown = 0;
+  const frame = () => {
+    const box = reel.getBoundingClientRect(), vh = innerHeight;
+    if (box.bottom > -vh * 0.2 && box.top < vh * 1.2) {
+      const progress = clamp(-box.top / (box.height - vh));
+      const pad = parseFloat(getComputedStyle(view).paddingLeft);
+      const travel = Math.max(0, track.scrollWidth - (view.clientWidth - pad * 2));
+      // A short hold at each end, so the first and the last screens get a moment of their own.
+      const target = clamp((progress - 0.06) / 0.86) * travel;
+      x += (target - x) * 0.14;
+      track.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
+      bar.style.transform = `scaleX(${(x / Math.max(1, travel)).toFixed(4)})`;
+      // The counter follows the screen at the left edge of the window.
+      const mark = view.getBoundingClientRect().left + pad + cards[0].offsetWidth * 0.7;
+      let nearest = 1, best = Infinity;
+      cards.forEach((card, index) => { const r = card.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mark); if (d < best) { best = d; nearest = index + 1; } });
+      if (x > travel - 4) nearest = cards.length;
+      if (nearest !== shown) { shown = nearest; figure.textContent = String(nearest).padStart(2, '0'); count.classList.toggle('is-setup', Boolean(cards[nearest - 1].closest('.is-setup'))); }
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+});
+</script>
+</body>
+</html>
