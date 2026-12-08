@@ -653,7 +653,9 @@
       // A short hold at each end, so the first and the last screens get a moment of their own.
       gsap.to(track, {x: () => -travel, ease: t => clamp((t - 0.06) / 0.86), onUpdate: mark, scrollTrigger: {trigger: reel, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true, onRefreshInit: size}});
     }
-    for (const el of document.querySelectorAll('.live-copy > *, .live-stage')) gsap.from(el, {y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: {trigger: el, start: 'top 90%', once: true}});
+    // The section arrives as one, a beat apart from top to bottom. Each piece used to wait for its own top to pass 90%
+    // of the window, so the last line could sit below that mark, unseen, with the section centred on a short screen.
+    [...document.querySelectorAll('.live-copy > *, .live-stage')].forEach((el, order) => gsap.from(el, {y: 50, opacity: 0, duration: 1, delay: Math.min(order, 5) * 0.06, ease: 'power3.out', scrollTrigger: {trigger: el.closest('.live'), start: 'top 72%', once: true}}));
     const next = document.querySelector('.next-title');
     if (next) gsap.from([...next.parentElement.children], {y: 16, opacity: 0, stagger: 0.05, duration: 0.6, ease: 'power3.out', scrollTrigger: {trigger: '.next', start: 'top 80%', once: true}});
   }
@@ -725,45 +727,227 @@
     const data = JSON.parse(dataNode.textContent);
     const phone = live.querySelector('.phone');
     const screen = phone.querySelector('.screen');
+    const poster = screen.querySelector('.poster-still');
     const openLink = live.querySelector('.open-flow');
-    const chips = [...live.querySelectorAll('.live-scenes button')];
+    const openButton = live.querySelector('.live-open');
+    const picks = [...live.querySelectorAll('.live-scenes button')];
+    // What covers the phone while a prototype loads: the name of the starting point and how far along it is.
+    const veil = document.createElement('div');
+    veil.className = 'live-veil';
+    veil.setAttribute('aria-hidden', 'true');
+    veil.innerHTML = '<b></b><span><i></i></span>';
+    screen.append(veil);
     let current = data.first;
     let frame = null;
     let near = false;
+    let run = 0, poll = 0, startedAt = 0, shownProgress = '';
     const scene = id => data.scenes.find(item => item.id === id) || data.scenes[0];
     const fit = () => { if (frame) frame.style.transform = `scale(${screen.clientWidth / data.width})`; };
     new ResizeObserver(fit).observe(screen);
 
+    // Loading ahead. A prototype fetches every one of its images before it starts (tens of megabytes for some), so a
+    // first press used to mean a long wait. While the section is on screen the files of the other starting points
+    // are fetched quietly, one prototype at a time, so that a press finds them already on the machine. Nothing is
+    // run or drawn: the files are read to the end and dropped, which is enough for the browser to keep them.
+    const net = navigator.connection;
+    const mayWarm = 'fetch' in window && 'AbortController' in window && !(net && (net.saveData || /2g|3g/.test(net.effectiveType || '')));
+    const fileOf = id => new URL(scene(id).embed, location.href).pathname;
+    const warmed = new Set();   // prototype files whose assets are on the machine
+    let queue = [], busy = null, paused = true, reach = false, opened = false;
+    const pull = async (url, signal, text) => {
+      const response = await fetch(url, {signal, priority: 'low'});
+      if (!response.ok) return '';
+      if (text) return response.text();
+      const reader = response.body && response.body.getReader();
+      if (!reader) { await response.arrayBuffer(); return ''; }
+      while (!(await reader.read()).done);
+      return '';
+    };
+    const warm = async (id, signal) => {
+      const page = new URL(scene(id).embed, location.href);
+      const files = new Set(), styles = [], scripts = [];
+      const add = (ref, base) => { try { const url = new URL(ref, base); if (url.origin === page.origin) files.add(url.href); } catch (error) {} };
+      let list = '';
+      const read = async at => {
+        const markup = await pull(at, signal, true);
+        for (const [, ref] of markup.matchAll(/<(?:script|link|img|source)\b[^>]*?\b(?:src|href)="([^"#]+)"/g)) {
+          if (/-loader\.js/.test(ref)) list = ref;
+          else if (/\.css(\?|$)/.test(ref)) styles.push(new URL(ref, at));
+          else if (/\.m?js(\?|$)/.test(ref)) scripts.push(new URL(ref, at));
+          else add(ref, at);
+        }
+        return markup;
+      };
+      const html = await read(page);
+      if (list) {
+        // The prototype's own list of what it needs before it can start.
+        const found = (await pull(new URL(list, page), signal, true)).match(/prototypeAssets=(\{[\s\S]*?\});/);
+        if (found) { const assets = JSON.parse(found[1]); for (const image of assets.images || []) add(image, page); if (assets.script) add(assets.script, page); }
+        for (const script of scripts) add(script.href, page);
+      } else {
+        // The prototypes built another way fetch a list of their files from their script (IPL), or run in a page of
+        // their own inside the first (the letter-style ones). Only files they name are asked for: a guess that
+        // misses would put an error in the console.
+        if (/id="experience"/.test(html)) await read(new URL('experience.html', page));
+        for (const script of scripts) {
+          add(script.href, page);
+          if (script.origin !== page.origin) continue;
+          for (const [, , name] of (await pull(script, signal, true)).matchAll(/fetch\((["'])([\w-]+\.json)/g)) {
+            try { const listed = JSON.parse(await pull(new URL(name, page), signal, true)); for (const ref of Array.isArray(listed) ? listed : Object.keys(listed)) if (typeof ref === 'string' && /\.\w{2,5}$/.test(ref)) add(ref, page); }
+            catch (error) { if (signal.aborted) throw error; }
+          }
+        }
+      }
+      for (const url of styles) {
+        for (const [, ref] of (await pull(url, signal, true)).matchAll(/url\(\s*['"]?([^'")]+?)['"]?\s*\)/g)) if (!ref.startsWith('data:')) add(ref, url);
+      }
+      const todo = [...files];
+      let next = 0;
+      await Promise.all(Array.from({length: 6}, async () => {
+        while (next < todo.length) await pull(todo[next++], signal).catch(error => { if (signal.aborted) throw error; });
+      }));
+    };
+    const pump = () => {
+      if (!mayWarm || paused || busy || !reach) return;
+      while (queue.length && warmed.has(fileOf(queue[0]))) queue.shift();
+      // Until the first prototype is showing, only its own files are fetched.
+      if (!queue.length || (!opened && queue[0] !== data.first)) return;
+      const id = queue[0], control = busy = new AbortController();
+      warm(id, control.signal).then(() => { warmed.add(fileOf(id)); }, () => { if (!control.signal.aborted) queue = queue.filter(item => item !== id); }).then(() => { if (busy === control) busy = null; pump(); });
+    };
+    const hold = () => { paused = true; if (busy) { busy.abort(); busy = null; } };
+    const resume = () => { paused = false; pump(); };
+    // The pointer resting on a card is a fair sign of what comes next: its files go to the front.
+    const prefer = id => {
+      if (!mayWarm || warmed.has(fileOf(id)) || queue[0] === id) return;
+      queue = [id, ...queue.filter(item => item !== id)];
+      if (busy) { busy.abort(); busy = null; }
+      pump();
+    };
+
+    const setProgress = value => {
+      const text = value === null ? 'unsure' : clamp(value).toFixed(2);
+      if (text === shownProgress) return;
+      shownProgress = text;
+      live.classList.toggle('is-unsure', value === null);
+      if (value !== null) live.style.setProperty('--live-progress', text);
+    };
+    // How far along the prototype is. Each one shows its own loading screen while it fetches; this reads that screen
+    // (the prototypes are on this site) so the page can show the real figure and step aside the moment the prototype
+    // is ready. Waiting for the frame's load event instead left the old picture up with no sign of life.
+    // The loading screens differ by prototype: these are the ones in use. One counts while it can be seen.
+    const loaderIn = doc => {
+      const el = doc.querySelector('#prototype-loader, #loading, #preloader, #loader-overlay');
+      if (!el || el.hidden) return null;
+      const style = doc.defaultView.getComputedStyle(el);
+      return style.display === 'none' || style.visibility === 'hidden' || +style.opacity < 0.1 ? null : el;
+    };
+    const status = () => {
+      try {
+        const doc = frame.contentDocument;
+        if (!doc || !doc.body || doc.location.href === 'about:blank' || doc.readyState === 'loading') return {progress: 0};
+        // The letter-style prototypes run inside a frame of their own, which has the loading screen.
+        const inner = doc.querySelector('iframe'), within = inner && inner.contentDocument;
+        if (within && (within.location.href === 'about:blank' || within.readyState === 'loading' || !within.body)) return {progress: null};
+        const loader = loaderIn(doc) || (within && loaderIn(within));
+        if (loader) {
+          // A button to press on it ("Try again") means it has given up: show it, that button is the way forward.
+          if (loader.dataset.state === 'error' || loader.querySelector('button:not([hidden])')) return {ready: true};
+          const bar = loader.querySelector('progress');
+          return {progress: bar ? bar.value / (bar.max || 100) : null};
+        }
+        if (doc.body.classList.contains('prototype-loading')) return {progress: 1};
+        return {ready: true};
+      } catch (error) { return {foreign: true, progress: null}; }
+    };
+    const reveal = () => {
+      clearTimeout(poll);
+      phone.classList.add('is-live');
+      live.dataset.state = 'live';
+      opened = true;
+      warmed.add(fileOf(current));
+      resume();
+    };
+    const watch = mine => {
+      if (mine !== run || !frame) return;
+      const now = status();
+      // Half a minute with nothing to show: step aside anyway, so whatever the prototype has to say can be seen.
+      if (now.ready || performance.now() - startedAt > 30000) { reveal(); return; }
+      setProgress(now.progress);
+      poll = setTimeout(() => watch(mine), 60);
+    };
+
     const load = id => {
-      current = scene(id).id;
-      openLink.href = scene(current).open;
-      live.querySelector('.live-open').href = scene(current).open;
-      for (const chip of chips) chip.toggleAttribute('aria-current', chip.dataset.scene === current);
-      frame?.remove();
+      const next = scene(id), mine = ++run, old = frame;
+      current = next.id;
+      clearTimeout(poll);
+      openLink.href = next.open;
+      openButton.href = next.open;
+      for (const pick of picks) pick.toggleAttribute('aria-current', pick.dataset.scene === current);
       frame = null;
       phone.classList.remove('is-live');
-      if (!wide.matches || !near) return;
-      frame = document.createElement('iframe');
-      frame.title = 'Live prototype';
-      frame.width = data.width;
-      frame.height = data.height;
-      frame.allow = 'fullscreen';
-      frame.src = scene(current).embed;
-      frame.addEventListener('load', () => phone.classList.add('is-live'), {once: true});
-      screen.append(frame);
-      fit();
+      live.dataset.state = '';
+      if (!wide.matches || !near) { if (old) old.remove(); return; }
+      // The picture of where this starting point begins goes up at once; the prototype takes over when it is ready.
+      if (next.poster && poster.dataset.shows !== next.poster) { poster.dataset.shows = next.poster; poster.src = next.poster; }
+      veil.firstChild.textContent = next.title;
+      shownProgress = '';
+      setProgress(0);
+      live.dataset.state = 'loading';
+      hold();  // the connection belongs to the prototype being opened
+      startedAt = performance.now();
+      // Taking a running prototype down can hold the page for a moment (half a second for the gift box animation),
+      // so the card and the picture are painted first and the swap of frames comes after.
+      const swap = () => {
+        if (old) old.remove();
+        if (mine !== run) return;
+        frame = document.createElement('iframe');
+        frame.title = 'Live prototype';
+        frame.width = data.width;
+        frame.height = data.height;
+        frame.allow = 'fullscreen';
+        frame.src = next.embed;
+        frame.addEventListener('load', () => { if (mine === run && status().foreign) reveal(); }, {once: true});
+        screen.insertBefore(frame, veil);
+        fit();
+        watch(mine);
+      };
+      if (old) requestAnimationFrame(() => setTimeout(swap, 0)); else swap();
     };
-    for (const chip of chips) chip.addEventListener('click', () => {
+    const choose = pick => {
       // On a phone there is no room for a phone in a phone: open the flow itself.
-      if (!wide.matches) { location.href = scene(chip.dataset.scene).open; return; }
-      load(chip.dataset.scene);
-    });
+      if (!wide.matches) { location.href = scene(pick.dataset.scene).open; return; }
+      load(pick.dataset.scene);
+    };
+    let pressed = null, dwell = 0;
+    for (const pick of picks) {
+      // With a mouse the switch starts as the button goes down, not when it comes back up; the click that follows
+      // is then already spent. Touch and the keyboard arrive as a click.
+      pick.addEventListener('pointerdown', event => { if (event.pointerType !== 'mouse' || event.button !== 0 || !wide.matches) return; pressed = pick; choose(pick); });
+      pick.addEventListener('click', () => { if (pressed === pick) { pressed = null; return; } choose(pick); });
+      pick.addEventListener('pointerenter', event => { if (event.pointerType !== 'mouse' || !wide.matches || !near) return; clearTimeout(dwell); dwell = setTimeout(() => prefer(pick.dataset.scene), 120); });
+      pick.addEventListener('pointerleave', () => clearTimeout(dwell));
+    }
+    addEventListener('pointerup', () => setTimeout(() => { pressed = null; }, 0));
     live.querySelector('.restart').addEventListener('click', () => load(current));
     new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting) || near) return;
       near = true;
       load(current);
     }, {rootMargin: '300px'}).observe(live);
+    // Two screens out, the first prototype's files start to arrive, so it is ready by the time the reader is; the
+    // other starting points follow once it is showing. Scrolled well away again, the fetching stops.
+    let pictures = null;
+    new IntersectionObserver(entries => {
+      reach = entries[entries.length - 1].isIntersecting && wide.matches;
+      if (!reach) { if (busy) { busy.abort(); busy = null; } return; }
+      if (!pictures) {
+        pictures = data.scenes.filter(item => item.poster).map(item => { const image = new Image(); image.src = item.poster; if (image.decode) image.decode().catch(() => {}); return image; });
+        queue = [data.first, ...data.scenes.map(item => item.id).filter(id => id !== data.first)];
+        paused = false;
+      }
+      pump();
+    }, {rootMargin: '200% 0px'}).observe(live);
     wide.addEventListener('change', () => load(current));
 
     // A magnet: when scrolling slows down with the prototype within reach, the page pulls it to the middle with a
