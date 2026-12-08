@@ -924,6 +924,16 @@
     };
     let pressed = null, dwell = 0;
     for (const pick of picks) {
+      // The ripple of a press starts where the finger or pointer came down, on every screen.
+      pick.addEventListener('pointerdown', event => {
+        const box = pick.getBoundingClientRect();
+        pick.style.setProperty('--tap-x', `${event.clientX - box.left}px`);
+        pick.style.setProperty('--tap-y', `${event.clientY - box.top}px`);
+        pick.classList.remove('is-tapped');
+        void pick.offsetWidth;
+        pick.classList.add('is-tapped');
+      });
+      pick.addEventListener('animationend', event => { if (event.animationName === 'pick-ripple') pick.classList.remove('is-tapped'); });
       // With a mouse the switch starts as the button goes down, not when it comes back up; the click that follows
       // is then already spent. Touch and the keyboard arrive as a click.
       pick.addEventListener('pointerdown', event => { if (event.pointerType !== 'mouse' || event.button !== 0 || !wide.matches) return; pressed = pick; choose(pick); });

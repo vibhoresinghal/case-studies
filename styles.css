@@ -278,20 +278,55 @@ html.is-dark .road-bed { stroke: color-mix(in srgb, #e9f3a8 26%, var(--tint)); }
 }
 
 .live { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding: clamp(96px, 14vw, 180px) 0 0; }
-/* Starting points, as a numbered list in the page's own type, with a hairline under each. The chosen one takes the
-   accent: its number, a dot at the end of its row once the prototype is running, and while the prototype loads a
-   line that grows along its hairline. */
-.live-scenes { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 560px; margin-top: 26px; }
-.live-scenes button { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) 14px; align-items: center; min-height: 46px; padding: 0 6px 0 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; color: var(--ink); background: none; font: inherit; font-size: 15px; line-height: 1.3; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.pick-num { color: var(--muted); font-size: 12px; font-style: normal; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; transition: color 160ms ease; }
-.pick-title { transition: translate 240ms var(--ease-out); }
-/* The mark at the end of a row: an arrowhead that comes in on hover. */
-.pick-mark { justify-self: end; width: 7px; height: 7px; border: solid var(--muted); border-width: 1.5px 1.5px 0 0; rotate: 45deg; opacity: 0; translate: -6px 0; transition: opacity 180ms ease, translate 240ms var(--ease-out); }
-.live-scenes button:hover .pick-title, .live-scenes button:focus-visible .pick-title { translate: 4px 0; }
-.live-scenes button:hover .pick-mark, .live-scenes button:focus-visible .pick-mark { opacity: 1; translate: 0 0; }
-.live-scenes button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.live-scenes button::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--accent); opacity: 0; transform: scaleX(var(--live-progress, 0)); transform-origin: 0 50%; transition: transform 200ms linear, opacity 300ms ease; }
-@media (max-width: 899px) { .pick-mark { opacity: 0.7; translate: 0 0; } }
+/* Starting points, as chips: an emoji and a name, plain at rest (Vibhore's "option C", 8 December 2026). Each chip
+   has its own colour (--c: its campaign's, or the page's accent). Beside a prototype that runs in the page, the
+   chosen chip is a soft wash of that colour; while its prototype loads the wash fills in from the left as far as the
+   prototype has got. (A breathing dot at the end of the running chip was tried and dropped: Vibhore, "i dont like the running dot".) */
+.live-scenes { display: flex; flex-wrap: wrap; gap: 10px; max-width: 580px; margin-top: 28px; }
+.live-scenes button { --c: var(--accent);
+  /* At rest, soft-raised: a light top edge and a hairline shadow, no colour. */
+  --rest-top: color-mix(in srgb, var(--card) 70%, #fff); --rest-bottom: var(--card);
+  --rest-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.04), 0 1px 2px rgba(25, 30, 20, 0.07), 0 2px 6px rgba(25, 30, 20, 0.04);
+  /* Chosen: Vibhore's own settings from the chip playground (8 December 2026): a stroke that runs from very pale at the
+     top to a lighter shade of the colour at the bottom, a faint wash that deepens downwards, and the name in the colour. */
+  --on-fill-top: color-mix(in srgb, var(--c) 2%, #fff); --on-fill-bottom: color-mix(in srgb, var(--c) 16%, var(--card));
+  --on-stroke-top: color-mix(in srgb, var(--c), #fff 86%); --on-stroke-bottom: color-mix(in srgb, var(--c), #fff 32%);
+  --on-ink: color-mix(in srgb, var(--c) 79%, var(--ink));
+  position: relative; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px 0 12px; overflow: hidden; isolation: isolate; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: linear-gradient(180deg, var(--rest-top), var(--rest-bottom)); box-shadow: var(--rest-shadow); font: inherit; font-size: 15px; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color 180ms ease, color 180ms ease, translate 220ms var(--ease-out), scale 160ms var(--ease-out); }
+/* The same feel on the dark page: the chips are lit from above and the chosen one glows faintly in its colour. */
+html.is-dark .live-scenes button {
+  /* Vibhore's own values from the dark playground (https://claude.ai/artifact/QRs1VT7QP5CeBfhjCGkReE, 9 December
+     2026). Mixed into a solid base: the dark page's --card is see-through, and colour mixed into it glows. */
+  --base: color-mix(in srgb, var(--paper), #fff 2.5%);
+  --rest-top: color-mix(in srgb, var(--paper), #fff 11.5%); --rest-bottom: var(--base);
+  --rest-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.2);
+  --on-fill-top: color-mix(in srgb, var(--c) 7%, var(--base)); --on-fill-bottom: color-mix(in srgb, var(--c) 41%, var(--base));
+  --on-stroke-top: var(--c); --on-stroke-bottom: color-mix(in srgb, var(--c), var(--base) 40%);
+  --on-ink: color-mix(in srgb, var(--c) 45%, #fff); }
+.pick-emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 18px; font-style: normal; line-height: 1; }
+.pick-title { position: relative; }
+.pick-mark { display: none; }
+/* The wash, drawn as a layer under the text so that it can grow with the loading. */
+.live-scenes button::before { content: ''; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--c) 15%, transparent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 240ms var(--ease-out); }
+.live-scenes button > * { position: relative; }
+/* Pressing: the chip sinks a little into the page, and a ripple of its colour spreads from the finger or pointer
+   (site.js sets --tap-x and --tap-y and the is-tapped class). */
+.live-scenes button:active { scale: 0.96; translate: 0 1px; transition-duration: 90ms; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12); }
+.live-scenes button::after { content: ''; position: absolute; left: var(--tap-x, 50%); top: var(--tap-y, 50%); z-index: -1; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: color-mix(in srgb, var(--c) 30%, transparent); opacity: 0; pointer-events: none; }
+.live-scenes button.is-tapped::after { animation: pick-ripple 620ms var(--ease-out); }
+@keyframes pick-ripple { 0% { opacity: 1; scale: 0; } 100% { opacity: 0; scale: 26; } }
+.pick-emoji { transition: rotate 380ms cubic-bezier(0.34, 1.56, 0.64, 1), scale 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.pick-title { transition: translate 300ms var(--ease-out); }
+.live-scenes button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (hover: hover) { 
+  /* Hovering: the chip rises a pixel and its edge catches its colour; the emoji leans in with a little spring and
+     the name makes room. No shadow changes: the shadow stays the plain one (Vibhore, 8 December 2026). */
+  .live-scenes button:hover { border-color: color-mix(in srgb, var(--c) 45%, var(--line)); translate: 0 -1px; }
+  .live-scenes button:hover .pick-emoji { scale: 1.14; rotate: -10deg; }
+  .live-scenes button:hover .pick-title { translate: 2px 0; }
+  .live-scenes button:active .pick-emoji { scale: 0.92; rotate: 0deg; }
+}
+@keyframes pick-pop { 40% { scale: 1.28; rotate: -8deg; } 70% { scale: 0.94; rotate: 3deg; } }
 .restart { min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--card); font: inherit; font-size: 14px; cursor: pointer; transition: border-color 180ms ease, background 180ms ease; }
 .restart:hover { border-color: color-mix(in srgb, var(--ink) 32%, transparent); }
 /* While a prototype loads, the picture of its first screen stands in under a white fade, with the name of the
@@ -307,8 +342,8 @@ html.is-dark .live-veil i { background: #ece9e1; }
 .live[data-state="loading"] .live-veil { opacity: 1; transition-delay: 220ms; }
 .live.is-unsure .live-veil i { width: 40%; transform: none; animation: live-slide 900ms ease-in-out infinite alternate; }
 @keyframes live-slide { from { translate: -20% 0; } to { translate: 170% 0; } }
-@media (prefers-reduced-motion: reduce) { .pick-title, .pick-mark { transition: none; } .live .pick-mark, .live.is-unsure .live-veil i, .live.is-unsure .live-scenes button::after { animation: none !important; } }
-@keyframes live-pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .live-scenes button, .live-scenes button::before, .pick-emoji, .pick-title { transition: none; } .live-scenes button.is-tapped::after { animation: none; } .live .pick-mark, .live .pick-emoji, .live.is-unsure .live-veil i, .live.is-unsure .live-scenes button::before { animation: none !important; } }
+@keyframes live-pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c, var(--accent)) 25%, transparent); } }
 .live-stage .poster-still { transition: none; }
 .live-stage .phone.is-live .poster-still { transition: opacity 300ms ease; }
 .live-stage .phone:not(.is-live) iframe { pointer-events: none; transition: none; }
@@ -326,16 +361,13 @@ html.is-dark .live-veil i { background: #ece9e1; }
   .live { min-height: 100svh; padding-bottom: clamp(32px, 5svh, 64px); }
   .live-stage .phone { width: min(100%, calc((100svh - 112px) * var(--w) / var(--h)), 420px); }
   .restart { display: inline-block; }
-  .live-scenes:not(.is-two) { max-width: 340px; }  /* a short list keeps its rows short */
-  .live-scenes.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; column-gap: 32px; }
-  /* Only beside a prototype that runs in the page does one of them count as chosen. */
-  .live-scenes button[aria-current] { font-weight: 500; }
-  .live-scenes button[aria-current] .pick-num { color: var(--accent); }
-  .live-scenes button[aria-current] .pick-title { translate: none; }
-  .live-scenes button[aria-current] .pick-mark { width: 7px; height: 7px; border: 0; border-radius: 50%; background: var(--accent); rotate: none; translate: none; opacity: 0.35; }
-  .live[data-state="live"] .live-scenes button[aria-current] .pick-mark { opacity: 1; animation: live-pulse 2.2s ease-in-out infinite; }
-  .live[data-state="loading"] .live-scenes button[aria-current]::after { opacity: 1; }
-  .live.is-unsure[data-state="loading"] .live-scenes button[aria-current]::after { width: 40%; transform: none; animation: live-slide 900ms ease-in-out infinite alternate; }
+  /* Only beside a prototype that runs in the page does one of them count as chosen. On a phone every chip opens its
+     flow full screen, so none is marked. */
+  .live-scenes button[aria-current] { padding: 0 15.5px 0 11.5px; border: 1.5px solid transparent; background: linear-gradient(180deg, var(--on-fill-top), var(--on-fill-bottom)) padding-box, linear-gradient(180deg, var(--on-stroke-top), var(--on-stroke-bottom)) border-box; color: var(--on-ink); font-weight: 500; }
+  .live-scenes button[aria-current] .pick-emoji { animation: pick-pop 520ms var(--ease-out); }
+  /* While its prototype loads, a deeper wash sweeps across the chosen chip as far as the prototype has got. */
+  .live[data-state="loading"] .live-scenes button[aria-current]::before { transform: scaleX(var(--live-progress, 0)); transition: transform 200ms linear; }
+  .live.is-unsure[data-state="loading"] .live-scenes button[aria-current]::before { width: 40%; transform: none; animation: live-slide 900ms ease-in-out infinite alternate; }
   .live-open { display: none; }
 }
 
