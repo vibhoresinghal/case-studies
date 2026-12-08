@@ -471,7 +471,13 @@
         gsap.from(rig, {y: innerHeight * 0.35, autoAlpha: 0, rotate: -6, duration: 1.4, ease: 'power4.out', delay: 0.15});
 
         const hero = story.querySelector('.hero');
-        gsap.to([...hero.children], {y: -90, autoAlpha: 0, stagger: 0.04, ease: 'none', scrollTrigger: {trigger: hero, start: 'top top', end: '55% top', scrub: 0.4}});
+        // The start is spelled out. Left to read it from the page, a load that begins part-way down (a refresh, or coming
+        // back to the page) caught the title mid entrance, still invisible, and returned it to that on the way back up.
+        // One tween per line, each a few pixels of scroll behind the one above, in place of a single staggered tween.
+        [...hero.children].forEach((line, index) => {
+          const top = () => story.offsetTop + hero.offsetTop + index * 16;
+          gsap.fromTo(line, {y: 0, autoAlpha: 1}, {y: -90, autoAlpha: 0, ease: 'none', immediateRender: false, scrollTrigger: {start: top, end: () => top() + hero.offsetHeight * 0.5, scrub: 0.4, invalidateOnRefresh: true}});
+        });
 
         // The opening paragraph lights up word by word.
         const statement = story.querySelector('.statement-text');
