@@ -71,29 +71,35 @@
   .strip { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); padding-right: 44px; }
   
 }
-/* Several phones at once: side by side, never touching, each at its own height. As the page scrolls they arrive one
-   after another, travel at slightly different speeds and settle; every one plays its own clip. */
+/* Two phones at once, large enough that neither fits on screen. The first rises from below and runs off the bottom
+   edge; the second hangs from above and runs off the top. They never touch each other or the text, and as the page
+   scrolls they pass in opposite directions, so each shows more of itself. */
 .lineup { padding: clamp(40px, 6vw, 80px) 0; }
 .lineup-copy h2 { margin-top: 14px; font-size: clamp(28px, 3.2vw, 46px); line-height: 1.06; }
 .lineup-lede { margin-top: 16px; color: color-mix(in srgb, var(--ink) 78%, var(--tint)); font-size: clamp(15px, 1.25vw, 18px); line-height: 1.55; }
-.lineup-stage { --lg: clamp(20px, 3.2vw, 48px); display: flex; justify-content: center; gap: var(--lg); margin: 32px 0 0; padding: 0; list-style: none; }
-.lineup-item { flex: none; width: min(calc((100% - (var(--n) - 1) * var(--lg)) / var(--n)), 240px); }
-.lineup-item .phone { width: 100%; }
-.lineup-step { margin-top: 18px; font-size: 15px; font-weight: 500; line-height: 1.3; }
+.lineup-stage { --lg: clamp(20px, 3.4vw, 52px); display: flex; justify-content: center; gap: var(--lg); margin: 32px 0 0; padding: 0; list-style: none; }
+.lineup-item { display: flex; flex: none; flex-direction: column; gap: 18px; width: min(calc((100% - var(--lg)) / 2), 260px); }
+.lineup-item .phone { flex: none; width: 100%; }
+.lineup-step { font-size: 16px; font-weight: 500; line-height: 1.3; }
 .lineup-step i { display: block; margin-bottom: 3px; color: var(--muted); font-size: 12px; font-style: normal; font-weight: 400; font-variant-numeric: tabular-nums; }
-.lineup-note { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.45; }
-.lineup.is-live { min-height: 215svh; padding: 0; }
-.lineup.is-live .lineup-pin { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 350px) minmax(0, 1fr); align-items: center; gap: clamp(36px, 6vw, 96px); height: 100svh; }
-.lineup.is-live .lineup-stage { align-items: center; height: 100%; margin: 0; }
-.lineup.is-live .lineup-item { width: min(calc((100% - (var(--n) - 1) * var(--lg)) / var(--n)), calc((100svh - 330px) * 720 / 1560), 250px); will-change: transform, opacity; }
+.lineup-note { margin-top: 5px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.lineup.is-live { min-height: 230svh; padding: 0; }
+.lineup.is-live .lineup-pin { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 370px) minmax(0, 1fr); align-items: center; gap: clamp(28px, 4vw, 60px); height: 100svh; margin: 0 calc(50% - 50vw); padding: 0 calc(50vw - 50%); overflow: clip; }
+.lineup.is-live .lineup-stage { align-self: stretch; height: 100svh; margin: 0; }
+.lineup.is-live .lineup-item { width: min(calc((100% - var(--lg)) / 2), 43svh); will-change: transform, opacity; }
+.lineup.is-live .lineup-item:nth-child(odd) { align-self: flex-start; margin-top: 15svh; }
+.lineup.is-live .lineup-item:nth-child(odd) .lineup-cap { order: -1; }
+.lineup.is-live .lineup-item:nth-child(even) { align-self: flex-end; margin-bottom: 15svh; }
 @media (max-width: 899px) {
-  .lineup.is-live .lineup-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: start; gap: 0; padding-top: 76px; }
+  .lineup.is-live .lineup-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: start; gap: 22px; padding-top: 76px; }
   .lineup.is-live .lineup-copy h2 { font-size: 26px; }
   .lineup.is-live .lineup-lede { margin-top: 10px; font-size: 15px; line-height: 1.45; }
-  .lineup.is-live .lineup-stage { --lg: 16px; }
-  .lineup.is-live .lineup-item { width: min(calc((100% - (var(--n) - 1) * var(--lg)) / var(--n)), calc((100svh - 400px) * 720 / 1560)); }
+  .lineup.is-live .lineup-stage { --lg: 16px; height: auto; min-height: 0; overflow: clip; }
+  .lineup.is-live .lineup-item { gap: 12px; width: calc((100% - var(--lg)) / 2); }
+  .lineup.is-live .lineup-item:nth-child(odd) { margin-top: 0; }
+  .lineup.is-live .lineup-item:nth-child(even) { margin-bottom: 3svh; }
   .lineup.is-live .lineup-note { display: none; }
-  .lineup.is-live .lineup-step { margin-top: 12px; font-size: 13px; }
+  .lineup.is-live .lineup-step { font-size: 14px; }
 }
 .strip-break { display: none; }
 @media (min-width: 900px) {
@@ -148,24 +154,24 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
       <ul class="chapter-list"><li>Verifying the phone</li><li>Setting up every product</li><li>All sixteen screens</li></ul>
     </div>
   </section>
-<section class="scene lineup" data-phone="low" style="--n:2">
+<section class="scene lineup" data-phone="low">
     <div class="lineup-pin">
       <div class="lineup-copy">
         <p class="beat-count">1.1<i> · Onboarding at launch</i></p>
         <h2>First, the phone is verified.</h2>
         <p class="lineup-lede">After a welcome screen, PayZapp takes a number and the permissions it needs, then proves the number belongs to this phone.</p>
       </div>
-      <ol class="lineup-stage"><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-ask.jpg" data-large="../media/beats/acq-ask.mp4" data-small="../media/beats/acq-ask-s.mp4" data-webm="../media/beats/acq-ask-s.webm" aria-label="Recording: Number and permissions"></video></div></div><p class="lineup-step"><i>Screens 2 to 5</i>Number and permissions</p><p class="lineup-note">The number is picked from the phone, not typed. Calls, SMS and notifications follow, one prompt each.</p></li><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-sim.jpg" data-large="../media/beats/acq-sim.mp4" data-small="../media/beats/acq-sim-s.mp4" data-webm="../media/beats/acq-sim-s.webm" aria-label="Recording: Verification"></video></div></div><p class="lineup-step"><i>Screens 6 and 7</i>Verification</p><p class="lineup-note">Pick the SIM and a verification SMS is sent from it. A full screen covers the wait.</p></li></ol>
+      <ol class="lineup-stage"><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-ask.jpg" data-large="../media/beats/acq-ask.mp4" data-small="../media/beats/acq-ask-s.mp4" data-webm="../media/beats/acq-ask-s.webm" aria-label="Recording: Number and permissions"></video></div></div><div class="lineup-cap"><p class="lineup-step"><i>Screens 2 to 5</i>Number and permissions</p><p class="lineup-note">The number is picked from the phone, not typed. Calls, SMS and notifications follow, one prompt each.</p></div></li><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-sim.jpg" data-large="../media/beats/acq-sim.mp4" data-small="../media/beats/acq-sim-s.mp4" data-webm="../media/beats/acq-sim-s.webm" aria-label="Recording: Verification"></video></div></div><div class="lineup-cap"><p class="lineup-step"><i>Screens 6 and 7</i>Verification</p><p class="lineup-note">Pick the SIM and a verification SMS is sent from it. A full screen covers the wait.</p></div></li></ol>
     </div>
   </section>
-<section class="scene lineup" data-phone="low" style="--n:3">
+<section class="scene lineup" data-phone="low">
     <div class="lineup-pin">
       <div class="lineup-copy">
         <p class="beat-count">1.2<i> · Onboarding at launch</i></p>
         <h2>Then every product is set up.</h2>
         <p class="lineup-lede">Nine more screens for the bank account, cards, UPI, the wallet and a screen lock. All of it happens before the app has been seen.</p>
       </div>
-      <ol class="lineup-stage"><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-account.jpg" data-large="../media/beats/acq-account.mp4" data-small="../media/beats/acq-account-s.mp4" data-webm="../media/beats/acq-account-s.webm" aria-label="Recording: Bank account and cards"></video></div></div><p class="lineup-step"><i>Screens 8 and 9</i>Bank account and cards</p><p class="lineup-note">Four digits of one card link every card on the account.</p></li><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-upi-old.jpg" data-large="../media/beats/acq-upi-old.mp4" data-small="../media/beats/acq-upi-old-s.mp4" data-webm="../media/beats/acq-upi-old-s.webm" aria-label="Recording: UPI"></video></div></div><p class="lineup-step"><i>Screens 10 to 13</i>UPI</p><p class="lineup-note">Add an account, pick the bank, pick the account, confirm.</p></li><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-wallet-old.jpg" data-large="../media/beats/acq-wallet-old.mp4" data-small="../media/beats/acq-wallet-old-s.mp4" data-webm="../media/beats/acq-wallet-old-s.webm" aria-label="Recording: Wallet and screen lock"></video></div></div><p class="lineup-step"><i>Screens 14 to 16</i>Wallet and screen lock</p><p class="lineup-note">The wallet sets itself up; the phone's lock now guards the app.</p></li></ol>
+      <ol class="lineup-stage"><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-account.jpg" data-large="../media/beats/acq-account.mp4" data-small="../media/beats/acq-account-s.mp4" data-webm="../media/beats/acq-account-s.webm" aria-label="Recording: Bank account and cards"></video></div></div><div class="lineup-cap"><p class="lineup-step"><i>Screens 8 and 9</i>Bank account and cards</p><p class="lineup-note">Four digits of one card confirm who you are and link every card on the account.</p></div></li><li class="lineup-item"><div class="phone" style="--w:720;--h:1560"><div class="screen"><video muted loop playsinline preload="none" poster="../media/beats/acq-products-old.jpg" data-large="../media/beats/acq-products-old.mp4" data-small="../media/beats/acq-products-old-s.mp4" data-webm="../media/beats/acq-products-old-s.webm" aria-label="Recording: UPI, wallet and screen lock"></video></div></div><div class="lineup-cap"><p class="lineup-step"><i>Screens 10 to 16</i>UPI, wallet and screen lock</p><p class="lineup-note">Add an account, pick the bank, pick the account. Then the wallet sets itself up and the phone's lock takes over.</p></div></li></ol>
     </div>
   </section>
 <section class="scene exhibit" data-phone="low">
@@ -405,9 +411,8 @@ html:not(.has-story) .chapter-pin, html:not(.has-story) .exhibit-pin { position:
 <script src="../vendor/ScrollTrigger.min.js" defer></script>
 <script src="../site.js?v=26dbf39a" defer></script>
 <script>
-// Scenes with several phones side by side. Nothing overlaps: each phone keeps its own column and only ever moves up,
-// down and in scale. They arrive one after another, sit at different heights, and travel at slightly different speeds
-// as the page scrolls. Values ease towards their targets every frame, so the motion stays soft.
+// Scenes with two large phones side by side. Nothing overlaps: each keeps its own column and only moves up, down and
+// in scale. One comes from below and one from above, and they pass in opposite directions as the page scrolls. Values ease towards their targets every frame, so the motion stays soft.
 addEventListener('load', () => {
   const scenes = [...document.querySelectorAll('.lineup')];
   if (!scenes.length) return;
@@ -420,10 +425,7 @@ addEventListener('load', () => {
   }
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
   const smooth = t => t * t * (3 - 2 * t);
-  // Resting height and travel for each phone, as fractions of the screen height: [two phones], [three phones].
-  const rest = {2: [-0.04, 0.045], 3: [-0.045, 0.05, -0.01]};
-  const travel = {2: [0.07, -0.05], 3: [0.075, -0.05, 0.035]};
-  const sets = scenes.map(el => { const items = [...el.querySelectorAll('.lineup-item')]; return {el, items, videos: items.map(item => item.querySelector('video')), now: items.map(() => ({y: 0.3, s: 0.88, o: 0})), playing: false}; });
+  const sets = scenes.map(el => { const items = [...el.querySelectorAll('.lineup-item')]; return {el, items, videos: items.map(item => item.querySelector('video')), now: items.map((item, index) => ({y: index % 2 ? -0.3 : 0.3, s: 0.92, o: 0})), playing: false}; });
   for (const set of sets) set.el.classList.add('is-live');
   const motif = document.querySelector('.story-stage .motif');
   let calm = 0, calmShown = '';
@@ -444,16 +446,17 @@ addEventListener('load', () => {
       const pass = clamp(-box.top / (box.height - vh)) - 0.5;    // -0.5 to 0.5 across the hold
       busy = Math.max(busy, arrive - leave);
       set.items.forEach((item, index) => {
-        const here = smooth(clamp(arrive * 1.5 - index * 0.22));
+        const side = index % 2 ? -1 : 1;                           // odd phones come from below, even ones from above
+        const here = smooth(clamp(arrive * 1.5 - index * 0.25));
         const target = {
-          y: (rest[count] || rest[3])[index] - pass * (travel[count] || travel[3])[index] * 2 + (1 - here) * 0.2 - leave * (0.05 + index * 0.03),
-          s: 0.88 + 0.12 * here - 0.05 * leave + Math.abs(pass) * -0.02,
+          y: side * ((1 - here) * 0.3 - pass * 0.2) - side * leave * 0.06,
+          s: 0.92 + 0.08 * here - 0.03 * leave,
           o: here * (1 - leave * 0.9),
         };
         const now = set.now[index];
         now.y += (target.y - now.y) * 0.1; now.s += (target.s - now.s) * 0.1; now.o += (target.o - now.o) * 0.14;
         const drift = Math.sin(time / 1500 + index * 2.1) * 4;
-        item.style.transform = `translate3d(0, ${(now.y * vh * (wide.matches ? 1 : 0.55) + drift).toFixed(1)}px, 0) scale(${now.s.toFixed(4)})`;
+        item.style.transform = `translate3d(0, ${(now.y * vh * (wide.matches ? 1 : 0.5) + drift).toFixed(1)}px, 0) scale(${now.s.toFixed(4)})`;
         item.style.opacity = now.o.toFixed(3);
       });
     }
