@@ -124,6 +124,9 @@ html.is-dark .screen { box-shadow: 0 22px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb
    a mask on the layer did the same but had to be re-applied to the whole screen on every frame. */
 .story-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--tint), transparent 14%, transparent 86%, var(--tint)); }
 [data-motif="road"] .story-stage::after { display: none; }
+/* A walkthrough that shows the road for one part only: the fade steps aside while that part is on screen. */
+.story-stage::after { transition: opacity 600ms ease; }
+.story.shows-road .story-stage::after { opacity: 0; }
 .phone-rig { position: relative; z-index: 1; }
 .glow { position: absolute; left: 50%; top: 50%; z-index: -1; width: calc(var(--phone-w) * 2.7); aspect-ratio: 1; margin: calc(var(--phone-w) * -1.35) 0 0 calc(var(--phone-w) * -1.35); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 36%, transparent), transparent); will-change: transform; }
 .story-stage .phone { width: var(--phone-w); will-change: transform; }
@@ -178,6 +181,12 @@ html.is-dark .screen { box-shadow: 0 22px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb
 
 /* Decoration: artwork from the prototype itself, at three depths. */
 .motif { position: absolute; inset: 0; }
+/* One of several sets (a walkthrough has one per chapter). The whole set fades as one piece, so nothing is see-through over text. */
+.motif-set { position: absolute; inset: 0; opacity: 0; transition: opacity 700ms ease; }
+.motif-set.is-on { opacity: 1; }
+/* The road keeps Milestone's own green wherever it is shown. */
+.motif-set.is-road { --accent: #7dc66b; }
+@media (prefers-reduced-motion: reduce) { .motif-set { transition: none; } }
 .bit { position: absolute; top: 0; display: block; width: calc(var(--w) * 1px * var(--unit, 1)); will-change: transform; }
 .bit img, .bit canvas { display: block; width: 100%; height: auto; animation: bob var(--float, 6s) var(--delay, 0s) ease-in-out infinite alternate; }
 @keyframes bob { from { transform: translate3d(0, -7px, 0) rotate(-1.5deg); } to { transform: translate3d(0, 7px, 0) rotate(1.5deg); } }

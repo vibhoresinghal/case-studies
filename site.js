@@ -136,7 +136,8 @@
     // as large as fits whole in what is left. Nothing of it runs under the words, so no veil has to hide the overlap.
     const screen = phone.querySelector('.screen');
     const copies = [...story.querySelectorAll('.beat-copy')];
-    const fit = {top: 22, room: 0};
+    // On a phone a walkthrough's chapter index sits along the top, so its frame starts below that.
+    const fit = {top: document.querySelector('.index') ? 62 : 22, room: 0};
     const fitPhone = () => {
       if (wide.matches) { story.style.removeProperty('--phone-w'); story.style.removeProperty('--text-top'); return; }
       const h = stage.clientHeight, w = stage.clientWidth;
@@ -154,7 +155,7 @@
 
     // Everything the director needs to know about the page's layout. Read once per refresh (see measure) so that a
     // scroll frame only does arithmetic: reading layout while also writing styles is what made scrolling stutter.
-    const lay = {tops: [], poses: [], storyTop: 0, storyHeight: 0, statement: null, firstBeat: null, numbers: null, phoneW: 0, phoneH: 0, stageH: 0, heroBottom: 0};
+    const lay = {tops: [], parts: [], poses: [], storyTop: 0, storyHeight: 0, statement: null, firstBeat: null, numbers: [], phoneW: 0, phoneH: 0, stageH: 0, heroBottom: 0};
 
     // Where the phone sits for a scene, in pixels from the centre of the screen.
     const pose = scene => {
@@ -195,18 +196,29 @@
       pixels: {crisp: true, items: [['chai.png', 78, 'm', -6], ['bubble3.png', 62, 'f', 0], ['calendar-tick.png', 150, 'n', 8], ['currency-note.png', 92, 'm', 10], ['bubble1.png', 58, 'f', 0], ['heart.png', 60, 'm', -8], ['smartphone.png', 150, 'n', -10], ['calendar.png', 70, 'm', 6], ['bubble2.png', 54, 'f', 0], ['bubble4.png', 76, 'm', 0], ['heart.png', 34, 'f', 12], ['chai.png', 44, 'f', 8]]},
       petals: {items: [['g3.png', 250, 'm', 0], ['c1.png', 230, 'f', 0], ['g6.png', 210, 'm', 0], ['g1.png', 400, 'n', -6], ['c2.png', 200, 'f', 0], ['g7.png', 230, 'm', 0], ['g5.png', 220, 'm', 4], ['g2.png', 180, 'f', 0], ['g4.png', 420, 'n', 5], ['c1.png', 300, 'f', 0]]},
       cards: {items: [['card-4.png', 150, 'm', -14], ['bank.svg', 84, 'f', 0], ['card-2.png', 250, 'n', 12], ['phone.svg', 104, 'm', 0], ['gold.svg', 84, 'f', 0], ['card-1.png', 140, 'm', 9], ['setup.svg', 150, 'n', -6], ['mail.svg', 76, 'm', 0], ['card-5.png', 110, 'f', -8], ['piggy.svg', 110, 'm', 0], ['card-3.png', 120, 'f', 14]]},
-      growth: {items: [['island-1.png', 170, 'm', -8], ['coin.svg', 62, 'f', 0], ['island-2.png', 300, 'n', 6], ['gujiya.png', 112, 'm', 8], ['heart.png', 46, 'f', 0], ['coupon.svg', 136, 'm', -6], ['island-3.png', 280, 'n', -4], ['powder.png', 124, 'm', 0], ['coin.svg', 42, 'f', 10], ['pichkari.png', 58, 'm', 12], ['island-4.png', 104, 'f', 0]]},
+      // The Growth walkthrough changes its set as it goes (see `parts` below), and borrows the sets of the projects it
+      // covers: the road for Milestone Offers, `pixels` for Recap, `petals` for the Valentine. Its own sets are `steady`:
+      // the pieces keep the tilt they are given and do not turn as the page scrolls (stumps and islands look wrong on
+      // their side), and so can be placed to clear the text exactly.
+      'growth-island': {steady: true, items: [['island-1.png', 170, 'm', -8], ['cloud.png', 120, 'f', 0], ['island-2.png', 300, 'n', 6], ['island-4.png', 130, 'm', 10], ['clouds.png', 150, 'f', 0], ['island-3.png', 180, 'm', -5], ['island-1.png', 320, 'n', 14], ['island-2.png', 110, 'f', -10], ['cloud.png', 170, 'm', 0], ['island-4.png', 90, 'f', 6]]},
+      'growth-offers': {steady: true, items: [['coupon.svg', 150, 'm', -8], ['coin.svg', 58, 'f', 0], ['coin.svg', 240, 'n', 10], ['coupon.svg', 120, 'm', 7], ['coin.svg', 46, 'f', -8], ['coin.svg', 96, 'm', 0], ['coupon.svg', 300, 'n', -6], ['coin.svg', 70, 'm', 12], ['coupon.svg', 90, 'f', 5], ['coin.svg', 38, 'f', 0]]},
+      'growth-ipl': {steady: true, items: [['stumps.png', 84, 'm', -6], ['coin.png', 44, 'f', 0], ['gift.png', 300, 'n', 6], ['rakhi.png', 110, 'm', 8], ['present-1.png', 90, 'f', -6], ['diya.png', 140, 'm', 0], ['modak.png', 280, 'n', -5], ['bat.png', 190, 'm', -10], ['present-2.png', 84, 'f', 8], ['gift.png', 130, 'm', 0], ['coin.png', 34, 'f', 10]]},
+      'growth-holi': {steady: true, items: [['gujiya.png', 130, 'm', 8], ['heart.png', 46, 'f', 0], ['powder.png', 320, 'n', -6], ['pichkari.png', 64, 'm', 12], ['gujiya.png', 84, 'f', -8], ['powder.png', 140, 'm', 0], ['gujiya.png', 300, 'n', 10], ['heart.png', 60, 'm', -10], ['pichkari.png', 44, 'f', 6], ['heart.png', 30, 'f', 0]]},
       pills: {items: [['pixel-pink.svg', 84, 'm', -12], ['coin.svg', 40, 'f', 0], ['pass.svg', 190, 'n', 8], ['mail.svg', 80, 'm', 0], ['pixel-cyan.svg', 60, 'f', 10], ['bill.svg', 104, 'm', -4], ['gold.svg', 220, 'n', 0], ['pixel-yellow.svg', 80, 'm', 12], ['piggy.svg', 96, 'f', 0], ['hand.svg', 120, 'm', 0], ['coin.svg', 30, 'f', 0]]},
     };
     const DEPTH = {f: {speed: 0.1, band: [6.5, 10]}, m: {speed: 0.2, band: [2.5, 7.5]}, n: {speed: 0.36, band: [-2, 2.5]}};
     let seed = 11;
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    const set = SETS[kind];
+    // A walkthrough can give a chapter, or a single scene, its own set (data-motif on the scene). The sets then take turns:
+    // the one for the part on screen is shown and the others are faded out (Vibhore, 8 December 2026: "when I'm
+    // talking about island adventure, I'm expecting the background elements to revolve around that particular topic").
+    const parts = [...story.querySelectorAll('.scene[data-motif]')];
+    const kinds = parts.length ? [...new Set(parts.map(part => part.dataset.motif))] : [kind];
     // Far and near pieces are out of focus. A live blur on something that never stops moving is filtered again on
     // every frame, so the blur is drawn once into a canvas and the filter is switched off (is-baked). Browsers whose
     // canvas cannot filter keep the live one. Pieces styled as cards keep theirs too: their corners come from CSS.
     const canBake = 'filter' in CanvasRenderingContext2D.prototype;
-    const bake = (el, img, depth) => {
+    const bake = (el, img, depth, set, kind) => {
       const blur = depth === 'n' ? (set.crisp ? 4 : 7) : depth === 'f' && !set.crisp ? 1.2 : 0;
       if (!blur || !canBake || (kind === 'cards' && img.src.endsWith('.png'))) return;
       img.decode().then(() => {
@@ -225,7 +237,13 @@
         el.classList.add('is-baked');
       }).catch(() => {});
     };
-    const bits = (set ? set.items : []).map(([file, width, depth, tilt], index, all) => {
+    let settle = 0;
+    const groups = kinds.filter(name => SETS[name]).map(kind => {
+      const set = SETS[kind];
+      // A set on its own sits straight in the layer. One of several gets a holder that fades in for its part.
+      const holder = parts.length ? document.createElement('div') : motif;
+      if (parts.length) { holder.className = 'motif-set'; motif.append(holder); }
+      const items = set.items.map(([file, width, depth, tilt], index, all) => {
       const el = document.createElement('i');
       el.className = `bit depth-${depth}${set.crisp ? ' is-crisp' : ''}${index >= 7 ? ' is-extra' : ''}`;
       const img = new Image();
@@ -233,7 +251,7 @@
       img.alt = '';
       img.decoding = 'async';
       el.append(img);
-      bake(el, img, depth);
+      bake(el, img, depth, set, kind);
       // Alternate sides, keep to the edges of the screen, and spread evenly down the page.
       const [from, to] = DEPTH[depth].band;
       // On a phone there is no margin to spare, so pieces sit half off the edge and never cross the text.
@@ -242,9 +260,38 @@
       el.style.setProperty('--w', width);
       el.style.setProperty('--float', `${(5 + random() * 4).toFixed(1)}s`);
       el.style.setProperty('--delay', `${(-random() * 6).toFixed(1)}s`);
-      motif.append(el);
-      return {el, inset, right: index % 2 === 1, width, speed: DEPTH[depth].speed, top: (index + 0.15 + random() * 0.5) / all.length, tilt, turn: depth === 'n' ? 0.012 : 0.004};
+      holder.append(el);
+      const bit = {el, inset, right: index % 2 === 1, width, ratio: 1, speed: DEPTH[depth].speed, top: (index + 0.15 + random() * 0.5) / all.length, tilt, turn: set.steady ? 0 : depth === 'n' ? 0.012 : 0.004};
+      // Its proportions are only known once it has loaded; they decide how far it must stand off from the text.
+      img.addEventListener('load', () => { bit.ratio = img.naturalHeight / img.naturalWidth || 1; clearTimeout(settle); settle = setTimeout(() => placeBits(), 120); }, {once: true});
+      return bit;
+      });
+      return {kind, holder, items, on: false, until: 0};
     });
+    const bits = groups.flatMap(group => group.items);
+    // The road is drawn straight into the layer when it is the page's own background (Milestone offers), or into a
+    // holder of its own when it belongs to one part of a walkthrough. There it is travelled across that part alone.
+    const roadPart = parts.findIndex(part => part.dataset.motif === 'road');
+    let roadHost = kind === 'road' && !parts.length ? motif : null;
+    if (roadPart >= 0) {
+      roadHost = document.createElement('div');
+      roadHost.className = 'motif-set is-road';
+      motif.append(roadHost);
+      groups.push({kind: 'road', holder: roadHost, items: [], on: false, until: 0});
+    }
+    // Which set is showing. Only called when the part changes, so nothing is written to the page while it merely scrolls.
+    let partShown = -1;
+    const showPart = part => {
+      if (part === partShown) return;
+      partShown = part;
+      const name = parts[part].dataset.motif, now = performance.now();
+      for (const group of groups) {
+        const on = group.kind === name;
+        if (on !== group.on) { group.on = on; group.until = now + 900; group.holder.classList.toggle('is-on', on); }
+      }
+      // The road runs to the screen's edges, so the soft fade at the top and bottom of the stage steps aside for it.
+      story.classList.toggle('shows-road', name === 'road');
+    };
 
     // Milestone offers gets a map instead: a road round the edge of the screen that is travelled as you scroll.
     let road = null;
@@ -255,7 +302,7 @@
     // The map has depth: things low on the screen are near and large; things high up are far and small.
     const depthAt = (y, h) => 0.55 + 1.05 * clamp(y / h, 0, 1.1) ** 1.6;
     const drawRoad = () => {
-      if (kind !== 'road') return;
+      if (!roadHost) return;
       const w = stage.clientWidth, h = stage.clientHeight, narrow = w < 900;
       // The road keeps to the margin outside the text column: tight to the edge on a phone or a small window, roomier on a big one.
       const column = story.querySelector('.beat:not(.is-right) .beat-copy');
@@ -266,13 +313,13 @@
       const d = narrow
         ? `M${-0.04 * w} ${0.08 * h} C${0.06 * k * w} ${0.05 * h} ${0.11 * k * w} ${0.14 * h} ${0.075 * k * w} ${0.24 * h} S${0.02 * k * w} ${0.36 * h} ${0.07 * k * w} ${0.45 * h} S${0.12 * w} ${0.575 * h} ${0.32 * w} ${0.58 * h} S${0.62 * w} ${0.5 * h} ${0.8 * w} ${0.555 * h} S${(1 - 0.08 * k) * w} ${0.52 * h} ${(1 - 0.06 * k) * w} ${0.41 * h} S${(1 - 0.1 * k) * w} ${0.23 * h} ${(1 - 0.05 * k) * w} ${0.15 * h} S${(1 - 0.07 * k) * w} ${0.05 * h} ${1.04 * w} ${0.01 * h}`
         : `M${-0.04 * w} ${0.1 * h} C${0.06 * k * w} ${0.06 * h} ${0.11 * k * w} ${0.16 * h} ${0.075 * k * w} ${0.28 * h} S${0.02 * k * w} ${0.46 * h} ${0.07 * k * w} ${0.6 * h} S${0.1 * k * w} ${0.84 * h} ${0.24 * w} ${0.89 * h} S${0.52 * w} ${0.84 * h} ${0.7 * w} ${0.91 * h} S${(1 - 0.07 * k) * w} ${0.9 * h} ${(1 - 0.06 * k) * w} ${0.72 * h} S${(1 - 0.1 * k) * w} ${0.5 * h} ${(1 - 0.05 * k) * w} ${0.36 * h} S${(1 - 0.07 * k) * w} ${0.14 * h} ${1.04 * w} ${0.08 * h}`;
-      motif.replaceChildren();
-      motif.insertAdjacentHTML('afterbegin', `<svg class="road" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path class="road-edge" d="${d}"/><path class="road-bed" d="${d}"/><path class="road-dash" d="${d}"/></svg><svg class="road road-progress" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path class="road-under" d="${d}"/><path class="road-done" d="${d}"/></svg>`);
+      roadHost.replaceChildren();
+      roadHost.insertAdjacentHTML('afterbegin', `<svg class="road" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path class="road-edge" d="${d}"/><path class="road-bed" d="${d}"/><path class="road-dash" d="${d}"/></svg><svg class="road road-progress" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path class="road-under" d="${d}"/><path class="road-done" d="${d}"/></svg>`);
       // The travelled part is drawn by the two paths' own dash patterns, in a layer of their own, so moving along the
       // road repaints two thin lines. (It used to be an SVG mask over the whole map, repainted every frame.)
-      const path = motif.querySelector('.road-dash');
+      const path = roadHost.querySelector('.road-dash');
       const length = path.getTotalLength();
-      const under = motif.querySelector('.road-under'), done = motif.querySelector('.road-done');
+      const under = roadHost.querySelector('.road-under'), done = roadHost.querySelector('.road-done');
       under.style.strokeDasharray = `${length} ${length + 50}`;
       const size = narrow ? 0.7 : Math.min(1.15, Math.max(0.8, w / 1440));
       {
@@ -288,7 +335,7 @@
           }
           return `M${left.join('L')}L${right.join('L')}Z`;
         };
-        const edge = motif.querySelector('.road-edge'), bed = motif.querySelector('.road-bed');
+        const edge = roadHost.querySelector('.road-edge'), bed = roadHost.querySelector('.road-bed');
         edge.setAttribute('d', ribbon(1.24)); edge.classList.add('is-ribbon');
         bed.setAttribute('d', ribbon(1)); bed.classList.add('is-ribbon');
       }
@@ -321,7 +368,7 @@
         img.style.cssText = `left:${cx.toFixed(1)}px;top:${(cy + tall / 2).toFixed(1)}px;width:${broad}px;z-index:${front ? 4000 : Math.round(cy + tall / 2)};--sway:${(3.4 + (x * 7 % 3)).toFixed(1)}s;--lag:${(-(y % 5)).toFixed(1)}s`;
         if (file.startsWith('tree')) img.classList.add('is-tree');
         if (front) img.classList.add('is-near');
-        motif.append(img);
+        roadHost.append(img);
         scenery.push({el: img, at});
       }
       // Clouds cross the sky along the top edge, clear of the text, so the map moves even when the page does not.
@@ -331,14 +378,14 @@
         cloud.src = art + 'road/clouds.svg';
         cloud.alt = '';
         cloud.style.cssText = `top:${top}%;width:${width}px;animation-duration:${seconds}s;animation-delay:${delay}s`;
-        motif.append(cloud);
+        roadHost.append(cloud);
       }
       // The traveller: a pulsing dot at the head of the line.
       const traveller = document.createElement('i');
       traveller.className = 'traveller';
       traveller.style.setProperty('--stop', `${Math.round(40 * size)}px`);
       traveller.innerHTML = '<u></u>';
-      motif.append(traveller);
+      roadHost.append(traveller);
       // Four reward stops along the way. Each turns from a coin into a tick once the road reaches it.
       // On a phone the stops sit on the two edges, where they are not hidden behind the device.
       const level = (from, to, y) => samples.filter(point => point.at >= from && point.at <= to).reduce((best, point) => Math.abs(point.y - y * h) < Math.abs(best.y - y * h) ? point : best).at;
@@ -348,7 +395,7 @@
         el.className = 'stop';
         el.style.cssText = `left:${point.x}px;top:${point.y}px;--stop:${Math.round(44 * size * depthAt(point.y, h))}px`;
         el.innerHTML = `<img class="stop-coin" src="${art}road/coin.svg" alt=""><img class="stop-tick" src="${art}road/tick.svg" alt=""><img class="stop-spark" src="${art}road/sparkle.svg" alt="">`;
-        motif.append(el);
+        roadHost.append(el);
         return {el, at};
       });
       road = {path, length, stops, scenery, traveller, under, done, samples, dash: narrow ? 7 : 9, pairs: -1, head: '', at: road ? road.at : 0, w, h};
@@ -367,7 +414,11 @@
       const gutter = column ? column.getBoundingClientRect().left - stage.getBoundingClientRect().left : Infinity;
       const unit = parseFloat(story.style.getPropertyValue('--unit')) || 1;
       for (const bit of bits) {
-        const x = Math.min(bit.inset / 100 * width, gutter - 24 - bit.width * unit / 2);
+        // A steady piece is given the room of its tilted box. A turning one is given half its width, as it always has
+        // been on the pages whose sets are borrowed here, so those sets sit where they sit on their own pages.
+        const w = bit.width * unit, h = w * bit.ratio, tilt = bit.tilt * Math.PI / 180;
+        const reach = bit.turn ? w / 2 : (w * Math.abs(Math.cos(tilt)) + h * Math.abs(Math.sin(tilt))) / 2;
+        const x = Math.min(bit.inset / 100 * width, gutter - 24 - reach);
         bit.el.style.left = `${(bit.right ? width - x : x).toFixed(1)}px`;
       }
     };
@@ -388,8 +439,8 @@
       {
         // The camera leans towards wherever the journey has reached, so the framing changes through the story.
         const hx = clamp(here.x, 0, road.w), hy = clamp(here.y, 0, road.h);
-        motif.style.transformOrigin = `${hx.toFixed(0)}px ${hy.toFixed(0)}px`;
-        motif.style.transform = `translate3d(${((hx / road.w - 0.5) * road.w * 0.02).toFixed(1)}px, 0, 0) scale(1.16)`;
+        roadHost.style.transformOrigin = `${hx.toFixed(0)}px ${hy.toFixed(0)}px`;
+        roadHost.style.transform = `translate3d(${((hx / road.w - 0.5) * road.w * 0.02).toFixed(1)}px, 0, 0) scale(1.16)`;
       }
       const shown = at < 0.999 && here.x > -10 && here.x < road.w + 10;
       if (shown !== road.shown) { road.shown = shown; road.traveller.classList.toggle('is-shown', shown); }
@@ -399,7 +450,9 @@
 
     const moveMotif = (travelled, progress, vh) => {
       const span = vh * 1.5;
-      for (const bit of bits) {
+      // With several sets, only the one showing (and one still fading out) is moved.
+      const now = parts.length ? performance.now() : 0;
+      for (const group of groups) if (!parts.length || group.on || group.until > now) for (const bit of group.items) {
         const y = (((bit.top * span - travelled * bit.speed) % span) + span) % span - vh * 0.25;
         bit.el.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0) rotate(${(bit.tilt + travelled * bit.turn).toFixed(2)}deg)`;
       }
@@ -419,13 +472,17 @@
     rig.prepend(glow);
     const setGlow = hasGsap ? values => jump(glow, values) ? gsap.set(glow, {...values, overwrite: true}) : gsap.to(glow, {...values, duration: still.matches ? 0 : 0.9, ease: 'power2.out', overwrite: true}) : () => {};
 
-    const quiet = {statement: story.querySelector('.statement'), firstBeat: story.querySelector('.beat'), numbers: story.querySelector('.numbers')};
+    const quiet = {statement: story.querySelector('.statement'), firstBeat: story.querySelector('.beat')};
+    const figures = [...story.querySelectorAll('.numbers')], lastScene = [...story.querySelectorAll('.scene')].pop();
     const docTop = el => el.getBoundingClientRect().top + scrollY;
     const measure = () => {
       lay.tops = scenes.map(scene => docTop(scene.el));
+      lay.parts = parts.map(docTop);
       lay.storyTop = docTop(story);
       lay.storyHeight = story.offsetHeight;
       for (const key of Object.keys(quiet)) lay[key] = quiet[key] ? docTop(quiet[key]) : null;
+      // Each block of numbers, as [top, bottom]. One that closes the story has no bottom: nothing follows it.
+      lay.numbers = figures.map(el => { const top = docTop(el); return [top, el === lastScene ? Infinity : top + el.offsetHeight]; });
       lay.phoneW = phone.offsetWidth;
       lay.phoneH = phone.offsetHeight;
       lay.stageH = stage.clientHeight;
@@ -462,14 +519,25 @@
 
       const travelled = y - lay.storyTop;
       const progress = clamp(travelled / Math.max(1, lay.storyHeight - vh));
-      moveMotif(travelled, progress, vh);
+      if (parts.length) {
+        // A part's set comes in as its title screen reaches the middle of the window; before the first, the first.
+        let part = 0;
+        for (let i = 1; i < lay.parts.length; i++) if (lay.parts[i] <= y + vh * 0.5) part = i;
+        showPart(part);
+      }
+      // A road that belongs to one part is travelled from that part's opening to the next part's.
+      const along = roadPart < 0 ? progress : clamp((y + vh * 0.5 - lay.parts[roadPart]) / ((lay.parts[roadPart + 1] ?? lay.storyTop + lay.storyHeight) - lay.parts[roadPart]));
+      moveMotif(travelled, along, vh);
 
-      // On a phone the text runs edge to edge, so the background bows out while the opening paragraph or the closing
-      // numbers are on screen and returns for the scenes with the device. Written only when the value changes.
+      // On a phone the text runs edge to edge, so the background bows out while the opening paragraph or a block of
+      // numbers is on screen and returns for the scenes with the device. A walkthrough has numbers part-way through,
+      // so the background comes back once such a block has gone by. Written only when the value changes.
       if (!wide.matches) {
         const entered = (top, from, over) => top === null ? 0 : clamp((vh * from - (top - y)) / (vh * over));
         const reading = entered(lay.statement, 0.9, 0.3) * (1 - entered(lay.firstBeat, 0.95, 0.3));
-        const map = ((1 - reading) * (1 - entered(lay.numbers, 1.05, 0.35))).toFixed(2);
+        let clear = 1;
+        for (const [top, bottom] of lay.numbers) clear *= 1 - entered(top, 1.05, 0.35) * (1 - clamp((vh * 0.4 - (bottom - y)) / (vh * 0.3)));
+        const map = ((1 - reading) * clear).toFixed(2);
         if (map !== shownMap) { shownMap = map; motif.style.opacity = map; }
       } else if (shownMap) { shownMap = ''; motif.style.opacity = ''; }
     };
