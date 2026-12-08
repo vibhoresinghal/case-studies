@@ -728,7 +728,6 @@
     const phone = live.querySelector('.phone');
     const screen = phone.querySelector('.screen');
     const poster = screen.querySelector('.poster-still');
-    const openLink = live.querySelector('.open-flow');
     const openButton = live.querySelector('.live-open');
     const picks = [...live.querySelectorAll('.live-scenes button')];
     // What covers the phone while a prototype loads: the name of the starting point and how far along it is.
@@ -884,7 +883,6 @@
       const next = scene(id), mine = ++run, old = frame;
       current = next.id;
       clearTimeout(poll);
-      openLink.href = next.open;
       openButton.href = next.open;
       for (const pick of picks) pick.toggleAttribute('aria-current', pick.dataset.scene === current);
       frame = null;
@@ -942,7 +940,6 @@
       pick.addEventListener('pointerleave', () => clearTimeout(dwell));
     }
     addEventListener('pointerup', () => setTimeout(() => { pressed = null; }, 0));
-    live.querySelector('.restart').addEventListener('click', () => load(current));
     new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting) || near) return;
       near = true;

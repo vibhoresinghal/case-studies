@@ -327,8 +327,6 @@ html.is-dark .live-scenes button {
   .live-scenes button:active .pick-emoji { scale: 0.92; rotate: 0deg; }
 }
 @keyframes pick-pop { 40% { scale: 1.28; rotate: -8deg; } 70% { scale: 0.94; rotate: 3deg; } }
-.restart { min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--card); font: inherit; font-size: 14px; cursor: pointer; transition: border-color 180ms ease, background 180ms ease; }
-.restart:hover { border-color: color-mix(in srgb, var(--ink) 32%, transparent); }
 /* While a prototype loads, the picture of its first screen stands in under a white fade, with the name of the
    starting point and how far along it is in the middle (Vibhore, 8 December 2026: a bar at the foot of the screen
    was "not really that evident"). */
@@ -347,20 +345,17 @@ html.is-dark .live-veil i { background: #ece9e1; }
 .live-stage .poster-still { transition: none; }
 .live-stage .phone.is-live .poster-still { transition: opacity 300ms ease; }
 .live-stage .phone:not(.is-live) iframe { pointer-events: none; transition: none; }
-.live-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; font-size: 15px; }
 .live-note { margin-top: 24px; color: var(--muted); font-size: 14px; }
 .live-stage { display: grid; justify-items: center; }
 /* On a phone too the prototype takes most of the screen, as in Flows. It is a still there (a live phone inside a phone
    would trap the page's scroll), so it carries its own way in. */
 .live-stage .phone { width: min(92%, calc((100svh - 168px) * var(--w) / var(--h))); }
 .live-open { display: inline-flex; align-items: center; min-height: 48px; margin-top: 18px; padding: 0 24px; border-radius: 999px; color: var(--paper); background: var(--ink); font-size: 15px; font-weight: 500; text-decoration: none; }
-.restart { display: none; }
 @media (min-width: 900px) {
   .live { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: center; gap: clamp(48px, 7vw, 112px); }
   /* As in Flows: the prototype stands on the page with no panel behind it, and takes most of the screen's height. */
   .live { min-height: 100svh; padding-bottom: clamp(32px, 5svh, 64px); }
   .live-stage .phone { width: min(100%, calc((100svh - 112px) * var(--w) / var(--h)), 420px); }
-  .restart { display: inline-block; }
   /* Only beside a prototype that runs in the page does one of them count as chosen. On a phone every chip opens its
      flow full screen, so none is marked. */
   .live-scenes button[aria-current] { padding: 0 15.5px 0 11.5px; border: 1.5px solid transparent; background: linear-gradient(180deg, var(--on-fill-top), var(--on-fill-bottom)) padding-box, linear-gradient(180deg, var(--on-stroke-top), var(--on-stroke-bottom)) border-box; color: var(--on-ink); font-weight: 500; }
