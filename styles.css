@@ -365,11 +365,13 @@ html.is-dark .live-veil i { background: #ece9e1; }
   .cue-note::before { content: ""; position: absolute; left: 44px; top: -9px; width: 48px; height: 18px; background: rgba(255, 255, 255, 0.55); rotate: 3deg; }
   /* The arrow is drawn in the phone's pixels, shifted (260, 120) so the box it is revealed in covers the margin left of
      and around the phone too. */
-  .cue-arrow { position: absolute; left: -260px; top: -120px; width: calc(100% + 260px); height: calc(100% + 240px); overflow: visible; fill: var(--ink); animation: cue-draw 620ms 420ms ease-out both; }
+  .cue-arrow { position: absolute; left: -260px; top: -120px; width: calc(100% + 520px); height: calc(100% + 240px); overflow: visible; fill: var(--ink); animation: cue-draw 620ms 420ms ease-out both; }
   .live.is-cue-gone .live-cue { opacity: 0; transition: opacity 260ms ease; }
-  /* The arrows wait for the prototype to finish loading, so they point at a button that can be pressed; the note
-     can come in while it loads. Dropping animation: none on arrival restarts the draw. */
-  .live:not([data-state="live"]) .cue-arrow { visibility: hidden; animation: none; }
+  /* The arrow a chip brings back waits for the prototype to finish loading, so it points at a button that can be
+     pressed; the note and its arrow come in while it loads. Dropping animation: none on arrival restarts the draw. */
+  .live.is-hint:not([data-state="live"]) .cue-arrow { visibility: hidden; animation: none; }
+  /* A button on the phone's right half gets its arrow from the right, drawn from that side. */
+  .live.is-hint-right .cue-arrow { animation-name: cue-draw-back; }
   /* After a chip switch: the arrow alone, drawn again, pointing at the new starting point's button. */
   .live.is-hint .live-cue { display: block; }
   .live.is-hint .cue-note { display: none; }
@@ -378,6 +380,7 @@ html.is-dark .live-veil i { background: #ece9e1; }
   .live.is-hint-gone .live-cue { opacity: 0; transition: opacity 260ms ease; }
 }
 @keyframes cue-note { from { opacity: 0; translate: 0 10px; } }
+@keyframes cue-draw-back { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
 @keyframes cue-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .cue-note, .cue-arrow { animation: none; } }
 @media (min-width: 900px) {

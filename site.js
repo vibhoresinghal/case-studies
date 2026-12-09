@@ -781,9 +781,13 @@
     const placeCue = () => {
       if (cuePath && live.classList.contains('is-hint')) {
         // The arrow alone, a short stroke from just left of the phone to the new starting point's button.
-        const target = phone.getBoundingClientRect().height * (scene(current).tap || [0, 0.45])[1];
-        const start = [-104, target - 56], end = [14, target];
-        cuePath.setAttribute('d', penArrow([[start, [start[0] + 6, start[1] + 36], [end[0] - 50, end[1] - 6], end]]));
+        // From the right when the button is on the phone's right half and there is room beside the phone for it (Vibhore,
+        // 9 December 2026); otherwise from the left as usual.
+        const box = phone.getBoundingClientRect(), tap = scene(current).tap || [0, 0.45], target = box.height * tap[1];
+        const right = tap[0] > 0.6 && box.right + 120 < document.documentElement.clientWidth, flip = x => right ? box.width - x : x;
+        live.classList.toggle('is-hint-right', right);
+        const start = [flip(-104), target - 56], end = [flip(14), target];
+        cuePath.setAttribute('d', penArrow([[start, [flip(-98), start[1] + 36], [flip(-36), end[1] - 6], end]]));
         return;
       }
       if (!cueNote || !live.classList.contains('is-cued') || cueGone) return;
