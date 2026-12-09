@@ -279,7 +279,7 @@ html.is-dark .road-bed { stroke: color-mix(in srgb, #e9f3a8 26%, var(--tint)); }
 
 .live { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding: clamp(96px, 14vw, 180px) 0 0; }
 /* Starting points, as chips: an emoji and a name, plain at rest (Vibhore's "option C", 8 December 2026). Each chip
-   has its own colour (--c: its campaign's, or the page's accent). Beside a prototype that runs in the page, the
+   has its own colour (--c: from its emoji, or its campaign's; the page's accent if none is set). Beside a prototype that runs in the page, the
    chosen chip is a soft wash of that colour; while its prototype loads the wash fills in from the left as far as the
    prototype has got. (A breathing dot at the end of the running chip was tried and dropped: Vibhore, "i dont like the running dot".) */
 .live-scenes { display: flex; flex-wrap: wrap; gap: 10px; max-width: 580px; margin-top: 28px; }
