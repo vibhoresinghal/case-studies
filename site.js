@@ -741,6 +741,39 @@
     let near = false;
     let run = 0, poll = 0, startedAt = 0, shownProgress = '';
     const scene = id => data.scenes.find(item => item.id === id) || data.scenes[0];
+    // The note, arrow and pointer beside the phone (build.mjs, liveCue): they come in once the prototype is live and
+    // most of the section is on screen, and go for good, on every page, once the reader moves onto the phone or
+    // touches the section.
+    let cueGone = false, cueInView = false;
+    try { cueGone = localStorage.getItem('live-cue') === 'seen'; } catch {}
+    const showCue = () => {
+      if (cueGone || !cueInView || live.dataset.state !== 'live' || live.classList.contains('is-cued')) return;
+      const tap = scene(current).tap;
+      live.classList.toggle('has-tap', !!tap);
+      if (tap) { phone.style.setProperty('--tx', tap[0]); phone.style.setProperty('--ty', tap[1]); }
+      live.classList.add('is-cued');
+    };
+    const dropCue = () => {
+      if (cueGone) return;
+      cueGone = true;
+      try { localStorage.setItem('live-cue', 'seen'); } catch {}
+      if (live.classList.contains('is-cued')) live.classList.add('is-cue-gone');
+    };
+    // The prototype's frame covers the phone, and the page does not hear the pointer going into it, so the cue goes when
+    // the pointer comes within a few pixels of the phone or leaves the page for it. A tap inside the frame gives it focus, which blurs the page.
+    const nearPhone = event => {
+      if (cueGone || !live.classList.contains('is-cued')) return;
+      const box = phone.getBoundingClientRect();
+      if (event.clientX > box.left - 24 && event.clientX < box.right + 24 && event.clientY > box.top - 24 && event.clientY < box.bottom + 24) dropCue();
+    };
+    addEventListener('pointermove', nearPhone, {passive: true});
+    // Going into the frame, the last thing the page hears is the pointer leaving for it.
+    document.addEventListener('pointerout', event => { if (event.relatedTarget ? phone.contains(event.relatedTarget) : true) nearPhone(event); });
+    document.addEventListener('pointerover', event => { if (phone.contains(event.target)) dropCue(); });
+    addEventListener('blur', () => { if (frame && document.activeElement === frame) dropCue(); });
+    live.addEventListener('pointerdown', dropCue);
+    live.addEventListener('keydown', dropCue);
+    new IntersectionObserver(entries => { cueInView = entries[entries.length - 1].isIntersecting; showCue(); }, {threshold: 0.6}).observe(phone);
     const fit = () => { if (frame) frame.style.transform = `scale(${screen.clientWidth / data.width})`; };
     new ResizeObserver(fit).observe(screen);
 
@@ -867,6 +900,7 @@
       phone.classList.add('is-live');
       live.dataset.state = 'live';
       opened = true;
+      showCue();
       warmed.add(fileOf(current));
       resume();
     };
