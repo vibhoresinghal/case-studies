@@ -345,7 +345,6 @@ html.is-dark .live-veil i { background: #ece9e1; }
 .live-stage .poster-still { transition: none; }
 .live-stage .phone.is-live .poster-still { transition: opacity 300ms ease; }
 .live-stage .phone:not(.is-live) iframe { pointer-events: none; transition: none; }
-.live-note { margin-top: 24px; color: var(--muted); font-size: 14px; }
 .live-stage { display: grid; justify-items: center; }
 /* On a phone too the prototype takes most of the screen, as in Flows. It is a still there (a live phone inside a phone
    would trap the page's scroll), so it carries its own way in. */
