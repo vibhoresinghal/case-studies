@@ -779,15 +779,23 @@
     // the left (on narrower screens the chips reach almost to the phone), and the arrow is drawn from it to the button.
     const cueNote = live.querySelector('.cue-note'), cuePath = live.querySelector('.cue-arrow path');
     const placeCue = () => {
+      if (cuePath && live.classList.contains('is-hint')) {
+        // The arrow alone, a short stroke from just left of the phone to the new starting point's button.
+        const target = phone.getBoundingClientRect().height * (scene(current).tap || [0, 0.45])[1];
+        const start = [-104, target - 56], end = [14, target];
+        cuePath.setAttribute('d', penArrow([[start, [start[0] + 6, start[1] + 36], [end[0] - 50, end[1] - 6], end]]));
+        return;
+      }
       if (!cueNote || !live.classList.contains('is-cued') || cueGone) return;
       const box = phone.getBoundingClientRect(), tap = scene(current).tap || [0, 0.45];
-      const target = box.height * tap[1], w = 136, h = 120, left = -226, margin = 14;
+      const target = box.height * tap[1], w = 136, h = 120, left = -226, margin = 28;
+      // The chips count as one block: a note tucked in a gap between them still reads as crowding them (Vibhore,
+      // 9 December 2026), so it goes clear of the whole set, or beside it with room to spare.
       const blocks = [];
-      for (const el of live.querySelectorAll('.live-copy > h2, .live-copy > p, .live-scenes > button')) {
-        let rect = el.getBoundingClientRect();
-        if (el.tagName !== 'BUTTON') { const range = document.createRange(); range.selectNodeContents(el); rect = range.getBoundingClientRect(); }
-        blocks.push({l: rect.left - box.left, r: rect.right - box.left, t: rect.top - box.top, b: rect.bottom - box.top});
-      }
+      const add = rect => blocks.push({l: rect.left - box.left, r: rect.right - box.left, t: rect.top - box.top, b: rect.bottom - box.top});
+      for (const el of live.querySelectorAll('.live-copy > h2, .live-copy > p')) { const range = document.createRange(); range.selectNodeContents(el); add(range.getBoundingClientRect()); }
+      const chips = [...live.querySelectorAll('.live-scenes > button')].map(el => el.getBoundingClientRect());
+      if (chips.length) add({left: Math.min(...chips.map(r => r.left)), right: Math.max(...chips.map(r => r.right)), top: Math.min(...chips.map(r => r.top)), bottom: Math.max(...chips.map(r => r.bottom))});
       const clear = top => blocks.every(k => k.r + margin < left || k.l - margin > left + w || k.b + margin < top || k.t - margin > top + h);
       const ideal = target - 211;
       let top = null;
@@ -802,16 +810,31 @@
       const dy = end[1] - start[1], bend = Math.sign(dy) * Math.min(40, Math.abs(dy) * 0.5);
       cuePath.setAttribute('d', penArrow([[start, [start[0] + 10, start[1] + bend], [end[0] - 50, end[1] - Math.sign(dy) * 6], end]]));
     };
-    addEventListener('resize', () => { if (live.classList.contains('is-cued')) placeCue(); });
+    addEventListener('resize', () => { if (live.classList.contains('is-cued') || live.classList.contains('is-hint')) placeCue(); });
     const dropCue = () => {
+      dropHint();
       if (cueGone) return;
       cueGone = true;
       if (live.classList.contains('is-cued')) live.classList.add('is-cue-gone');
     };
+    // After a chip switches the prototype, the arrow alone comes back to point at the new starting point's button,
+    // until the reader moves onto the phone (Vibhore, 9 December 2026).
+    const cueArrow = live.querySelector('.cue-arrow');
+    const showHint = () => {
+      if (!cueArrow) return;
+      live.classList.remove('is-hint-gone');
+      live.classList.add('is-hint');
+      placeCue();
+      cueArrow.style.animation = 'none';
+      void cueArrow.offsetWidth;
+      cueArrow.style.animation = '';
+    };
+    const dropHint = () => { if (live.classList.contains('is-hint')) live.classList.add('is-hint-gone'); };
     // The prototype's frame covers the phone, and the page does not hear the pointer going into it, so the cue goes when
     // the pointer comes within a few pixels of the phone or leaves the page for it. A tap inside the frame gives it focus, which blurs the page.
     const nearPhone = event => {
-      if (cueGone || !live.classList.contains('is-cued')) return;
+      const hinting = live.classList.contains('is-hint') && !live.classList.contains('is-hint-gone');
+      if (!hinting && (cueGone || !live.classList.contains('is-cued'))) return;
       const box = phone.getBoundingClientRect();
       if (event.clientX > box.left - 24 && event.clientX < box.right + 24 && event.clientY > box.top - 24 && event.clientY < box.bottom + 24) dropCue();
     };
@@ -820,8 +843,9 @@
     document.addEventListener('pointerout', event => { if (event.relatedTarget ? phone.contains(event.relatedTarget) : true) nearPhone(event); });
     document.addEventListener('pointerover', event => { if (phone.contains(event.target)) dropCue(); });
     addEventListener('blur', () => { if (frame && document.activeElement === frame) dropCue(); });
-    live.addEventListener('pointerdown', dropCue);
-    live.addEventListener('keydown', dropCue);
+    // A press on a chip puts the note away but leaves the arrow the chip brings back.
+    live.addEventListener('pointerdown', event => { if (event.target.closest('.live-scenes button')) { cueGone = true; if (live.classList.contains('is-cued')) live.classList.add('is-cue-gone'); } else dropCue(); });
+    live.addEventListener('keydown', event => { if (!event.target.closest('.live-scenes button')) dropCue(); });
     new IntersectionObserver(entries => { cueInView = entries[entries.length - 1].isIntersecting; showCue(); }, {threshold: 0.6}).observe(phone);
     const fit = () => { if (frame) frame.style.transform = `scale(${screen.clientWidth / data.width})`; };
     new ResizeObserver(fit).observe(screen);
@@ -1003,6 +1027,7 @@
       // On a phone there is no room for a phone in a phone: open the flow itself.
       if (!wide.matches) { location.href = scene(pick.dataset.scene).open; return; }
       load(pick.dataset.scene);
+      showHint();
     };
     let pressed = null, dwell = 0;
     for (const pick of picks) {

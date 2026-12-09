@@ -367,6 +367,12 @@ html.is-dark .live-veil i { background: #ece9e1; }
      and around the phone too. */
   .cue-arrow { position: absolute; left: -260px; top: -120px; width: calc(100% + 260px); height: calc(100% + 240px); overflow: visible; fill: var(--ink); animation: cue-draw 620ms 420ms ease-out both; }
   .live.is-cue-gone .live-cue { opacity: 0; transition: opacity 260ms ease; }
+  /* After a chip switch: the arrow alone, drawn again, pointing at the new starting point's button. */
+  .live.is-hint .live-cue { display: block; }
+  .live.is-hint .cue-note { display: none; }
+  .live.is-hint:not(.is-hint-gone) .live-cue { opacity: 1; transition: none; }
+  .live.is-hint .cue-arrow { animation-delay: 160ms; }
+  .live.is-hint-gone .live-cue { opacity: 0; transition: opacity 260ms ease; }
 }
 @keyframes cue-note { from { opacity: 0; translate: 0 10px; } }
 @keyframes cue-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
