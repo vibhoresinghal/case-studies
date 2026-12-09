@@ -282,6 +282,9 @@ html.is-dark .road-bed { stroke: color-mix(in srgb, #e9f3a8 26%, var(--tint)); }
    has its own colour (--c: from its emoji, or its campaign's; the page's accent if none is set). Beside a prototype that runs in the page, the
    chosen chip is a soft wash of that colour; while its prototype loads the wash fills in from the left as far as the
    prototype has got. (A breathing dot at the end of the running chip was tried and dropped: Vibhore, "i dont like the running dot".) */
+/* Controls and the sticky note are not text to copy: no selection highlight on a double click or drag. */
+button, .live-scenes, .live-cue { -webkit-user-select: none; user-select: none; }
+.live-scenes img { -webkit-user-drag: none; }
 .live-scenes { display: flex; flex-wrap: wrap; gap: 10px; max-width: 580px; margin-top: 28px; }
 .live-scenes button { --c: var(--accent);
   /* At rest, soft-raised: a light top edge and a hairline shadow, no colour. */
