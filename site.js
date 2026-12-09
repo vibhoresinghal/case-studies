@@ -742,10 +742,10 @@
     let run = 0, poll = 0, startedAt = 0, shownProgress = '';
     const scene = id => data.scenes.find(item => item.id === id) || data.scenes[0];
     // The note, arrow and pointer beside the phone (build.mjs, liveCue): the note and arrow come in once most of the
-    // phone is on screen, even while the prototype loads; the pointer waits for it to be live (styles.css). They go for
-    // good, on every page, once the reader moves onto the phone or touches the section.
+    // phone is on screen, even while the prototype loads; the pointer waits for it to be live (styles.css). They go once
+    // the reader moves onto the phone or touches the section, for the rest of that visit to the page. (Remembering that
+    // across pages hid it from Vibhore for good after one look, 9 December 2026.)
     let cueGone = false, cueInView = false;
-    try { cueGone = localStorage.getItem('live-cue') === 'seen'; } catch {}
     const showCue = () => {
       if (cueGone || !cueInView || !live.dataset.state || live.classList.contains('is-cued')) return;
       const tap = scene(current).tap;
@@ -756,7 +756,6 @@
     const dropCue = () => {
       if (cueGone) return;
       cueGone = true;
-      try { localStorage.setItem('live-cue', 'seen'); } catch {}
       if (live.classList.contains('is-cued')) live.classList.add('is-cue-gone');
     };
     // The prototype's frame covers the phone, and the page does not hear the pointer going into it, so the cue goes when
