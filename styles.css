@@ -351,29 +351,24 @@ html.is-dark .live-veil i { background: #ece9e1; }
    would trap the page's scroll), so it carries its own way in. */
 .live-stage .phone { width: min(92%, calc((100svh - 168px) * var(--w) / var(--h))); }
 .live-open { display: inline-flex; align-items: center; min-height: 48px; margin-top: 18px; padding: 0 24px; border-radius: 999px; color: var(--paper); background: var(--ink); font-size: 15px; font-weight: 500; text-decoration: none; }
-/* The cue that the phone can be used (build.mjs, liveCue; site.js): a sticky note in a handwriting face with a pen arrow
-   off its corner, and a pointer that glides onto the button that starts the journey and taps it. Wide screens only. */
-.live-cue, .cue-hand { display: none; }
+/* The cue that the phone can be used (build.mjs, liveCue; site.js): a sticky note in a handwriting face beside the
+   phone, with a pen arrow from it to the button that starts the journey. site.js places the note and draws the arrow,
+   in the phone's own pixels. Wide screens only. */
+.live-cue { display: none; }
 @media (min-width: 900px) {
   .live-stage .phone { position: relative; }
-  .live.is-cued .live-cue, .live.is-cued.has-tap[data-state="live"] .cue-hand { display: block; }
-  .live-cue { position: absolute; right: calc(100% - 4px); top: 13%; width: 214px; height: 170px; pointer-events: none; }
-  .cue-note { position: absolute; left: 0; top: 0; width: 136px; height: 120px; box-sizing: border-box; padding: 18px 14px 0 16px; color: #2a2925; background: linear-gradient(180deg, #fde98f, #f9df78); font: 500 27px/0.98 Caveat, "Bradley Hand", cursive; rotate: -6deg; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08), 0 10px 18px -6px rgba(0, 0, 0, 0.22); animation: cue-note 520ms var(--ease-out) both; }
+  .live.is-cued .live-cue { display: block; }
+  .live-cue { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+  .cue-note { position: absolute; left: -226px; top: 0; width: 136px; height: 120px; box-sizing: border-box; padding: 18px 14px 0 16px; color: #2a2925; background: linear-gradient(180deg, #fde98f, #f9df78); font: 500 27px/0.98 Caveat, "Bradley Hand", cursive; rotate: -6deg; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08), 0 10px 18px -6px rgba(0, 0, 0, 0.22); animation: cue-note 520ms var(--ease-out) both; }
   .cue-note::before { content: ""; position: absolute; left: 44px; top: -9px; width: 48px; height: 18px; background: rgba(255, 255, 255, 0.55); rotate: 3deg; }
-  .cue-arrow { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--ink); animation: cue-draw 520ms 420ms ease-out both; }
-  .cue-hand { position: absolute; z-index: 3; left: calc(var(--tx) * 100%); top: calc(var(--ty) * 100%); width: 0; height: 0; pointer-events: none; }
-  /* The fingertip of the pointer, not the middle of its disc, lands on the button. */
-  .cue-finger { position: absolute; left: -22px; top: -14px; display: block; width: 56px; height: 56px; box-sizing: border-box; padding: 11px; border-radius: 50%; color: #2a2925; background: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26); animation: cue-arrive 760ms 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both, cue-press 1800ms 1700ms ease-in-out 3; }
-  .cue-finger svg { display: block; width: 100%; height: 100%; }
-  .cue-ring { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6); opacity: 0; animation: cue-ring 1800ms 1700ms ease-out 3; }
-  .live.is-cue-gone .live-cue, .live.is-cue-gone .cue-hand { opacity: 0; transition: opacity 260ms ease; }
+  /* The arrow is drawn in the phone's pixels, shifted (260, 120) so the box it is revealed in covers the margin left of
+     and around the phone too. */
+  .cue-arrow { position: absolute; left: -260px; top: -120px; width: calc(100% + 260px); height: calc(100% + 240px); overflow: visible; fill: var(--ink); animation: cue-draw 620ms 420ms ease-out both; }
+  .live.is-cue-gone .live-cue { opacity: 0; transition: opacity 260ms ease; }
 }
 @keyframes cue-note { from { opacity: 0; translate: 0 10px; } }
 @keyframes cue-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes cue-arrive { from { opacity: 0; translate: -150px 50px; } }
-@keyframes cue-press { 0%, 30%, 100% { scale: 1; } 15% { scale: 0.86; } }
-@keyframes cue-ring { 0%, 8% { opacity: 0; scale: 0.4; } 15% { opacity: 1; scale: 0.7; } 45%, 100% { opacity: 0; scale: 1.6; } }
-@media (prefers-reduced-motion: reduce) { .cue-note, .cue-arrow, .cue-finger, .cue-ring { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cue-note, .cue-arrow { animation: none; } }
 @media (min-width: 900px) {
   .live { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: center; gap: clamp(48px, 7vw, 112px); }
   /* As in Flows: the prototype stands on the page with no panel behind it, and takes most of the screen's height. */

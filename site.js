@@ -722,6 +722,30 @@
 
   // The real prototype, loaded only when the reader reaches it.
   const dataNode = document.getElementById('flow-data');
+  // A pen-drawn arrow along cubic segments [[p0, c1, c2, p1], ...], as an SVG path: a filled outline that swells and
+  // tapers as a pen stroke does, and a head of two short uneven flicks (the live section's cue, Vibhore, 9 December 2026).
+  const bez = ([a, b, c, d], t) => { const u = 1 - t; return [u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]; };
+  const along = (segs, n = 90) => { const pts = []; segs.forEach((seg, i) => { for (let k = i ? 1 : 0; k <= n; k++) pts.push(bez(seg, k / n)); }); return pts; };
+  const penStroke = (pts, w, start = 0.35, end = 0.25, seed = 1) => {
+    const left = [], right = [];
+    for (let i = 0; i < pts.length; i++) {
+      const t = i / (pts.length - 1), a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const len = Math.hypot(nx, ny) || 1; nx /= len; ny /= len;
+      const press = Math.min(1, t / 0.12) * (1 - Math.pow(t, 3) * (1 - end)) * (start + (1 - start) * Math.min(1, t / 0.12));
+      const half = Math.max(0.35, w * press * (1 + 0.08 * Math.sin(t * 9 + seed) + 0.05 * Math.sin(t * 23 + seed * 2)) / 2);
+      left.push([pts[i][0] + nx * half, pts[i][1] + ny * half]); right.push([pts[i][0] - nx * half, pts[i][1] - ny * half]);
+    }
+    return 'M' + [...left, ...right.reverse()].map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
+  };
+  const penArrow = (segs, w = 3, size = 13, spread = 0.5) => {
+    const pts = along(segs), tip = pts[pts.length - 1], prev = pts[pts.length - 6], angle = Math.atan2(tip[1] - prev[1], tip[0] - prev[0]);
+    const flick = (da, len, bend) => {
+      const a = angle + Math.PI + da, end = [tip[0] + Math.cos(a) * len, tip[1] + Math.sin(a) * len];
+      const mid = [(tip[0] + end[0]) / 2 + Math.cos(a + Math.PI / 2) * bend, (tip[1] + end[1]) / 2 + Math.sin(a + Math.PI / 2) * bend];
+      return penStroke(along([[tip, mid, mid, end]], 20), w * 0.9, 0.9, 0.2);
+    };
+    return penStroke(pts, w) + flick(spread, size, 1.2) + flick(-spread * 0.9, size * 0.82, -1);
+  };
   const live = document.querySelector('.live');
   if (dataNode && live) {
     const data = JSON.parse(dataNode.textContent);
@@ -741,18 +765,44 @@
     let near = false;
     let run = 0, poll = 0, startedAt = 0, shownProgress = '';
     const scene = id => data.scenes.find(item => item.id === id) || data.scenes[0];
-    // The note, arrow and pointer beside the phone (build.mjs, liveCue): the note and arrow come in once most of the
-    // phone is on screen, even while the prototype loads; the pointer waits for it to be live (styles.css). They go once
+    // The note and arrow beside the phone (build.mjs, liveCue), pointing at the button that starts the journey: they come
+    // in once most of the phone is on screen, even while the prototype loads. They go once
     // the reader moves onto the phone or touches the section, for the rest of that visit to the page. (Remembering that
     // across pages hid it from Vibhore for good after one look, 9 December 2026.)
     let cueGone = false, cueInView = false;
     const showCue = () => {
       if (cueGone || !cueInView || !live.dataset.state || live.classList.contains('is-cued')) return;
-      const tap = scene(current).tap;
-      live.classList.toggle('has-tap', !!tap);
-      if (tap) { phone.style.setProperty('--tx', tap[0]); phone.style.setProperty('--ty', tap[1]); }
       live.classList.add('is-cued');
+      placeCue();
     };
+    // The note goes beside the phone as close to level with the button as it can without covering any of the copy on
+    // the left (on narrower screens the chips reach almost to the phone), and the arrow is drawn from it to the button.
+    const cueNote = live.querySelector('.cue-note'), cuePath = live.querySelector('.cue-arrow path');
+    const placeCue = () => {
+      if (!cueNote || !live.classList.contains('is-cued') || cueGone) return;
+      const box = phone.getBoundingClientRect(), tap = scene(current).tap || [0, 0.45];
+      const target = box.height * tap[1], w = 136, h = 120, left = -226, margin = 14;
+      const blocks = [];
+      for (const el of live.querySelectorAll('.live-copy > h2, .live-copy > p, .live-scenes > button')) {
+        let rect = el.getBoundingClientRect();
+        if (el.tagName !== 'BUTTON') { const range = document.createRange(); range.selectNodeContents(el); rect = range.getBoundingClientRect(); }
+        blocks.push({l: rect.left - box.left, r: rect.right - box.left, t: rect.top - box.top, b: rect.bottom - box.top});
+      }
+      const clear = top => blocks.every(k => k.r + margin < left || k.l - margin > left + w || k.b + margin < top || k.t - margin > top + h);
+      const ideal = target - 211;
+      let top = null;
+      for (let step = 0; step < 120 && top === null; step++) for (const at of [ideal - step * 8, ideal + step * 8]) if (top === null && at > -80 && at + h < box.height + 80 && clear(at)) top = at;
+      if (top === null) { live.classList.add('is-cue-gone'); return; }
+      live.classList.remove('is-cue-gone');
+      cueNote.style.top = `${top}px`;
+      cueNote.style.left = `${left}px`;
+      // From the note's corner nearest the button to just inside the phone's edge, level with the button.
+      const end = [14, target];
+      const start = target > top + h + 20 ? [left + 128, top + 122] : target < top - 20 ? [left + 124, top - 4] : [left + w + 4, top + h / 2];
+      const dy = end[1] - start[1], bend = Math.sign(dy) * Math.min(40, Math.abs(dy) * 0.5);
+      cuePath.setAttribute('d', penArrow([[start, [start[0] + 10, start[1] + bend], [end[0] - 50, end[1] - Math.sign(dy) * 6], end]]));
+    };
+    addEventListener('resize', () => { if (live.classList.contains('is-cued')) placeCue(); });
     const dropCue = () => {
       if (cueGone) return;
       cueGone = true;
