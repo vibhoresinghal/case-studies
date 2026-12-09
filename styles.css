@@ -356,7 +356,7 @@ html.is-dark .live-veil i { background: #ece9e1; }
 .live-cue, .cue-hand { display: none; }
 @media (min-width: 900px) {
   .live-stage .phone { position: relative; }
-  .live.is-cued .live-cue, .live.is-cued.has-tap .cue-hand { display: block; }
+  .live.is-cued .live-cue, .live.is-cued.has-tap[data-state="live"] .cue-hand { display: block; }
   .live-cue { position: absolute; right: calc(100% - 4px); top: 13%; width: 214px; height: 170px; pointer-events: none; }
   .cue-note { position: absolute; left: 0; top: 0; width: 136px; height: 120px; box-sizing: border-box; padding: 18px 14px 0 16px; color: #2a2925; background: linear-gradient(180deg, #fde98f, #f9df78); font: 500 27px/0.98 Caveat, "Bradley Hand", cursive; rotate: -6deg; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08), 0 10px 18px -6px rgba(0, 0, 0, 0.22); animation: cue-note 520ms var(--ease-out) both; }
   .cue-note::before { content: ""; position: absolute; left: 44px; top: -9px; width: 48px; height: 18px; background: rgba(255, 255, 255, 0.55); rotate: 3deg; }
