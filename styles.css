@@ -367,6 +367,9 @@ html.is-dark .live-veil i { background: #ece9e1; }
      and around the phone too. */
   .cue-arrow { position: absolute; left: -260px; top: -120px; width: calc(100% + 260px); height: calc(100% + 240px); overflow: visible; fill: var(--ink); animation: cue-draw 620ms 420ms ease-out both; }
   .live.is-cue-gone .live-cue { opacity: 0; transition: opacity 260ms ease; }
+  /* The arrows wait for the prototype to finish loading, so they point at a button that can be pressed; the note
+     can come in while it loads. Dropping animation: none on arrival restarts the draw. */
+  .live:not([data-state="live"]) .cue-arrow { visibility: hidden; animation: none; }
   /* After a chip switch: the arrow alone, drawn again, pointing at the new starting point's button. */
   .live.is-hint .live-cue { display: block; }
   .live.is-hint .cue-note { display: none; }
